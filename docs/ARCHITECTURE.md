@@ -58,3 +58,6 @@ nlp_service.py remains an unused experiment. Optional NLP dependencies are in Ba
 - [Groq API reference](https://console.groq.com/docs/api-reference)
 - [Groq models](https://console.groq.com/docs/models)
 - [Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output)
+
+## Code organization
+Backend/main.py assembles routers from Backend/routes. Request and response schemas live in Backend/models; provider, prompt and comparison logic stays in Backend/services. Frontend styles live in src/styles. Tests are grouped by runtime under tests/backend, tests/frontend and tests/browser. See [project structure](STRUCTURE.md) for the complete tree.

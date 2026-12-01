@@ -17,7 +17,7 @@ Install Playwright in your development environment if needed (npm install --no-s
 
 Build and serve dist locally on port 5188 (for example python -m http.server 5188 --bind 127.0.0.1 --directory dist), then run:
 ```powershell
-node tests/judge-browser.mjs
+node tests/browser/judge-browser.mjs
 ```
 BASE_URL can override the preview URL. PLAYWRIGHT_MODULE can point to an existing Playwright module installation. Screenshots are written to ignored test-results/. The script intercepts generation/review calls and never sends content to a real provider.
 

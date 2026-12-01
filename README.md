@@ -36,6 +36,8 @@ Backend tests mock the provider and do not spend API credits. See [testing](docs
 
 ## Documentation
 
+- [Project structure](docs/STRUCTURE.md): directories, responsibilities and generated files
+
 - [PRD](docs/PRD.md): users, scope, requirements and acceptance criteria
 - [Design](docs/DESIGN.md): layout, interaction states and accessibility
 - [Architecture and API](docs/ARCHITECTURE.md): components, contracts and deployment

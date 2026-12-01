@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractPost, validateInput, generatePost } from "../src/lib/api.js";
+import { extractPost, validateInput, generatePost } from "../../src/lib/api.js";
 
 test("accepts the explicit post contract", () => assert.equal(extractPost({post:" draft "}), "draft"));
 test("rejects malformed and empty output", () => {
@@ -24,7 +24,7 @@ test("handles transport, HTTP and malformed response failures", async () => {
   } finally { globalThis.fetch = original; }
 });
 
-import { parseComparison } from "../src/lib/api.js";
+import { parseComparison } from "../../src/lib/api.js";
 function fixture() {
   const candidate = {
     id: "draft-a", provider: "gemini", model: "test-model", post: "A draft.",
