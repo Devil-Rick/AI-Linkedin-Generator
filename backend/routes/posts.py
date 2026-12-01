@@ -1,9 +1,9 @@
 from fastapi import APIRouter, HTTPException
-from Backend.models.post_request import PostRequest
-from Backend.models.review_request import ReviewRequest
-from Backend.models.score_response import Candidate, ComparisonResponse
-from Backend.services.comparison_service import ComparisonService, GenerationError, review_candidates
-from Backend.services.llm_service import ConfigurationError
+from backend.schemas.post_request import PostRequest
+from backend.schemas.review_request import ReviewRequest
+from backend.schemas.score_response import Candidate, ComparisonResponse
+from backend.services.comparison_service import ComparisonService, GenerationError, review_candidates
+from backend.services.llm_service import ConfigurationError
 
 router = APIRouter(tags=["posts"])
 

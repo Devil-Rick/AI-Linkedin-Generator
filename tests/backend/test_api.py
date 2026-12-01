@@ -4,11 +4,11 @@ import unittest
 from unittest.mock import patch, MagicMock
 from threading import Barrier
 from fastapi.testclient import TestClient
-from Backend.main import app
-from Backend.models.post_request import PostRequest
-from Backend.models.score_response import Candidate, JudgeOutput
-from Backend.services.llm_service import ConfigurationError, LLMService
-from Backend.services.score_service import ScoreService
+from backend.main import app
+from backend.schemas.post_request import PostRequest
+from backend.schemas.score_response import Candidate, JudgeOutput
+from backend.services.llm_service import ConfigurationError, LLMService
+from backend.services.score_service import ScoreService
 
 def report(cid, score=8):
     return {"candidate_id": cid, "scores": {
@@ -154,9 +154,9 @@ class ApiTests(unittest.TestCase):
         from google.genai import types
         with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch("google.genai.Client") as factory:
             response = factory.return_value.__enter__.return_value.models.generate_content.return_value
-            response.text = "A complete draft."
+            response.text = json.dumps({"reviews": [report("draft-a")]})
             response.candidates = [MagicMock(finish_reason=types.FinishReason.STOP)]
-            self.assertEqual(LLMService.generate_gemini("prompt", model="test-judge", schema=JudgeOutput.model_json_schema()), "A complete draft.")
+            self.assertEqual(LLMService.generate_gemini("prompt", model="test-judge", schema=JudgeOutput.model_json_schema()), response.text)
             call = factory.return_value.__enter__.return_value.models.generate_content.call_args
             self.assertEqual(call.kwargs["model"], "test-judge")
             self.assertEqual(call.kwargs["config"].response_mime_type, "application/json")

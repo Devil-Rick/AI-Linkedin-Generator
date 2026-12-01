@@ -1,5 +1,5 @@
 from pydantic import Field
-from Backend.models.post_request import PostRequest
+from backend.schemas.post_request import PostRequest
 
 
 class ReviewRequest(PostRequest):

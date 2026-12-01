@@ -52,7 +52,7 @@ Source and brief go to Gemini and Groq; both generated drafts also go to Gemini 
 
 Use a same-origin reverse proxy that removes /api, HTTPS, private backend binding, authentication, rate limits and spend controls before public deployment. Python requirements are bounded, not a lockfile.
 
-nlp_service.py remains an unused experiment. Optional NLP dependencies are in Backend/requirements-nlp.txt. score_service.py is now the active structured judge.
+nlp_service.py remains an unused experiment. Optional NLP dependencies are in backend/requirements-nlp.txt. score_service.py is now the active structured judge.
 
 ## Provider references
 - [Groq API reference](https://console.groq.com/docs/api-reference)
@@ -60,4 +60,9 @@ nlp_service.py remains an unused experiment. Optional NLP dependencies are in Ba
 - [Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output)
 
 ## Code organization
-Backend/main.py assembles routers from Backend/routes. Request and response schemas live in Backend/models; provider, prompt and comparison logic stays in Backend/services. Frontend styles live in src/styles. Tests are grouped by runtime under tests/backend, tests/frontend and tests/browser. See [project structure](STRUCTURE.md) for the complete tree.
+backend/main.py assembles routers from backend/routes. Request and response schemas live in backend/schemas; provider, prompt and comparison logic stays in backend/services. Frontend styles live in frontend/src/styles. Tests are grouped by runtime under tests/backend, tests/frontend and tests/browser. See [project structure](STRUCTURE.md) for the complete tree.
+
+## Day 1 foundation
+Configuration lives in backend/core/config.py. Root .env loads once without overriding process variables; uncached accessors normalize blank model settings. Requests receive a server UUID in X-Request-ID. Middleware resets context in finally, while each generation worker runs in its own copied context. Safe JSON events record operation durations and classified failures without payloads or exception messages; model identities are fingerprints.
+
+Posts remain bounded to 12,000 characters; structured judge JSON is bounded to 401,056 serialized characters before schema and candidate-ID validation. ComparisonResponse validates nonempty/unique candidates, reference and post consistency, review/status relationships and deterministic totals. No API body fields changed. Public exposure is prohibited pending authentication, authorization, request limits, rate limits, quotas and spending controls.

@@ -25,7 +25,10 @@ Visible labels, keyboard-operable native controls, focus outlines, status/alert 
 The preview identifies itself as approximate. The UI explicitly says images remain local, source text is sent to AI, and nothing is automatically published. The user remains responsible for checking claims.
 
 ## Layout correction
-The studio uses a 1440px maximum width, a compact header and introduction, readable 14?16px control/content text, and stronger secondary-text contrast. The preview/editor column has a shared surface to align it with the input panel. Below 760px, panels stack and fields use a single column. Natural scrolling remains available for images and long posts.
+The studio uses a 1440px maximum width, a compact header and introduction, readable 14-16px control/content text, and stronger secondary-text contrast. The preview/editor column has a shared surface to align it with the input panel. Below 760px, panels stack and fields use a single column. Natural scrolling remains available for images and long posts.
 
 ## Model comparison and judge feedback
 A full-width panel below the workspace contains model cards with original drafts, scores and the judge pick. View judge feedback links from the editor to this panel. The active review shows five criterion scores, rationale, improvements and claims to check. Unranked and partial results have explicit notices. Editing text or changing the brief hides current scores and requests re-review. Original model cards retain their historical comparison. Review current draft is a manual action; each use sends the current brief and text to Gemini.
+
+## Roadmap distinction
+This document describes the current light editorial UI. The roadmap's premium dark design system is planned for Day 2 and has not been implemented by Day 1 foundation work.

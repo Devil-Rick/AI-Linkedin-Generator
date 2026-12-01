@@ -1,8 +1,15 @@
 __pycache__/
 .env
+.env.*
+!.env.example
 node_modules/
 lnkdnAI/
 dist/
 *.pyc
 .venv/
 test-results/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

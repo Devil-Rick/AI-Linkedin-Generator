@@ -1,11 +1,16 @@
-import logging
+from contextvars import copy_context
 from concurrent.futures import ThreadPoolExecutor
-from Backend.models.score_response import Candidate, ComparisonResponse
-from Backend.services.llm_service import ConfigurationError, LLMService
-from Backend.services.prompt_service import PromptService
-from Backend.services.score_service import ScoreService
+from backend.schemas.score_response import Candidate, ComparisonResponse
+from backend.services.llm_service import ConfigurationError, LLMService
+from backend.services.prompt_service import PromptService
+from backend.services.score_service import ScoreService
 
-logger = logging.getLogger(__name__)
+from backend.core.logging import event, operation
+
+
+def generate_candidate(fn, prompt, model, provider):
+    with operation("provider_generation", provider, model):
+        return LLMService._text(fn(prompt, model=model))
 
 class GenerationError(RuntimeError):
     pass
@@ -16,7 +21,8 @@ def review_candidates(source, candidates, warnings=None) -> ComparisonResponse:
     recommended = None
     status = "unavailable"
     try:
-        judged = ScoreService.review(source, candidates, model=model)
+        with operation("judge_evaluation", "gemini", model):
+            judged = ScoreService.review(source, candidates, model=model)
         reviews = {review.candidate_id: review for review in judged.reviews}
         for candidate in candidates:
             candidate.review = reviews[candidate.id]
@@ -26,7 +32,7 @@ def review_candidates(source, candidates, warnings=None) -> ComparisonResponse:
         recommended = selected.id
         status = "reviewed"
     except Exception:
-        logger.warning("Editorial judge unavailable")
+        # The operation boundary already recorded the safe failure category.
         selected = candidates[0]
         warnings.append("Judge review is unavailable. This draft is unranked; review it yourself or retry the review.")
     return ComparisonResponse(
@@ -38,6 +44,7 @@ def review_candidates(source, candidates, warnings=None) -> ComparisonResponse:
 class ComparisonService:
     @staticmethod
     def generate(source) -> ComparisonResponse:
+        event("generation_started", operation="generation")
         prompt = PromptService.build_prompt(source.learning_text, source.style, source.audience)
         candidates, warnings, failures = [], [], []
         specs = [
@@ -46,11 +53,10 @@ class ComparisonService:
         ]
         # The two generation calls run concurrently, then one judge call compares them.
         with ThreadPoolExecutor(max_workers=2) as pool:
-            tasks = [
-                (cid, provider, LLMService.model_for(provider),
-                 pool.submit(fn, prompt, model=LLMService.model_for(provider)))
-                for cid, provider, fn in specs
-            ]
+            tasks = []
+            for cid, provider, fn in specs:
+                model = LLMService.model_for(provider)
+                tasks.append((cid, provider, model, pool.submit(copy_context().run, generate_candidate, fn, prompt, model, provider)))
             for cid, provider, model, future in tasks:
                 try:
                     post = LLMService._text(future.result())
@@ -59,11 +65,12 @@ class ComparisonService:
                     failures.append(exc)
                     reason = "is not configured" if isinstance(exc, ConfigurationError) else "could not return a draft"
                     warnings.append(f"{provider.title()} {reason}. Comparison is incomplete.")
-                    logger.warning("Candidate generation unavailable: %s", provider)
+                    # Worker diagnostics already recorded this failure.
         if not candidates:
             if all(isinstance(exc, ConfigurationError) for exc in failures):
                 raise ConfigurationError("No generators configured")
             raise GenerationError("No drafts available")
         if len(candidates) == 1:
+            event("partial_generation_recovered", operation="generation")
             warnings.append("Only one draft is available. Its review does not establish a winner across models.")
         return review_candidates(source, candidates, warnings)

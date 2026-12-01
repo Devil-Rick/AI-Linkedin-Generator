@@ -36,3 +36,6 @@ LinkedIn authentication, posting, scheduling, image generation/analysis, saved h
 
 ## Future evaluation
 Before a public launch, measure generation success, latency, abandonment and copy completion with a privacy-reviewed analytics design. No analytics are currently collected by this application. Durable drafts and publication integrations require separate product decisions.
+
+## Day 1 implementation boundary
+Local foundation verification is complete; live provider access and production readiness are unverified. Request correlation and reliability diagnostics are implemented, not product usage analytics. LangChain, LangGraph, RAG, databases, authentication and publishing remain future work. NLP is experimental and inactive.

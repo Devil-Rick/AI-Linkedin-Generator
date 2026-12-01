@@ -3,9 +3,9 @@
 ## Automated checks
 Run from the project root:
 ```powershell
-npm test
-npm run build
-.\.venv\Scripts\python -B -m unittest discover -s tests -p "test_*.py"
+npm --prefix frontend test
+npm --prefix frontend run build
+.\.venv\Scripts\python -B -m unittest discover -s tests -t . -p "test_*.py"
 ```
 
 Backend tests cover winner selection, weighted scores and ties, concurrent generation, invalid input, missing keys, provider failures, single-candidate fallback, malformed/missing/duplicate judge results, edited-draft review, anonymous judge prompts and Gemini/Groq adapter contracts. All provider calls are mocked.
@@ -13,10 +13,11 @@ Backend tests cover winner selection, weighted scores and ties, concurrent gener
 Node tests cover input validation, transport failures and comparison parsing, including invalid scores, candidate IDs and unavailable-judge results.
 
 ## Browser regression
-Install Playwright in your development environment if needed (npm install --no-save --package-lock=false playwright). Use a locally installed Microsoft Edge, or set BROWSER_CHANNEL to an installed Playwright browser channel.
+After approval, install Playwright in your development environment if needed (npm --prefix frontend install --no-save --package-lock=false playwright). Use a locally installed Microsoft Edge, or set BROWSER_CHANNEL to an installed Playwright browser channel.
 
-Build and serve dist locally on port 5188 (for example python -m http.server 5188 --bind 127.0.0.1 --directory dist), then run:
+Build and serve frontend/dist locally on port 5188 (for example python -m http.server 5188 --bind 127.0.0.1 --directory frontend/dist), then run:
 ```powershell
+$env:PLAYWRIGHT_MODULE = (Resolve-Path frontend/node_modules/playwright).Path
 node tests/browser/judge-browser.mjs
 ```
 BASE_URL can override the preview URL. PLAYWRIGHT_MODULE can point to an existing Playwright module installation. Screenshots are written to ignored test-results/. The script intercepts generation/review calls and never sends content to a real provider.
@@ -36,3 +37,14 @@ Set GEMINI_API_KEY and GROQ_API_KEY locally; optional GEMINI_MODEL, GROQ_MODEL a
 
 ## Remaining scope
 No authentication, public rate limiting, durable drafts, analytics or LinkedIn publishing. Model recommendations and factual accuracy are not guaranteed; a judge can be wrong or favor its own model family. Transport timeouts and browser aborts do not guarantee cancellation of server-side work. NLP remains experimental.
+
+## Batch 1 verification (2026-12-02 session)
+
+18 backend tests passed (17 existing plus the cwd-independent dotenv-path regression); 7 frontend tests passed. pip check passed. Production build passed outside the sandbox after an esbuild filesystem access denial. Mocked headless Edge regression passed at desktop/mobile widths without runtime errors. Uvicorn and Vite started on loopback; direct health and proxied /api/ health returned the expected JSON, frontend returned HTTP 200. Python 3.13.15, Node 24.22.1, Vite 7.3.5. No live provider calls, installs or upgrades. Existing Starlette/httpx deprecation and stale Browserslist-data warnings remain.
+
+## Batch 3 diagnostics
+
+44 backend and 7 frontend tests pass. Tested Python 3.13.15, Node 24.22.1 and npm 10.9.2. No dependencies installed or upgraded. See development/day-01.md for exact checks, dependency-locking recommendations, privacy boundaries and loopback smoke evidence. pip check is a consistency check, not a vulnerability audit. Browser tooling installation requires approval; reuse PLAYWRIGHT_MODULE when available.
+
+## Final Day 1 verification
+44 backend and 7 frontend tests passed, along with pip check, imports, production build, loopback startup, health/proxy/header checks, mocked browser regression including 360px mobile, and a browser-to-real-FastAPI workflow with mocked provider methods. No paid calls. See development/day-01.md for commands, Git scope and limitations. The first Vite startup retry was blocked by automatic approval-review usage limits; the later retry and all required checks passed.

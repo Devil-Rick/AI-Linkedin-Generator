@@ -1,6 +1,7 @@
 import json
-from Backend.models.score_response import JudgeOutput
-from Backend.services.llm_service import LLMService
+from backend.core.exceptions import InvalidStructuredOutput
+from backend.schemas.score_response import JudgeOutput
+from backend.services.llm_service import LLMService
 
 class ScoreService:
     @staticmethod
@@ -35,5 +36,5 @@ Payload:
         expected = {candidate.id for candidate in candidates}
         actual = [review.candidate_id for review in result.reviews]
         if len(actual) != len(expected) or set(actual) != expected:
-            raise ValueError("Judge returned missing, duplicate or unknown candidate IDs")
+            raise InvalidStructuredOutput("Judge returned missing, duplicate or unknown candidate IDs")
         return result
