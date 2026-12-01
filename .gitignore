@@ -4,3 +4,4 @@ node_modules/
 lnkdnAI/
 dist/
 *.pyc
+.venv/

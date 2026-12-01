@@ -1,51 +1,23 @@
 import os
 from dotenv import load_dotenv
-from google import genai
-from groq import Groq
-
 
 load_dotenv()
 
+class ConfigurationError(RuntimeError):
+    pass
+
 class LLMService:
-    
-    def __init__(self):
-        self.gemini_client = genai.Client(api_key=os.getenv('Gemini_API_Key'))
-        self.groq_client = Groq( api_key = os.getenv('GROQ_API_KEY'))
-    
-    
     @staticmethod
-    def _generate_gemini(self, prompt: str) -> str:
-        
-        response = self.gemini_client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=prompt
-        )
-        
-        return response.text
-    
-    # upgrading to groq output
-    def _generate_groq(self, prompt: str) -> str:
-        
-        response = self.groq_client.chat.completions.create(
-            model = "llama-3.3-70b-versatile",
-            message = [
-                {
-                    "role": "system",
-                    "content": "You are an expert LinkedIn content strategist."
-                },
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ]
-        )
-        
-        return response.choices[0].message.content
-    
-    
-    # Will be adding another LLM service later tp upgrade
-        
-        
-    
-    
-    
+    def generate_gemini(prompt: str) -> str:
+        key = os.getenv("GEMINI_API_KEY") or os.getenv("Gemini_API_Key")
+        if not key:
+            raise ConfigurationError("Missing Gemini API key")
+        from google import genai
+        from google.genai import types
+        with genai.Client(api_key=key, http_options=types.HttpOptions(timeout=45000)) as client:
+            response = client.models.generate_content(
+                model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"), contents=prompt
+            )
+        if not isinstance(response.text, str) or not response.text.strip():
+            raise ValueError("Provider returned an empty post")
+        return response.text.strip()

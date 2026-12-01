@@ -1,400 +1,109 @@
-import React, { useMemo, useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Clipboard,
-  Images,
-  ImageUp,
-  Loader2,
-  RefreshCw,
-  Sparkles,
-  Wand2
-} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Check, Copy, Feather, ImagePlus, Loader2, RotateCcw, Sparkles, X } from "lucide-react";
+import { generatePost, validateInput } from "./lib/api";
+import PostPreview from "./components/PostPreview";
 
-const defaultIdea =
-  "AI is helping small teams create better LinkedIn content without hiring a full marketing team.";
-
-function getApiMessage(error) {
-  if (Array.isArray(error?.detail)) {
-    return error.detail.map((item) => item.msg).join(" ");
-  }
-
-  return error?.detail || error?.message || "The backend could not generate a post.";
-}
-
-function getGeneratedPost(data) {
-  const postMessage =
-    data?.post_message ||
-    data?.postMessage ||
-    data?.["post message"] ||
-    data?.["Post message"] ||
-    data?.message ||
-    data?.post ||
-    data?.Post ||
-    data?.generated_post ||
-    data?.generatedPost ||
-    data?.content ||
-    data?.text;
-
-  if (typeof postMessage === "string" && postMessage.trim()) {
-    return postMessage;
-  }
-
-  return JSON.stringify(data, null, 2);
-}
-
-function ImageStack({ images, compact = false }) {
-  const visibleImages = images.slice(0, compact ? 3 : 4);
-  const remainingCount = Math.max(0, images.length - visibleImages.length);
-
-  if (images.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className={`image-stack ${compact ? "image-stack-compact" : ""}`}>
-      {visibleImages.map((image, index) => (
-        <img
-          key={`${image.name}-${index}`}
-          className="h-full min-w-0 flex-1 rounded-md border border-white/25 object-cover"
-          src={image.src}
-          alt={image.name}
-        />
-      ))}
-      {remainingCount > 0 && (
-        <div className="flex h-full min-w-[3.25rem] items-center justify-center rounded-md border border-white/25 bg-blue-950/70 text-sm font-bold text-white">
-          +{remainingCount}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function App() {
-  const [idea, setIdea] = useState(defaultIdea);
+const examples = [
+  ["A lesson learned", "Share one thing you learned this week, what changed your perspective, and how others can apply it."],
+  ["A project milestone", "Describe a recent project milestone, the challenge your team solved, and what comes next."],
+  ["A fresh perspective", "Describe a common belief in your industry that you disagree with, and explain your perspective."],
+];
+export default function App() {
+  const [idea, setIdea] = useState("");
   const [style, setStyle] = useState("Practical");
   const [audience, setAudience] = useState("Founders and small teams");
-  const [images, setImages] = useState([]);
   const [post, setPost] = useState("");
-  const [view, setView] = useState("input");
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [images, setImages] = useState([]);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
-  const characterCount = idea.trim().length;
-  const postLines = useMemo(() => post.split("\n").filter(Boolean).length, [post]);
-  const primaryImage = images[0];
-  const imageSummary =
-    images.length === 0 ? `${characterCount} characters` : `${images.length} image${images.length > 1 ? "s" : ""} added`;
-
-  function handleImageUpload(event) {
-    const files = Array.from(event.target.files || []);
-
-    if (files.length === 0) {
-      return;
-    }
-
-    Promise.all(
-      files.map(
-        (file) =>
-          new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve({ name: file.name, src: String(reader.result) });
-            reader.readAsDataURL(file);
-          })
-      )
-    ).then((uploadedImages) => {
-      setImages((currentImages) => [...currentImages, ...uploadedImages]);
-      event.target.value = "";
-    });
-  }
-
-  async function handleSubmit(event) {
+  const [notice, setNotice] = useState("");
+  const request = useRef(null);
+  const urls = useRef(new Set());
+  const draftRef = useRef(null);
+  useEffect(() => () => {
+    request.current?.abort();
+    urls.current.forEach(url => URL.revokeObjectURL(url));
+  }, []);
+  async function submit(event) {
     event.preventDefault();
-    setIsGenerating(true);
-    setError("");
-
+    const validation = validateInput(idea, audience);
+    if (validation) { setError(validation); return; }
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(true); setError(""); setNotice("");
+    const timeout = setTimeout(() => controller.abort("timeout"), 60000);
     try {
-      const response = await fetch("/api/generate-post", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          learning_text: idea,
-          style,
-          audience
-        })
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(getApiMessage(data));
+      const result = await generatePost({ learning_text: idea.trim(), style, audience: audience.trim() }, controller.signal);
+      if (request.current === controller) {
+        setPost(result); setNotice("Draft ready. Review and edit before sharing.");
+        draftRef.current?.focus();
       }
-
-      setPost(getGeneratedPost(data));
-      setIsGenerating(false);
-      setView("output");
-    } catch (requestError) {
-      setError(requestError.message || "Unable to reach the backend.");
-      setIsGenerating(false);
+    } catch (err) {
+      if (request.current === controller) setError(controller.signal.aborted ? "Generation timed out. Please try again." : err.message || "Unable to connect. Please try again.");
+    } finally {
+      clearTimeout(timeout);
+      if (request.current === controller) { request.current = null; setBusy(false); }
     }
   }
-
-  function handleReset() {
-    setIdea("");
-    setStyle("Practical");
-    setAudience("Founders and small teams");
-    setImages([]);
-    setPost("");
-    setError("");
-    setView("input");
+  function reset() {
+    request.current?.abort(); request.current = null;
+    urls.current.forEach(url => URL.revokeObjectURL(url)); urls.current.clear();
+    setIdea(""); setPost(""); setImages([]); setStyle("Practical");
+    setAudience("Founders and small teams"); setError(""); setNotice(""); setBusy(false);
   }
-
-  return (
-    <main className="app-shell bg-blue-950 text-white">
-      <div className="app-bg" aria-hidden="true" />
-
-      <div className="relative mx-auto flex h-full w-full max-w-6xl flex-col px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/15 pb-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 text-sm font-semibold text-blue-100">
-              <Sparkles className="h-4 w-4 shrink-0 text-sky-300" aria-hidden="true" />
-              <span>PostWave AI</span>
-            </div>
-            <h1 className="mt-1 truncate text-lg font-semibold tracking-normal text-white sm:text-2xl">
-              Create a clean LinkedIn post from one idea.
-            </h1>
-          </div>
-
-          <button
-            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-md border border-white/20 bg-white/10 px-3 text-sm font-semibold text-white transition hover:bg-white/15 focus:outline-none focus:ring-4 focus:ring-sky-300/25"
-            type="button"
-            onClick={handleReset}
-            title="Reset"
-          >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Reset</span>
-          </button>
-        </header>
-
-        {view === "input" ? (
-          <section className="grid min-h-0 flex-1 items-center gap-4 py-4 lg:grid-cols-[1fr_0.86fr]">
-            <form
-              className="flex min-h-0 flex-col rounded-lg border border-white/15 bg-white p-4 text-slate-950 shadow-2xl shadow-blue-950/35 sm:p-5"
-              onSubmit={handleSubmit}
-            >
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-normal text-blue-600">Input</p>
-                  <h2 className="text-xl font-semibold text-slate-950 sm:text-2xl">Post idea</h2>
-                </div>
-                <span className="rounded-md bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                  Draft
-                </span>
-              </div>
-
-              <label className="sr-only" htmlFor="idea">
-                LinkedIn post idea
-              </label>
-                <div className="composer flex min-h-0 flex-1 flex-col rounded-lg border border-blue-200 bg-blue-50/70 p-3 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
-                <textarea
-                  id="idea"
-                  className="min-h-0 flex-1 resize-none bg-transparent text-base leading-6 text-slate-950 outline-none placeholder:text-slate-400"
-                  value={idea}
-                  onChange={(event) => setIdea(event.target.value)}
-                  placeholder="Write the core thought, product update, insight, or lesson..."
-                />
-
-                <div className="mt-3 grid gap-3 border-t border-blue-200 pt-3 sm:grid-cols-2">
-                  <label className="text-xs font-bold uppercase tracking-normal text-blue-700" htmlFor="style">
-                    Style
-                    <select
-                      id="style"
-                      className="mt-1 h-10 w-full rounded-md border border-blue-200 bg-white px-3 text-sm font-semibold normal-case text-slate-800 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
-                      value={style}
-                      onChange={(event) => setStyle(event.target.value)}
-                    >
-                      <option>Practical</option>
-                      <option>Storytelling</option>
-                      <option>Thought leadership</option>
-                      <option>Conversational</option>
-                    </select>
-                  </label>
-
-                  <label className="text-xs font-bold uppercase tracking-normal text-blue-700" htmlFor="audience">
-                    Audience
-                    <select
-                      id="audience"
-                      className="mt-1 h-10 w-full rounded-md border border-blue-200 bg-white px-3 text-sm font-semibold normal-case text-slate-800 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
-                      value={audience}
-                      onChange={(event) => setAudience(event.target.value)}
-                    >
-                      <option>Founders and small teams</option>
-                      <option>Marketing leaders</option>
-                      <option>Product builders</option>
-                      <option>Career switchers</option>
-                    </select>
-                  </label>
-                </div>
-
-                {error && (
-                  <p className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
-                    {error}
-                  </p>
-                )}
-
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-blue-200 pt-3">
-                  <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-blue-700">
-                    {images.length > 0 && <Images className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                    <span className="truncate">{imageSummary}</span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <label
-                      className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-blue-200 bg-white px-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
-                      htmlFor="imageUpload"
-                    >
-                      <ImageUp className="h-4 w-4" aria-hidden="true" />
-                      Images
-                    </label>
-                    <input
-                      id="imageUpload"
-                      className="sr-only"
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      onChange={handleImageUpload}
-                    />
-
-                    <button
-                      className="group inline-flex h-10 items-center gap-2 rounded-md bg-blue-600 px-4 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-blue-400"
-                      type="submit"
-                      disabled={isGenerating}
-                    >
-                      {isGenerating ? (
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      ) : (
-                        <Wand2 className="h-4 w-4" aria-hidden="true" />
-                      )}
-                      Post
-                      {!isGenerating && (
-                        <ArrowRight
-                          className="h-4 w-4 transition group-hover:translate-x-0.5"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {images.length > 0 && (
-                  <div className="mt-3 border-t border-blue-200 pt-3">
-                    <ImageStack images={images} compact />
-                  </div>
-                )}
-              </div>
-            </form>
-
-            <aside className="hidden min-h-0 rounded-lg border border-sky-300/20 bg-blue-900/45 p-5 shadow-2xl shadow-blue-950/30 backdrop-blur md:flex md:flex-col md:justify-between">
-              <div>
-                <p className="text-sm font-semibold text-sky-200">Image preview</p>
-                <h2 className="mt-2 text-3xl font-semibold tracking-normal text-white">
-                  Upload one image or a compact visual set.
-                </h2>
-              </div>
-
-              <div className="mt-5 overflow-hidden rounded-lg border border-white/15 bg-blue-950/40">
-                <div className="preview-visual relative aspect-[1.55]">
-                  {primaryImage && (
-                    <img
-                      className="absolute inset-0 h-full w-full object-cover"
-                      src={primaryImage.src}
-                      alt="Uploaded post reference"
-                    />
-                  )}
-                  <ImageStack images={images} />
-                </div>
-              </div>
-            </aside>
-          </section>
-        ) : (
-          <section className="grid min-h-0 flex-1 gap-4 py-4 lg:grid-cols-[0.9fr_1.1fr]">
-            <article className="relative hidden min-h-0 overflow-hidden rounded-lg border border-sky-300/25 bg-blue-900 shadow-2xl shadow-blue-950/35 lg:block">
-              <div className="preview-visual h-full">
-                {primaryImage && (
-                  <img
-                    className="absolute inset-0 h-full w-full object-cover"
-                    src={primaryImage.src}
-                    alt="LinkedIn post visual output"
-                  />
-                )}
-                <ImageStack images={images} />
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-blue-950 via-blue-950/35 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5">
-                <div className="mb-2 inline-flex items-center gap-2 rounded-md bg-white/15 px-3 py-1 text-xs font-semibold text-blue-50 backdrop-blur">
-                  <Check className="h-3.5 w-3.5 text-sky-200" aria-hidden="true" />
-                  Image output
-                </div>
-                <h2 className="text-xl font-semibold tracking-normal text-white sm:text-2xl">
-                  {images.length > 0 ? `${images.length} uploaded visual${images.length > 1 ? "s" : ""}` : "Blue editorial visual"}
-                </h2>
-              </div>
-            </article>
-
-            <article className="flex min-h-0 flex-col rounded-lg border border-white/15 bg-white p-4 text-slate-950 shadow-2xl shadow-blue-950/35 sm:p-5">
-              <div className="mb-3 flex shrink-0 items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-normal text-blue-600">Output</p>
-                  <h2 className="text-xl font-semibold text-slate-950 sm:text-2xl">Generated post</h2>
-                </div>
-                <span className="rounded-md bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                  {postLines} lines
-                </span>
-              </div>
-
-              <div className="preview-visual mb-3 h-24 shrink-0 rounded-lg border border-blue-100 lg:hidden">
-                {primaryImage && (
-                  <img
-                    className="absolute inset-0 h-full w-full object-cover"
-                    src={primaryImage.src}
-                    alt="LinkedIn post visual output"
-                  />
-                )}
-                <ImageStack images={images} compact />
-              </div>
-
-              <div className="output-copy min-h-0 flex-1 whitespace-pre-line rounded-lg border border-blue-100 bg-blue-50/80 p-4 text-sm leading-6 text-slate-800 sm:text-base">
-                {post}
-              </div>
-
-              <div className="mt-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
-                <button
-                  className="inline-flex h-10 items-center gap-2 rounded-md border border-blue-200 bg-white px-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
-                  type="button"
-                  onClick={() => setView("input")}
-                >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  Update input
-                </button>
-
-                <button
-                  className="inline-flex h-10 items-center gap-2 rounded-md bg-blue-600 px-4 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-200"
-                  type="button"
-                  onClick={() => navigator.clipboard?.writeText(post)}
-                >
-                  <Clipboard className="h-4 w-4" aria-hidden="true" />
-                  Copy
-                </button>
-              </div>
-            </article>
-          </section>
-        )}
+  function upload(event) {
+    const files = Array.from(event.target.files || []); event.target.value = "";
+    if (files.length + images.length > 4) { setError("You can preview up to four images."); return; }
+    if (files.some(file => !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024)) {
+      setError("Choose JPG, PNG, or WebP images up to 5 MB each."); return;
+    }
+    setImages(current => [...current, ...files.map(file => {
+      const src = URL.createObjectURL(file); urls.current.add(src);
+      return { id: src, name: file.name, src };
+    })]); setError("");
+  }
+  function removeImage(image) {
+    URL.revokeObjectURL(image.src); urls.current.delete(image.src);
+    setImages(current => current.filter(item => item.id !== image.id));
+  }
+  async function copy() {
+    try { await navigator.clipboard.writeText(post); setNotice("Draft copied to clipboard."); }
+    catch { setError("Clipboard access failed. Select the draft text and copy it manually."); }
+  }
+  return <div className="app">
+    <header className="topbar"><a className="brand" href="./"><span className="brand-icon"><Feather size={21} /></span>PostWave<span className="ai-badge">AI</span></a><span className="topbar-note">A little inspiration. Your own voice.</span><button className="button subtle" onClick={reset}><RotateCcw size={15} />Start fresh</button></header>
+    <main>
+      <div className="intro"><div><p className="eyebrow">YOUR CONTENT STUDIO</p><h1>Good ideas deserve<br /><span>great conversations.</span></h1><p>Turn what you know into a LinkedIn post worth sharing.</p></div><div className="workflow"><span className="step active">1</span> Write <span className="step-line" /><span className={post ? "step active" : "step"}>2</span> Refine <span className="step-line" /><span className="step">3</span> Share</div></div>
+      <div className="workspace">
+        <section className="panel">
+          <div className="panel-heading"><div><p className="eyebrow">01 / THE STARTING POINT</p><h2>What's on your mind?</h2></div><Sparkles size={21} className="accent" /></div>
+          <form onSubmit={submit}>
+            <fieldset disabled={busy}>
+              <label htmlFor="idea">Your idea <span className="label-hint">Be specific. Make it yours.</span></label>
+              <textarea id="idea" className="idea-input" placeholder="A lesson you learned, something you built, or a perspective worth sharing..." value={idea} maxLength={5000} onChange={e => setIdea(e.target.value)} aria-describedby="idea-help" />
+              <div className="field-meta" id="idea-help"><span>At least 10 characters</span><span>{idea.length.toLocaleString()} / 5,000</span></div>
+              <div className="inspiration"><p>Need a starting point?</p><div className="example-list">{examples.map(([label,text]) => <button type="button" key={label} onClick={() => setIdea(text)}>{label}<ArrowUpRight size={12} /></button>)}</div></div>
+              <div className="fields"><div><label htmlFor="style">Writing style</label><select id="style" value={style} onChange={e => setStyle(e.target.value)}>{["Practical","Storytelling","Thought leadership","Conversational"].map(value => <option key={value}>{value}</option>)}</select></div><div><label htmlFor="audience">Who is it for?</label><input id="audience" value={audience} maxLength={120} onChange={e => setAudience(e.target.value)} /></div></div>
+              <div className="attachment-heading"><label htmlFor="images"><ImagePlus size={16} /> Add preview images</label><span>Optional</span></div>
+              <input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={upload} />
+              <p className="help">Up to 4 images, 5 MB each. Preview only; images are not sent to AI or copied with your draft.</p>
+              {images.length > 0 && <div className="thumbnails">{images.map(image => <div key={image.id}><img src={image.src} alt={image.name} /><button type="button" onClick={() => removeImage(image)} aria-label={"Remove " + image.name}><X size={13} /></button></div>)}</div>}
+            </fieldset>
+            <button className="button primary generate" disabled={busy || idea.trim().length < 10 || audience.trim().length < 2}>{busy ? <Loader2 className="spin" size={17} /> : <Sparkles size={17} />}{busy ? "Writing your draft…" : post ? "Generate another draft" : "Generate draft"}<ArrowUpRight size={17} /></button>
+            <p className="help centered">Your idea is sent to the AI provider when you generate.</p>
+          </form>
+        </section>
+        <section className="result-column" aria-busy={busy}>
+          <div className="result-heading"><div><p className="eyebrow">02 / MAKE IT YOURS</p><h2>Your draft, in context.</h2></div><span className="status-dot">{busy ? "Writing" : post ? "Ready to edit" : "Awaiting your idea"}</span></div>
+          <PostPreview post={post} images={images} />
+          <div className="editor panel"><div className="editor-heading"><label htmlFor="draft">Refine your draft</label><span>{post.trim() ? post.trim().split(/\s+/).length : 0} words · {post.length} characters</span></div><textarea ref={draftRef} id="draft" value={post} placeholder="Your generated draft will appear here. You can also write your own." onChange={e => { setPost(e.target.value); setNotice(""); }} /><div className="editor-footer"><span><Check size={14} /> Review facts and add your voice</span><button className="button dark" disabled={!post.trim()} onClick={copy}><Copy size={15} />Copy text</button></div></div>
+          <p className="preview-note">An approximate feed preview. Nothing is published automatically.</p>
+        </section>
       </div>
+      {error && <div className="feedback error" role="alert">{error}<button aria-label="Dismiss error" onClick={() => setError("")}><X size={16} /></button></div>}
+      <div className="feedback success" role="status">{notice}</div>
+      <footer><span>Made for thoughtful sharing.</span><span>AI is your starting point. You are the editor.</span></footer>
     </main>
-  );
+  </div>;
 }
-
-export default App;
