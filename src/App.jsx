@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, Copy, Feather, ImagePlus, Loader2, RotateCcw, Sparkles, X } from "lucide-react";
-import { generatePost, validateInput } from "./lib/api";
+import { generatePost, reviewPost, validateInput } from "./lib/api";
+import JudgePanel from "./components/JudgePanel";
 import PostPreview from "./components/PostPreview";
 
 const examples = [
@@ -13,6 +14,11 @@ export default function App() {
   const [style, setStyle] = useState("Practical");
   const [audience, setAudience] = useState("Founders and small teams");
   const [post, setPost] = useState("");
+  const [comparison, setComparison] = useState(null);
+  const [currentReview, setCurrentReview] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const [operation, setOperation] = useState("generate");
+  const sourceKey = JSON.stringify([idea.trim(), style, audience.trim()]);
   const [images, setImages] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -24,23 +30,35 @@ export default function App() {
     request.current?.abort();
     urls.current.forEach(url => URL.revokeObjectURL(url));
   }, []);
-  async function submit(event) {
-    event.preventDefault();
+  async function submit(event, reviewOnly = false) {
+    event?.preventDefault();
     const validation = validateInput(idea, audience);
     if (validation) { setError(validation); return; }
+    if (reviewOnly && (!post.trim() || post.length > 12000)) { setError("Keep the draft between 1 and 12,000 characters for review."); return; }
     if (request.current) return;
     const controller = new AbortController();
     request.current = controller;
+    setOperation(reviewOnly ? "review" : "generate");
     setBusy(true); setError(""); setNotice("");
-    const timeout = setTimeout(() => controller.abort("timeout"), 60000);
+    const timeout = setTimeout(() => controller.abort("timeout"), 120000);
     try {
-      const result = await generatePost({ learning_text: idea.trim(), style, audience: audience.trim() }, controller.signal);
+      const input = { learning_text: idea.trim(), style, audience: audience.trim() };
+      const result = await (reviewOnly ? reviewPost({ ...input, post: post.trim() }, controller.signal) : generatePost(input, controller.signal));
+      result.sourceKey = sourceKey;
       if (request.current === controller) {
-        setPost(result); setNotice("Draft ready. Review and edit before sharing.");
-        draftRef.current?.focus();
+        if (reviewOnly) {
+          // Keep the exact reviewed text aligned with the server's trimmed input.
+          setPost(result.post); setCurrentReview(result);
+          setNotice(result.judge_status === "reviewed" ? "Review ready. Check the suggested improvements." : "Draft kept. Judge review is unavailable.");
+        } else {
+          setPost(result.post); setComparison(result); setCurrentReview(null);
+          setSelectedId(result.selected_candidate_id);
+          setNotice(result.judge_status === "reviewed" ? "Drafts ready. Read the judge feedback before sharing." : "Drafts ready without a judge recommendation.");
+          draftRef.current?.focus();
+        }
       }
     } catch (err) {
-      if (request.current === controller) setError(controller.signal.aborted ? "Generation timed out. Please try again." : err.message || "Unable to connect. Please try again.");
+      if (request.current === controller) setError(controller.signal.aborted ? "The request timed out. Please try again." : err.message || "Unable to connect. Please try again.");
     } finally {
       clearTimeout(timeout);
       if (request.current === controller) { request.current = null; setBusy(false); }
@@ -49,6 +67,7 @@ export default function App() {
   function reset() {
     request.current?.abort(); request.current = null;
     urls.current.forEach(url => URL.revokeObjectURL(url)); urls.current.clear();
+    setComparison(null); setCurrentReview(null); setSelectedId(null);
     setIdea(""); setPost(""); setImages([]); setStyle("Practical");
     setAudience("Founders and small teams"); setError(""); setNotice(""); setBusy(false);
   }
@@ -90,17 +109,20 @@ export default function App() {
               <p className="help">Up to 4 images, 5 MB each. Preview only; images are not sent to AI or copied with your draft.</p>
               {images.length > 0 && <div className="thumbnails">{images.map(image => <div key={image.id}><img src={image.src} alt={image.name} /><button type="button" onClick={() => removeImage(image)} aria-label={"Remove " + image.name}><X size={13} /></button></div>)}</div>}
             </fieldset>
-            <button className="button primary generate" disabled={busy || idea.trim().length < 10 || audience.trim().length < 2}>{busy ? <Loader2 className="spin" size={17} /> : <Sparkles size={17} />}{busy ? "Writing your draft…" : post ? "Generate another draft" : "Generate draft"}<ArrowUpRight size={17} /></button>
-            <p className="help centered">Your idea is sent to the AI provider when you generate.</p>
+            <button className="button primary generate" disabled={busy || idea.trim().length < 10 || audience.trim().length < 2}>{busy ? <Loader2 className="spin" size={17} /> : <Sparkles size={17} />}{busy ? (operation === "review" ? "Reviewing draft..." : "Generating and judging...") : post ? "Compare new drafts" : "Generate & compare"}<ArrowUpRight size={17} /></button>
+            <p className="help centered">Your idea goes to Gemini and Groq. Gemini also reviews both drafts. Up to 3 AI calls per generation.</p>
           </form>
         </section>
         <section className="result-column" aria-busy={busy}>
-          <div className="result-heading"><div><p className="eyebrow">02 / MAKE IT YOURS</p><h2>Your draft, in context.</h2></div><span className="status-dot">{busy ? "Writing" : post ? "Ready to edit" : "Awaiting your idea"}</span></div>
+          <div className="result-heading"><div><p className="eyebrow">02 / MAKE IT YOURS</p><h2>Your draft, in context.</h2></div><span className="status-dot">{busy ? (operation === "review" ? "Reviewing" : "Generating & judging") : post ? "Ready to edit" : "Awaiting your idea"}</span></div>
           <PostPreview post={post} images={images} />
-          <div className="editor panel"><div className="editor-heading"><label htmlFor="draft">Refine your draft</label><span>{post.trim() ? post.trim().split(/\s+/).length : 0} words · {post.length} characters</span></div><textarea ref={draftRef} id="draft" value={post} placeholder="Your generated draft will appear here. You can also write your own." onChange={e => { setPost(e.target.value); setNotice(""); }} /><div className="editor-footer"><span><Check size={14} /> Review facts and add your voice</span><button className="button dark" disabled={!post.trim()} onClick={copy}><Copy size={15} />Copy text</button></div></div>
+          <div className="editor panel"><div className="editor-heading"><label htmlFor="draft">Refine your draft</label><span>{post.trim() ? post.trim().split(/\s+/).length : 0} words · {post.length} characters</span></div><textarea ref={draftRef} id="draft" readOnly={busy} maxLength={12000} value={post} placeholder="Your generated draft will appear here. You can also write your own." onChange={e => { setPost(e.target.value); setNotice(""); }} /><div className="editor-footer"><span><Check size={14} />{comparison || currentReview ? <a href="#judge-review">View judge feedback</a> : "Review facts and add your voice"}</span><button className="button dark" disabled={!post.trim()} onClick={copy}><Copy size={15} />Copy text</button></div></div>
           <p className="preview-note">An approximate feed preview. Nothing is published automatically.</p>
         </section>
       </div>
+      <JudgePanel comparison={comparison} currentReview={currentReview} selectedId={selectedId} post={post} sourceKey={sourceKey} busy={busy}
+        onReview={() => submit(null, true)}
+        onSelect={candidate => { setPost(candidate.post); setSelectedId(candidate.id); setCurrentReview(null); setNotice("Draft selected. Review its feedback before sharing."); }} />
       {error && <div className="feedback error" role="alert">{error}<button aria-label="Dismiss error" onClick={() => setError("")}><X size={16} /></button></div>}
       <div className="feedback success" role="status">{notice}</div>
       <footer><span>Made for thoughtful sharing.</span><span>AI is your starting point. You are the editor.</span></footer>

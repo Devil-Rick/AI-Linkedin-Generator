@@ -1,10 +1,12 @@
 # Decisions
 
-1. **Stable post contract.** Return an object with post, replacing the accidental set response. Reject malformed responses instead of displaying serialized JSON as a draft.
-2. **Single supported provider path.** Repair Gemini generation and remove the broken, unused Groq branch. Keep the model configurable.
-3. **Generation is independent of scoring/NLP.** The old route required an uninstalled spaCy model and invoked a second broken AI call for a printed score. Keep those experiments outside the critical path.
-4. **Session-only workspace.** Avoid silently persisting professional drafts or image data. Refresh/reset clears content.
-5. **Local image previews.** Preserve image selection while naming its actual behavior; there is no multimodal provider or LinkedIn upload contract.
-6. **No automatic posting.** Copy is the explicit final action. Users inspect and edit generated output.
-7. **Natural document scrolling.** Replace fixed-height hidden overflow so long drafts and smaller screens remain usable.
-8. **Grounded prompt.** Ask the model not to invent statistics or achievements. This reduces prompting risk but is not factual verification.
+1. **Compare Gemini and Groq.** Each generates one draft using the same source prompt. Provider and model names are visible to the user.
+2. **Separate Gemini judge call.** JUDGE_MODEL is configurable independently. The judge sees anonymous candidate IDs and the original brief, scores both drafts and suggests edits without rewriting them.
+3. **Validate and rank on the server.** Require exact candidate coverage and bounded scores. Compute weighted totals rather than trusting a model-provided winner. Source fidelity has double weight.
+4. **Preserve partial results.** A provider failure does not discard another provider's draft. A judge failure never fabricates scores or a winner. Mark single-draft results as incomplete comparisons.
+5. **Manual re-review.** Changes to text or brief invalidate displayed current feedback. Re-review is an explicit paid action; no automatic calls while typing.
+6. **Session-only workspace.** Keep drafts, feedback and images in memory. Reset clears them and invalidates pending browser responses.
+7. **Local images and manual publishing.** No image analysis, server uploads or LinkedIn posting.
+8. **Scoring replaces the old experiment.** The former score service is now an active structured comparison judge. NLP remains outside the critical path.
+9. **Bounded cost.** Two concurrent generation calls and one judge call; one call for re-review. No application-level retries.
+10. **Editorial judgment only.** Scores and suggested changes are model opinions. Users verify claims. A Gemini judge may favor its own model family despite anonymous labels.

@@ -1,33 +1,60 @@
 # Architecture and API
 
 ## Runtime
-Browser → Vite /api proxy → FastAPI → Gemini → JSON response → editable draft and preview.
+Browser -> Vite /api proxy -> FastAPI -> concurrent Gemini + Groq drafts -> Gemini judge -> validated scores -> selected draft, alternatives and feedback.
 
-Frontend: React 19 and Vite. Server: FastAPI/Pydantic. Provider adapter: google-genai, lazily imported after configuration validation. No database, authentication or server-side image storage.
+React owns session state. FastAPI/Pydantic validates inputs and outputs. google-genai handles Gemini; httpx calls Groq's chat-completions API. No database, authentication or server-side image storage.
+
+## Configuration
+- GEMINI_API_KEY (legacy Gemini_API_Key accepted): generation and judge.
+- GEMINI_MODEL: generation model; default gemini-2.5-flash.
+- GROQ_API_KEY: Groq generation credential.
+- GROQ_MODEL: default openai/gpt-oss-120b.
+- JUDGE_MODEL: Gemini reviewer; falls back to GEMINI_MODEL when omitted.
+
+Keys stay server-side. Model availability depends on account access. Models cannot be selected arbitrarily by browser input. The judge can be a different Gemini model from the writer.
 
 ## API
-GET / returns process health.
+GET / returns process health, not provider readiness.
 
 POST /generate-post accepts:
 ```json
 {"learning_text":"A useful lesson from building a small team.","style":"Practical","audience":"Founders"}
 ```
-Returns 200:
-```json
-{"post":"Generated plain-text draft"}
-```
-Validation: 422. Missing provider configuration: 503. Provider failure or empty provider output: 502. Error detail is a safe human-readable string; Pydantic validation errors use the normal detail array. Unknown input properties are rejected.
 
-The browser calls /api/generate-post; the proxy strips /api. Backend invocation is python -m uvicorn Backend.main:app from the repository root.
+The response retains post and adds:
+- selected_candidate_id: draft placed in the editor.
+- recommended_candidate_id: validated judge selection, or null if unavailable.
+- candidates: id, provider, model, post, review and overall_score.
+- judge_status: reviewed or unavailable.
+- judge_model: configured reviewer model.
+- warnings: sanitized missing-provider, partial-comparison and judge-failure notices.
+
+Each review contains candidate_id, scores (grounding, audience_fit, hook, readability, actionability), rationale, improvements and concerns. Scores are integers from 1 to 10. Improvements must have 1-5 entries, concerns 0-5. Server validation rejects missing, duplicate or unknown candidate IDs. The server computes the weighted total: (2*grounding + audience_fit + hook + readability + actionability)/6. Highest total wins; ties prefer grounding, then stable generator order (Gemini before Groq). This is a subjective editorial recommendation, not objective proof of quality.
+
+POST /review-post accepts the same brief plus post (1-12,000 trimmed characters). It uses one judge call to review the current text, returns the same envelope with a single edited-draft candidate, and does not call either generator.
+
+Validation failures: 422. No configured generators: 503. All generation attempts fail: 502. One successful generator: 200 with partial-comparison warnings. Failed/invalid judge: 200 with retained drafts, null reviews/scores and no recommendation. The first available draft is an explicitly unranked fallback.
 
 ## Request lifecycle
-The frontend owns one AbortController, with a 60-second timeout and request identity check. Reset/unmount aborts the fetch. The SDK timeout is 45 seconds. Browser cancellation does not guarantee cancellation of server-side provider work or charges.
+Two generation calls run concurrently in a request-scoped executor; one judge call follows. Gemini calls use a 35-second SDK timeout with retries disabled; Groq uses a 35-second HTTP timeout and 10-second connect timeout. The browser times out after 120 seconds. Transport timeouts are not a strict overall server deadline. Reset/unmount invalidates and aborts the browser request; it does not guarantee cancellation of server-side work or charges. Inputs and editing are locked while a request is active.
 
-## Security and privacy
-Keys stay in .env on the server. No prompt or generated content is intentionally logged. Error logging is generic. React renders text without HTML injection. Image object URLs are released on removal, reset and unmount. No draft persistence is implemented.
+Up to three paid provider calls occur per generation; re-review uses one. There are no automatic retries or background reviews.
 
-## Legacy modules
-nlp_service.py and score_service.py are retained experimental utilities, outside the active generation route. Optional NLP dependencies are listed separately in Backend/requirements-nlp.txt and require the en_core_web_sm spaCy model. Scoring adds a second AI call and is not surfaced in the UI. These modules are not product features or part of the core test suite.
+## Judge boundaries
+The judge receives the original source, style, audience and anonymous candidate IDs/text. Provider/model labels are excluded to reduce identity bias; Gemini judging a Gemini draft may still introduce self-preference. Prompts treat drafts as untrusted content, but prompt instructions cannot guarantee resistance to manipulation. There is no external fact checking or LinkedIn publishing.
 
-## Production prerequisites
-Use a same-origin reverse proxy, HTTPS, private backend binding, authentication, rate limits, provider budget controls and operational monitoring. The app currently targets local development. Dependency constraints are bounded but Python dependencies are not a reproducible lockfile.
+## UI state
+Original candidates and scores remain available when the user edits. Current feedback is only shown when both the text and source/style/audience match the reviewed snapshot. Review current draft refreshes the feedback without discarding original alternatives. Selecting an original draft restores its original review; modified briefs still make it stale.
+
+## Privacy and deployment
+Source and brief go to Gemini and Groq; both generated drafts also go to Gemini for judging. Manual review sends the current draft and brief to Gemini. No content is intentionally logged. Errors are sanitized. Images stay local; React renders all model text as text, not HTML.
+
+Use a same-origin reverse proxy that removes /api, HTTPS, private backend binding, authentication, rate limits and spend controls before public deployment. Python requirements are bounded, not a lockfile.
+
+nlp_service.py remains an unused experiment. Optional NLP dependencies are in Backend/requirements-nlp.txt. score_service.py is now the active structured judge.
+
+## Provider references
+- [Groq API reference](https://console.groq.com/docs/api-reference)
+- [Groq models](https://console.groq.com/docs/models)
+- [Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output)

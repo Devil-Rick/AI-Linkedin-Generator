@@ -1,30 +1,38 @@
 # Validation and remaining gaps
 
 ## Automated checks
-npm test runs Node's test runner for input boundaries, malformed response rejection and transport failures.
-python -m unittest discover -s tests -p "test_*.py" checks health, successful API shape, invalid requests, missing configuration and sanitized upstream errors using a mocked provider.
-npm run build checks frontend compilation and bundling.
+Run from the project root:
+```powershell
+npm test
+npm run build
+.\.venv\Scripts\python -B -m unittest discover -s tests -p "test_*.py"
+```
 
-## Browser checklist
-- At 360px and desktop width, confirm no horizontal overflow and all controls remain reachable.
-- Generate, edit and copy a draft; verify pasted content matches edits.
-- Fail a regeneration and confirm the previous draft remains.
-- Reset during generation; confirm late responses do not restore content.
-- Reject oversized, unsupported and fifth images; remove individual images.
-- Exercise keyboard navigation and screen-reader status announcements.
-- Deny clipboard permission and verify recovery guidance.
-- Inspect long drafts and page scrolling.
+Backend tests cover winner selection, weighted scores and ties, concurrent generation, invalid input, missing keys, provider failures, single-candidate fallback, malformed/missing/duplicate judge results, edited-draft review, anonymous judge prompts and Gemini/Groq adapter contracts. All provider calls are mocked.
+
+Node tests cover input validation, transport failures and comparison parsing, including invalid scores, candidate IDs and unavailable-judge results.
+
+## Browser regression
+Install Playwright in your development environment if needed (npm install --no-save --package-lock=false playwright). Use a locally installed Microsoft Edge, or set BROWSER_CHANNEL to an installed Playwright browser channel.
+
+Build and serve dist locally on port 5188 (for example python -m http.server 5188 --bind 127.0.0.1 --directory dist), then run:
+```powershell
+node tests/judge-browser.mjs
+```
+BASE_URL can override the preview URL. PLAYWRIGHT_MODULE can point to an existing Playwright module installation. Screenshots are written to ignored test-results/. The script intercepts generation/review calls and never sends content to a real provider.
+
+Checks include recommended draft selection, alternative selection, edit/brief invalidation, re-review, clipboard, failed regeneration preservation, unranked judge fallback, partial results, reset during generation and mobile overflow. Browser assertions are separate from unit tests.
+
+## Recorded validation ? 2026-12-01
+- Backend: 17 tests passed, all provider calls mocked.
+- Frontend: 7 Node tests passed.
+- Production Vite build passed.
+- Headless Edge checks passed at desktop and 360px mobile width, with no page runtime errors.
+- Desktop judge-panel screenshot visually inspected.
+- Live Gemini/Groq calls, actual account model access, full assistive-technology audit and production deployment were not verified.
 
 ## Live integration
-Use a configured Gemini account to verify a real generation. This is distinct from mocked tests and may incur provider charges. Health alone is not evidence of provider readiness.
+Set GEMINI_API_KEY and GROQ_API_KEY locally; optional GEMINI_MODEL, GROQ_MODEL and JUDGE_MODEL select models. Generate a comparison and inspect both candidates, scores and suggestions. This uses up to three paid provider calls. Review an edit to verify the single-call judge path. Health alone is not evidence of provider readiness.
 
 ## Remaining scope
-No authentication, public rate limiting, durable drafts, analytics, LinkedIn publishing or upload integration. Prompt word targets and factual accuracy are not guaranteed. Legacy NLP/scoring modules are experimental. Browser behavior and live-provider checks should be recorded separately from compile and unit-test results.
-
-## Recorded validation � 2026-12-01
-- Production Vite build: passed.
-- Backend: 6 unittest cases passed; provider mocked.
-- Frontend API/input logic: 4 Node tests passed.
-- Headless Edge against the production build: generation, editing, clipboard copy, failed regeneration preservation, image removal, reset race and 360px overflow checks passed. No page runtime errors. Generation responses were intercepted fixtures.
-- Desktop screenshot visually inspected.
-- Real Gemini generation, full assistive-technology audit and production deployment were not verified.
+No authentication, public rate limiting, durable drafts, analytics or LinkedIn publishing. Model recommendations and factual accuracy are not guaranteed; a judge can be wrong or favor its own model family. Transport timeouts and browser aborts do not guarantee cancellation of server-side work. NLP remains experimental.

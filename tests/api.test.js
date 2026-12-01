@@ -23,3 +23,43 @@ test("handles transport, HTTP and malformed response failures", async () => {
     await assert.rejects(generatePost({}), /Offline/);
   } finally { globalThis.fetch = original; }
 });
+
+import { parseComparison } from "../src/lib/api.js";
+function fixture() {
+  const candidate = {
+    id: "draft-a", provider: "gemini", model: "test-model", post: "A draft.",
+    overall_score: 8, review: {
+      candidate_id: "draft-a", scores: { grounding: 8, audience_fit: 8, hook: 8, readability: 8, actionability: 8 },
+      rationale: "Clear.", improvements: ["Add a next step."], concerns: [],
+    },
+  };
+  return { post: candidate.post, selected_candidate_id: candidate.id, recommended_candidate_id: candidate.id,
+    candidates: [candidate], judge_status: "reviewed", judge_model: "test-judge", warnings: [] };
+}
+test("preserves valid comparison and review metadata", () => {
+  const value = fixture();
+  assert.deepEqual(parseComparison(value), value);
+});
+test("rejects invalid IDs, scores and malformed reviews", () => {
+  for (const change of [
+    data => { data.selected_candidate_id = "missing"; },
+    data => { data.recommended_candidate_id = "missing"; },
+    data => { data.candidates[0].review.scores.hook = 11; },
+    data => { data.candidates[0].review.improvements = null; },
+    data => { data.candidates[0].review.candidate_id = "other"; },
+    data => { data.candidates.push(data.candidates[0]); },
+    data => { data.post = "Different text"; },
+  ]) {
+    const data = fixture(); change(data);
+    assert.throws(() => parseComparison(data));
+  }
+});
+test("unavailable judge requires unranked results", () => {
+  const data = fixture();
+  data.judge_status = "unavailable";
+  assert.throws(() => parseComparison(data));
+  data.recommended_candidate_id = null;
+  data.candidates[0].review = null;
+  data.candidates[0].overall_score = null;
+  assert.equal(parseComparison(data).judge_status, "unavailable");
+});

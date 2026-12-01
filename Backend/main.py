@@ -1,28 +1,30 @@
-import logging
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import Field
 from Backend.models.post_request import PostRequest
-from Backend.services.llm_service import LLMService, ConfigurationError
-from Backend.services.prompt_service import PromptService
+from Backend.models.score_response import Candidate, ComparisonResponse
+from Backend.services.comparison_service import ComparisonService, GenerationError, review_candidates
+from Backend.services.llm_service import ConfigurationError
 
-app = FastAPI(title="PostWave API", version="0.2.0")
-logger = logging.getLogger(__name__)
+app = FastAPI(title="PostWave API", version="0.3.0")
 
-class PostResponse(BaseModel):
-    post: str
+class ReviewRequest(PostRequest):
+    post: str = Field(min_length=1, max_length=12000)
 
 @app.get("/")
 def home():
     return {"message": "Backend is running"}
 
-@app.post("/generate-post", response_model=PostResponse)
+@app.post("/generate-post", response_model=ComparisonResponse)
 def generate_post(data: PostRequest):
-    prompt = PromptService.build_prompt(data.learning_text, data.style, data.audience)
     try:
-        post = LLMService.generate_gemini(prompt)
+        return ComparisonService.generate(data)
     except ConfigurationError:
-        raise HTTPException(503, "Generation is not configured. Ask the administrator to set GEMINI_API_KEY.")
-    except Exception:
-        logger.warning("Post generation failed")
-        raise HTTPException(502, "The AI provider could not generate a post. Please try again.")
-    return PostResponse(post=post)
+        raise HTTPException(503, "Generation is not configured. Set GEMINI_API_KEY and GROQ_API_KEY on the server.")
+    except GenerationError:
+        raise HTTPException(502, "Neither provider could generate a draft. Please try again.")
+
+@app.post("/review-post", response_model=ComparisonResponse)
+def review_post(data: ReviewRequest):
+    return review_candidates(data, [
+        Candidate(id="edited-draft", provider="user", model="Edited draft", post=data.post)
+    ])

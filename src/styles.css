@@ -536,3 +536,46 @@ textarea, .preview-copy { font-size: 15px; }
   .fields { grid-template-columns: minmax(0, 1fr); }
   textarea, .fields input, .fields select { font-size: 16px; }
 }
+
+/* Multi-model comparison and editorial review */
+.judge-panel {
+  margin-top: 24px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #dfe6dd;
+  border-radius: 14px;
+}
+.judge-heading, .candidate-heading, .review-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.judge-heading h2, .recommendation { display: flex; align-items: center; gap: 8px; }
+.judge-empty { color: #52645a; line-height: 1.7; margin: 18px 0; max-width: 800px; }
+.candidate-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.candidate-card { min-width: 0; padding: 18px; border: 1px solid #dce3da; border-radius: 10px; background: #fafcf8; }
+.candidate-heading { font-size: 15px; }
+.candidate-model { color: #667368; font-size: 12px; margin: 6px 0 12px; overflow-wrap: anywhere; }
+.recommendation { color: #245c47; font-size: 12px; font-weight: 650; margin-bottom: 12px; }
+.candidate-card details { margin: 12px 0; font-size: 14px; line-height: 1.7; }
+.candidate-card summary { cursor: pointer; color: #29624e; }
+.candidate-copy { white-space: pre-wrap; overflow-wrap: anywhere; }
+.judge-warning { background: #fff7e4; color: #75521d; border: 1px solid #ead5a8; border-radius: 8px; padding: 12px; margin: 14px 0; line-height: 1.6; }
+.review-details { margin-top: 20px; border-top: 1px solid #e1e7dc; padding-top: 20px; line-height: 1.7; overflow-wrap: anywhere; }
+.review-summary span { color: #667368; font-size: 12px; }
+.review-details p { margin: 12px 0; }
+.score-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
+.score-grid > div { padding: 12px; background: #f1f5ee; border-radius: 8px; }
+.score-grid dt { font-size: 12px; color: #52645a; }
+.score-grid dd { margin: 4px 0 0; font-size: 22px; font-weight: 650; }
+.score-grid small { font-size: 12px; font-weight: 400; }
+.review-details h3 { font-size: 15px; font-weight: 650; margin-top: 18px; }
+.review-details ul { list-style: disc; padding-left: 24px; margin: 10px 0; }
+.review-details li { margin: 6px 0; }
+@media (max-width: 760px) {
+  .judge-panel { padding: 18px; }
+  .candidate-grid { grid-template-columns: minmax(0, 1fr); }
+  .score-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

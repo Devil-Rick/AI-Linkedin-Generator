@@ -5,3 +5,4 @@ lnkdnAI/
 dist/
 *.pyc
 .venv/
+test-results/
