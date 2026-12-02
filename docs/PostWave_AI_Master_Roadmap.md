@@ -1,6 +1,6 @@
 # PostWave AI — Master Product & Learning Roadmap
 
-**Version:** 1.0 | **Planning date:** December 1, 2026 | **Status:** Proposed implementation plan; Day 1 not yet verified.
+**Version:** 1.0 | **Planning date:** December 1, 2026 | **Status:** Day 2 local design system, shell and Overview verified; awaiting commit approval.
 
 Repository: https://github.com/Devil-Rick/AI-Linkedin-Generator
 
@@ -34,7 +34,7 @@ Previously reviewed documentation described React/Vite/Tailwind, FastAPI/Pydanti
 | Analytics | Quality and usage | P1 |
 | LinkedIn publishing | Permitted publishing/scheduling | Future |
 
-Product first: retain local Node dependencies and Python environment; Docker does not replace node_modules. Defer Docker Compose, Redis, LiteLLM gateway, payments, Kubernetes, Celery and microservices until needed. Before external beta, authentication, authorization, quotas, privacy and data isolation are mandatory. LinkedIn publishing and performance tracking require permitted API access; no scraping or unapproved automation assumed.
+Product first: Docker development is an approved early Day 2 prerequisite. Run Node/npm and Python dependencies in containers; retain existing host dependencies without using or deleting them. Defer Redis, LiteLLM gateway, payments, Kubernetes, Celery and microservices until needed. Before external beta, authentication, authorization, quotas, privacy and data isolation are mandatory. LinkedIn publishing and performance tracking require permitted API access; no scraping or unapproved automation assumed.
 
 ## 3. Professional UI/UX specification
 
@@ -141,7 +141,7 @@ Assumption: 3–4 focused hours/day, 60–80 hours total. Ambitious while learni
 Learn application lifecycle, frontend/backend communication, services and dependencies. Trace a request from React to FastAPI to providers and judge. Inspect every important file; run backend/frontend tests and build; verify live Gemini/Groq calls with safe test inputs and configured secrets. Update PRD and acceptance criteria; create development branch. Deliverable: stable baseline, documented request flow, known issues and test evidence.
 
 ### Day 2 — Design system
-Learn React composition, reusable components, Tailwind tokens and responsive layout. Define palette, typography and spacing; set up shadcn/ui where compatible; build sidebar, header, app shell, navigation and dark mode. Deliverable: reusable responsive layout with working routes.
+Prerequisite: complete Batch 0 Docker development migration before UI changes; see development/day-02-docker.md. Learn React composition, reusable components, Tailwind tokens and responsive layout. Define palette, typography and spacing; set up shadcn/ui where compatible; build sidebar, header, app shell, navigation and dark mode. Deliverable: reusable responsive layout with working routes.
 
 ### Day 3 — AI Studio
 Learn React state, API integration, validation and async states. Redesign existing form, compare Gemini/Groq drafts, show judge feedback, editable draft and copy; loading/empty/error states. Deliverable: redesigned Studio preserving existing generation behavior.
@@ -189,7 +189,7 @@ Learn offline evaluation, judge bias, retrieval metrics and regressions. Build 3
 Learn tracing, spans, structured logging, cost estimates and monitoring. Integrate LangSmith, node latency, token usage, estimated costs, dashboard metrics, redact private information. Deliverable: observable AI system.
 
 ### Day 18 — Security and infrastructure
-Learn authentication, authorization, tenant isolation, rate limiting and containerization. Managed authentication, user-level access controls for all resources/checkpoints/vectors, quotas, rate limits, upload/request limits, PostgreSQL migration, Docker if deployment requires it. Deliverable: secured limited beta; no public exposure until checks pass.
+Learn authentication, authorization, tenant isolation, rate limiting and production container hardening (development containerization moved to Day 2 Batch 0). Managed authentication, user-level access controls for all resources/checkpoints/vectors, quotas, rate limits, upload/request limits, PostgreSQL migration, Docker if deployment requires it. Deliverable: secured limited beta; no public exposure until checks pass.
 
 ### Day 19 — Deployment and landing
 Learn builds, environment configuration, HTTPS, CI/CD and deployment. Marketing landing page, frontend/backend deployment, production secrets, privacy/data deletion, GitHub Actions, smoke tests. Deliverable: accessible beta website if security gate passes.
@@ -200,7 +200,7 @@ Invite beta users, record 60–90 second demo, README screenshots, architecture 
 ## 6. Progress tracker
 
 - [ ] Day 1 — Audit and baseline
-- [ ] Day 2 — Design system
+- [x] Day 2 — Design system
 - [ ] Day 3 — Studio redesign
 - [ ] Day 4 — LangChain
 - [ ] Day 5 — LangGraph parallel nodes
@@ -404,7 +404,7 @@ Locked planning choices: PostWave AI; tech professionals niche; premium dark Saa
 
 ## 13. Continuation log
 
-Current checkpoint: **Day 1 local foundation implementation and verification complete; commit pending approval.** Live provider verification remains excluded by the approved Day 1 scope.
+Current checkpoint: **Day 1 committed as e6a8483; Day 2 Batch 2 application shell verified locally, uncommitted; final Overview remains pending.** Live provider verification remains excluded by the approved Day 1 scope.
 
 For each session append: date, day, objective, completed changes, files changed, commands/tests and actual results, concepts understood, unresolved issues, decisions and rationale, commit hash, next action. Update checkboxes only when verified.
 
@@ -429,3 +429,44 @@ See development/day-01.md; Day 1 remains incomplete. Batch 4 awaits approval.
 
 ### Batch 4 final checkpoint
 All approved local verification passed. 44 backend / 7 frontend tests; build, proxy, headers and browser/mobile/integrated mocked workflow passed. No commit or public-release approval. Day 2 remains unstarted.
+
+
+### Day 2 Batch 0 Docker prerequisite - December 2, 2026
+
+Docker development migration completed on feature/day-02-ui-foundation, preserving Day 1 commit e6a8483. Both services healthy; 44 backend and 7 frontend regressions, production build, browser/mock integration, Windows hot reload and dependency isolation passed. See development/day-02-docker.md for exact evidence and runtime/image identifiers. Day 2 design-system milestone remains unstarted; all other milestones retained. No provider calls, design-skill installations, MCP changes, commit or push.
+
+### Day 2 Batch 1 UI foundation - December 2, 2026
+
+Approved design tokens, local Geist font, Tailwind 3 integration and reusable native controls now style the working generator. Both Docker services healthy; 44 backend and 7 frontend regressions, production build, browser foundation and integrated mocked workflow passed. No application dependencies or backend logic changed. See [Batch 1 walkthrough and evidence](development/day-02.md). Day 2 remains in progress: Batch 2 application shell awaits approval. No commit, push or live provider calls.
+
+### Day 2 Batch 2 application shell - December 2, 2026
+
+Shared shell, persistent compact sidebar, mobile navigation, eight routes, planned
+feature pages and keyboard page search implemented. Existing generator lives at
+/studio and survives route navigation, including active mocked requests. Docker
+startup/build, 44 backend and 7 frontend checks, browser workflows and six viewport
+sizes verified. React Router 7.18.7 added; no backend logic changes. See
+[Batch 2 walkthrough and evidence](development/day-02.md#batch-2-premium-interactive-application-shell).
+Overview dashboard remains Batch 3. No live provider calls, commit or push.
+
+### Day 2 Batch 3 interactive Overview - December 3, 2026
+
+Overview implemented with safe quick-brief transfer, five writing suggestions, six
+honest feature links and actual in-memory session activity. Shared state preserves
+mounted Studio work and active requests. No dependencies or backend logic changed.
+Docker health/build, 44 backend and 7 frontend checks, existing Studio/shell browser
+regressions and new Overview interactions passed. Six responsive screenshot sizes
+reviewed. See development/day-02.md for walkthrough and evidence. Batch 4 awaits
+approval; Day 3 Studio redesign remains deferred. No live calls, commit or push.
+
+### Day 2 Batch 4 final checkpoint - December 3, 2026
+
+Local Day 2 implementation complete, awaiting commit approval. Final command-palette,
+keyboard-motion, cursor and dialog-focus refinements verified. 44 backend / 7 frontend
+checks, production build, foundation/Studio/shell/Overview browser workflows, three
+browser engines across eight routes/seven widths, and mocked FastAPI integration pass.
+No dependency upgrade, provider call, staging, commit or push. Eight development audit
+findings remain documented. Day 3 Studio redesign is the next proposal, not started.
+Approved current design is Geist on #000000 canvas/#181818 sidebar/#1F1F1F surfaces,
+with existing violet and feature accents; this supersedes the earlier illustrative
+Inter/palette specification. React JSX/Tailwind 3/native controls remain the actual stack.

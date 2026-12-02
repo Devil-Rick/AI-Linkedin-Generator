@@ -49,7 +49,7 @@ try {
       judge_status: "reviewed", judge_model: "gemini-judge-test", warnings: [],
     })});
   });
-  await page.goto(process.env.BASE_URL || "http://127.0.0.1:5188");
+  await page.goto(new URL("/studio", process.env.BASE_URL || "http://127.0.0.1:5188").href);
   await page.getByRole("button", {name: "A lesson learned"}).click();
   await page.getByRole("button", {name: "Generate & compare"}).click();
   await page.getByText("Editorial score: 9.00 / 10", {exact:true}).waitFor();

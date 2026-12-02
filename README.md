@@ -2,7 +2,44 @@
 
 Turn an idea into an editable LinkedIn draft, preview it, and copy the text. React/Vite frontend, FastAPI backend, Gemini and Groq generation with a Gemini editorial judge. Nothing is published automatically.
 
-## Local setup
+## Docker development (recommended)
+
+Requires Docker Desktop running Linux containers. From the repository root:
+
+```powershell
+docker compose up --build -d
+docker compose ps
+```
+
+Open http://localhost:5173. No Windows Node/npm installation or Python virtual
+environment is required. Both services start without credentials; generation
+requires provider settings. When ready, copy `.env.example` to `.env` and edit
+it locally, then run `docker compose up -d` to recreate the backend with the new
+settings. Do not put provider keys in frontend environment files.
+
+Only Vite is published, at `127.0.0.1:5173`; FastAPI is reachable through Vite's
+`/api` proxy and Docker networking. OpenAPI JSON is available at
+http://localhost:5173/api/openapi.json. Swagger's backend-native schema URL is
+unchanged; its UI is not configured for the `/api` prefix.
+
+Edit source normally on Windows. Vite polls bind-mounted files; Uvicorn reloads
+Python changes. Dependencies stay in the backend image and frontend named volume.
+Frontend startup runs `npm ci` every time: predictable lockfile synchronization,
+but slower startup and registry access may be required. Restart frontend after
+external lockfile edits. Existing host dependencies are preserved and unused.
+
+```powershell
+docker compose logs --tail 100 frontend backend
+docker compose exec frontend npm test
+docker compose exec frontend npm run build
+docker compose exec backend python -m unittest discover -s tests -t . -p "test_*.py"
+docker compose down
+```
+
+See [Day 2 Docker guide](docs/development/day-02-docker.md) for line-by-line
+configuration, dependency management, security, tooling and actual verification.
+
+## Optional native setup
 
 Requires Node.js 22.12+ and Python 3.11+. From the repository root:
 
@@ -55,3 +92,19 @@ Drafts and images are held in memory and disappear on refresh or Start fresh. Im
 Generate & compare creates one draft per provider and selects the highest judge-scored result. The Judge feedback panel shows both alternatives, per-criterion scores, a rationale, actionable improvements and claims to verify. Edit your text and select Review current draft to refresh feedback. Partial results are clearly marked; a failed judge returns unranked drafts. See [architecture](docs/ARCHITECTURE.md) for the contract and ranking rules.
 
 Application JSON diagnostics use server-generated X-Request-ID correlation headers and omit private payloads. Do not expose the app publicly until authentication, authorization, request limits, rate limits, quotas and spending controls are verified. See [Day 1 diagnostics and reproducibility](docs/development/day-01.md).
+
+Day 2 references: [Docker development](docs/development/day-02-docker.md) and
+[UI foundation walkthrough and verification](docs/development/day-02.md).
+
+## Day 2 workspace status
+
+Overview at / provides a safe quick brief, writing guidance and actual session activity.
+AI Studio at /studio generates, compares, edits, reviews and copies drafts. Brand DNA,
+Knowledge Base, Planner, Library, Analytics and Settings remain planned routes.
+Navigation preserves current work; refresh does not. Only sidebar preference persists.
+
+Day 2 local verification includes Chromium, Firefox and WebKit; WebKit does not mean
+native Safari certification. Eight existing development-package audit findings remain;
+production-only npm audit reports zero. No public deployment approval is implied.
+See [final report](docs/development/day-02.md#batch-4-final-ui-polish-and-verification)
+and [learning summary](docs/development/day-02-learning-summary.md).

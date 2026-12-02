@@ -1,4 +1,8 @@
 import { Check, Scale } from "lucide-react";
+import Button from "./ui/Button";
+import Card from "./ui/Card";
+import EmptyState from "./ui/EmptyState";
+import Skeleton from "./ui/Skeleton";
 
 const labels = {
   grounding: "Source fidelity",
@@ -21,18 +25,20 @@ export default function JudgePanel({ comparison, currentReview, selectedId, post
       : warning);
   return <section id="judge-review" className="judge-panel" aria-labelledby="judge-title">
     <div className="judge-heading">
-      <div><p className="eyebrow">03 / EDITORIAL REVIEW</p><h2 id="judge-title"><Scale size={19} aria-hidden="true" /> Judge feedback</h2></div>
-      <button type="button" className="button subtle" disabled={busy || !post.trim()} onClick={onReview}>Review current draft</button>
+      <h2 id="judge-title"><Scale size={20} aria-hidden="true" /> Judge feedback</h2>
+      <Button size="sm" disabled={busy || !post.trim()} onClick={onReview}>Review current draft</Button>
     </div>
-    {!comparison && !currentReview && <p className="judge-empty">Gemini and Groq write a draft each. A Gemini judge compares source fidelity, audience fit, hook, readability, and usefulness, then recommends a draft.</p>}
+    {!comparison && !currentReview && (busy
+      ? <Skeleton label="Preparing editorial feedback" />
+      : <EmptyState title="A second perspective on your writing">Gemini and Groq write a draft each. A Gemini judge compares source fidelity, audience fit, hook, readability, and usefulness, then recommends a draft.</EmptyState>)}
     {comparison && <div className="candidate-grid" aria-label="Model drafts">
-      {comparison.candidates.map(item => <div className="candidate-card" key={item.id}>
+      {comparison.candidates.map(item => <Card className="candidate-card" key={item.id}>
         <div className="candidate-heading"><strong>{item.provider === "gemini" ? "Gemini" : "Groq"}</strong><span>{item.overall_score == null ? "Unranked" : item.overall_score.toFixed(2) + " / 10"}</span></div>
         <p className="candidate-model">{item.model}</p>
         {comparison.recommended_candidate_id === item.id && <span className="recommendation"><Check size={13} />{comparison.candidates.length > 1 ? "Judge's pick" : "Only available draft"}</span>}
         <details><summary>Read original draft</summary><p className="candidate-copy">{item.post}</p>{item.review && <p>{item.review.rationale}</p>}</details>
-        <button type="button" className="button subtle" disabled={busy || (item.id === selectedId && post === item.post)} onClick={() => onSelect(item)}>Use this draft</button>
-      </div>)}
+        <Button size="sm" disabled={busy || (item.id === selectedId && post === item.post)} onClick={() => onSelect(item)}>Use this draft</Button>
+      </Card>)}
     </div>}
     {comparison?.sourceKey !== undefined && comparison.sourceKey !== sourceKey && <p className="judge-warning">Your source, style, or audience changed. Generate again to compare drafts for the new brief.</p>}
     {[...new Set([...comparisonWarnings, ...(currentReview?.warnings || [])])].map(warning => <p className="judge-warning" key={warning}>{warning}</p>)}

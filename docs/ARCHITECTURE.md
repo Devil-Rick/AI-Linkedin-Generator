@@ -1,5 +1,20 @@
 # Architecture and API
 
+## Docker development (Day 2 Batch 0)
+
+Windows browser -> loopback 5173 -> frontend Vite -> backend:8000. Compose provides
+service DNS; Vite strips `/api` using the existing rewrite. Only frontend is
+published, at `127.0.0.1:5173`. Backend source is mounted at `/app/backend` read-only;
+frontend source is writable at `/workspace/frontend` with a nested named dependency
+volume. Both application processes are non-root. Provider settings are explicitly
+injected only into backend; private environment files and host dependencies are
+excluded from images. Startup and health require no credentials.
+
+Python 3.13 and Node 24 images provide runtimes. Canonical Python requirements plus
+existing-version constraints preserve dependencies. npm ci synchronizes the named
+volume on every frontend start. Windows edits use Vite polling and Uvicorn reload.
+See [Docker guide](development/day-02-docker.md) for exact files and evidence.
+
 ## Runtime
 Browser -> Vite /api proxy -> FastAPI -> concurrent Gemini + Groq drafts -> Gemini judge -> validated scores -> selected draft, alternatives and feedback.
 
@@ -66,3 +81,17 @@ backend/main.py assembles routers from backend/routes. Request and response sche
 Configuration lives in backend/core/config.py. Root .env loads once without overriding process variables; uncached accessors normalize blank model settings. Requests receive a server UUID in X-Request-ID. Middleware resets context in finally, while each generation worker runs in its own copied context. Safe JSON events record operation durations and classified failures without payloads or exception messages; model identities are fingerprints.
 
 Posts remain bounded to 12,000 characters; structured judge JSON is bounded to 401,056 serialized characters before schema and candidate-ID validation. ComparisonResponse validates nonempty/unique candidates, reference and post consistency, review/status relationships and deterministic totals. No API body fields changed. Public exposure is prohibited pending authentication, authorization, request limits, rate limits, quotas and spending controls.
+
+## Day 2 final architecture
+
+BrowserRouter -> AppLayout shared shell -> mounted Overview and Studio plus six
+planned routes. useStudioSession owns shared in-memory values; Studio owns request
+lifecycle refs. Brief transfer validates/confirms and changes only idea, never calls
+providers. LocalStorage contains only sidebar preference. No persistent draft store.
+Native dialogs own modal focus; a hidden opener falls back to main on closure.
+Command selection scrolls into view; keyboard input suppresses decorative motion.
+
+Docker runs Node 24/Vite and Python 3.13/FastAPI as non-root users. Frontend alone is
+published on 127.0.0.1:5173; /api forwards over internal networking and strips its
+prefix. Provider credentials enter backend only. Browser tooling is a separate image.
+See development/day-02.md Batch 4 for final evidence and dependency limitations.

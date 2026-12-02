@@ -1,28 +1,29 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Check, Copy, Feather, ImagePlus, Loader2, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, ImagePlus, RotateCcw, Sparkles, X } from "lucide-react";
 import { generatePost, reviewPost, validateInput } from "./lib/api";
 import JudgePanel from "./components/JudgePanel";
 import PostPreview from "./components/PostPreview";
+import Button from "./components/ui/Button";
+import Card from "./components/ui/Card";
+import { Field, Input, Select, Textarea } from "./components/ui/Field";
 
 const examples = [
   ["A lesson learned", "Share one thing you learned this week, what changed your perspective, and how others can apply it."],
   ["A project milestone", "Describe a recent project milestone, the challenge your team solved, and what comes next."],
   ["A fresh perspective", "Describe a common belief in your industry that you disagree with, and explain your perspective."],
 ];
-export default function App() {
-  const [idea, setIdea] = useState("");
-  const [style, setStyle] = useState("Practical");
-  const [audience, setAudience] = useState("Founders and small teams");
-  const [post, setPost] = useState("");
-  const [comparison, setComparison] = useState(null);
-  const [currentReview, setCurrentReview] = useState(null);
+export default function App({ session }) {
+  const { idea, setIdea, style, setStyle, audience, setAudience, post, setPost,
+    comparison, setComparison, currentReview, setCurrentReview, images, setImages, busy, setBusy } = session;
   const [selectedId, setSelectedId] = useState(null);
   const [operation, setOperation] = useState("generate");
   const sourceKey = JSON.stringify([idea.trim(), style, audience.trim()]);
-  const [images, setImages] = useState([]);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [touched, setTouched] = useState({});
+  const ideaError = touched.idea && idea.trim().length < 10 ? "Add at least 10 characters to describe your idea." : "";
+  const audienceError = touched.audience && audience.trim().length < 2 ? "Enter an audience with at least 2 characters." : "";
+  const touch = name => setTouched(current => ({ ...current, [name]: true }));
   const request = useRef(null);
   const urls = useRef(new Set());
   const draftRef = useRef(null);
@@ -54,7 +55,7 @@ export default function App() {
           setPost(result.post); setComparison(result); setCurrentReview(null);
           setSelectedId(result.selected_candidate_id);
           setNotice(result.judge_status === "reviewed" ? "Drafts ready. Read the judge feedback before sharing." : "Drafts ready without a judge recommendation.");
-          draftRef.current?.focus();
+          if (draftRef.current?.checkVisibility()) draftRef.current.focus();
         }
       }
     } catch (err) {
@@ -70,6 +71,7 @@ export default function App() {
     setComparison(null); setCurrentReview(null); setSelectedId(null);
     setIdea(""); setPost(""); setImages([]); setStyle("Practical");
     setAudience("Founders and small teams"); setError(""); setNotice(""); setBusy(false);
+    setTouched({});
   }
   function upload(event) {
     const files = Array.from(event.target.files || []); event.target.value = "";
@@ -91,41 +93,42 @@ export default function App() {
     catch { setError("Clipboard access failed. Select the draft text and copy it manually."); }
   }
   return <div className="app">
-    <header className="topbar"><a className="brand" href="./"><span className="brand-icon"><Feather size={21} /></span>PostWave<span className="ai-badge">AI</span></a><span className="topbar-note">A little inspiration. Your own voice.</span><button className="button subtle" onClick={reset}><RotateCcw size={15} />Start fresh</button></header>
-    <main>
-      <div className="intro"><div><p className="eyebrow">YOUR CONTENT STUDIO</p><h1>Good ideas deserve<br /><span>great conversations.</span></h1><p>Turn what you know into a LinkedIn post worth sharing.</p></div><div className="workflow"><span className="step active">1</span> Write <span className="step-line" /><span className={post ? "step active" : "step"}>2</span> Refine <span className="step-line" /><span className="step">3</span> Share</div></div>
+    <div className="studio-content">
+      <div className="studio-toolbar"><span className="caption-2">Your ideas. Your perspective.</span><Button size="sm" onClick={reset}><RotateCcw size={16} aria-hidden="true" />Start fresh</Button></div>
+      <div className="intro"><div><h1>Good ideas deserve great conversations.</h1><p>Turn what you know into a LinkedIn post worth sharing.</p></div><div className="workflow"><span className="step active">1</span> Write <span className="step-line" /><span className={post ? "step active" : "step"}>2</span> Refine <span className="step-line" /><span className="step">3</span> Share</div></div>
       <div className="workspace">
-        <section className="panel">
-          <div className="panel-heading"><div><p className="eyebrow">01 / THE STARTING POINT</p><h2>What's on your mind?</h2></div><Sparkles size={21} className="accent" /></div>
+        <Card as="section" className="panel" aria-labelledby="idea-title">
+          <div className="panel-heading"><h2 id="idea-title">What's on your mind?</h2><Sparkles size={20} className="accent" aria-hidden="true" /></div>
           <form onSubmit={submit}>
             <fieldset disabled={busy}>
-              <label htmlFor="idea">Your idea <span className="label-hint">Be specific. Make it yours.</span></label>
-              <textarea id="idea" className="idea-input" placeholder="A lesson you learned, something you built, or a perspective worth sharing..." value={idea} maxLength={5000} onChange={e => setIdea(e.target.value)} aria-describedby="idea-help" />
+              <Field id="idea" label={<>Your idea <span className="label-hint">Be specific. Make it yours.</span></>} error={ideaError}>
+                <Textarea id="idea" className="idea-input" placeholder="A lesson you learned, something you built, or a perspective worth sharing..." value={idea} maxLength={5000} onChange={e => setIdea(e.target.value)} onBlur={() => touch("idea")} error={ideaError} aria-describedby="idea-help" />
+              </Field>
               <div className="field-meta" id="idea-help"><span>At least 10 characters</span><span>{idea.length.toLocaleString()} / 5,000</span></div>
-              <div className="inspiration"><p>Need a starting point?</p><div className="example-list">{examples.map(([label,text]) => <button type="button" key={label} onClick={() => setIdea(text)}>{label}<ArrowUpRight size={12} /></button>)}</div></div>
-              <div className="fields"><div><label htmlFor="style">Writing style</label><select id="style" value={style} onChange={e => setStyle(e.target.value)}>{["Practical","Storytelling","Thought leadership","Conversational"].map(value => <option key={value}>{value}</option>)}</select></div><div><label htmlFor="audience">Who is it for?</label><input id="audience" value={audience} maxLength={120} onChange={e => setAudience(e.target.value)} /></div></div>
+              <div className="inspiration"><p>Need a starting point?</p><div className="example-list">{examples.map(([label,text]) => <Button size="sm" key={label} onClick={() => setIdea(text)}>{label}<ArrowUpRight size={16} aria-hidden="true" /></Button>)}</div></div>
+              <div className="fields"><Field id="style" label="Writing style"><Select id="style" value={style} onChange={e => setStyle(e.target.value)}>{["Practical","Storytelling","Thought leadership","Conversational"].map(value => <option key={value}>{value}</option>)}</Select></Field><Field id="audience" label="Who is it for?" error={audienceError}><Input id="audience" value={audience} maxLength={120} onChange={e => setAudience(e.target.value)} onBlur={() => touch("audience")} error={audienceError} /></Field></div>
               <div className="attachment-heading"><label htmlFor="images"><ImagePlus size={16} /> Add preview images</label><span>Optional</span></div>
               <input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={upload} />
               <p className="help">Up to 4 images, 5 MB each. Preview only; images are not sent to AI or copied with your draft.</p>
-              {images.length > 0 && <div className="thumbnails">{images.map(image => <div key={image.id}><img src={image.src} alt={image.name} /><button type="button" onClick={() => removeImage(image)} aria-label={"Remove " + image.name}><X size={13} /></button></div>)}</div>}
+              {images.length > 0 && <div className="thumbnails">{images.map(image => <div key={image.id}><img src={image.src} alt={image.name} /><Button size="icon" onClick={() => removeImage(image)} aria-label={"Remove " + image.name}><X size={16} aria-hidden="true" /></Button></div>)}</div>}
             </fieldset>
-            <button className="button primary generate" disabled={busy || idea.trim().length < 10 || audience.trim().length < 2}>{busy ? <Loader2 className="spin" size={17} /> : <Sparkles size={17} />}{busy ? (operation === "review" ? "Reviewing draft..." : "Generating and judging...") : post ? "Compare new drafts" : "Generate & compare"}<ArrowUpRight size={17} /></button>
+            <Button type="submit" variant="primary" className="generate" disabled={busy || idea.trim().length < 10 || audience.trim().length < 2}><Sparkles size={20} aria-hidden="true" />{busy ? (operation === "review" ? "Reviewing draft..." : "Generating and judging...") : post ? "Compare new drafts" : "Generate & compare"}<ArrowUpRight size={20} aria-hidden="true" /></Button>
             <p className="help centered">Your idea goes to Gemini and Groq. Gemini also reviews both drafts. Up to 3 AI calls per generation.</p>
           </form>
-        </section>
+        </Card>
         <section className="result-column" aria-busy={busy}>
-          <div className="result-heading"><div><p className="eyebrow">02 / MAKE IT YOURS</p><h2>Your draft, in context.</h2></div><span className="status-dot">{busy ? (operation === "review" ? "Reviewing" : "Generating & judging") : post ? "Ready to edit" : "Awaiting your idea"}</span></div>
-          <PostPreview post={post} images={images} />
-          <div className="editor panel"><div className="editor-heading"><label htmlFor="draft">Refine your draft</label><span>{post.trim() ? post.trim().split(/\s+/).length : 0} words · {post.length} characters</span></div><textarea ref={draftRef} id="draft" readOnly={busy} maxLength={12000} value={post} placeholder="Your generated draft will appear here. You can also write your own." onChange={e => { setPost(e.target.value); setNotice(""); }} /><div className="editor-footer"><span><Check size={14} />{comparison || currentReview ? <a href="#judge-review">View judge feedback</a> : "Review facts and add your voice"}</span><button className="button dark" disabled={!post.trim()} onClick={copy}><Copy size={15} />Copy text</button></div></div>
+          <div className="result-heading"><h2>Your draft, in context.</h2><span className="status-dot">{busy ? (operation === "review" ? "Reviewing" : "Generating & judging") : post ? "Ready to edit" : "Awaiting your idea"}</span></div>
+          <PostPreview post={post} images={images} busy={busy} />
+          <div className="editor"><div className="editor-heading"><label htmlFor="draft">Refine your draft</label><span>{post.trim() ? post.trim().split(/\s+/).length : 0} words · {post.length} characters</span></div><Textarea ref={draftRef} id="draft" readOnly={busy} maxLength={12000} value={post} placeholder="Your generated draft will appear here. You can also write your own." onChange={e => { setPost(e.target.value); setNotice(""); }} /><div className="editor-footer"><span><Check size={14} />{comparison || currentReview ? <a href="#judge-review">View judge feedback</a> : "Review facts and add your voice"}</span><Button size="sm" disabled={!post.trim()} onClick={copy}><Copy size={15} />Copy text</Button></div></div>
           <p className="preview-note">An approximate feed preview. Nothing is published automatically.</p>
         </section>
       </div>
       <JudgePanel comparison={comparison} currentReview={currentReview} selectedId={selectedId} post={post} sourceKey={sourceKey} busy={busy}
         onReview={() => submit(null, true)}
         onSelect={candidate => { setPost(candidate.post); setSelectedId(candidate.id); setCurrentReview(null); setNotice("Draft selected. Review its feedback before sharing."); }} />
-      {error && <div className="feedback error" role="alert">{error}<button aria-label="Dismiss error" onClick={() => setError("")}><X size={16} /></button></div>}
+      {error && <div className="feedback error" role="alert">{error}<Button size="icon" variant="ghost" aria-label="Dismiss error" onClick={() => setError("")}><X size={16} aria-hidden="true" /></Button></div>}
       <div className="feedback success" role="status">{notice}</div>
       <footer><span>Made for thoughtful sharing.</span><span>AI is your starting point. You are the editor.</span></footer>
-    </main>
+    </div>
   </div>;
 }

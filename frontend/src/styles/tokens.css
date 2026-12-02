@@ -1,0 +1,51 @@
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --feature-overview: #C4B5FD;
+  --feature-studio: #8B5CF6;
+  --feature-brand: #F472B6;
+  --feature-knowledge: #38BDF8;
+  --feature-planner: #FBBF24;
+  --feature-library: #A3E635;
+  --feature-analytics: #2DD4BF;
+  color-scheme: dark;
+  --color-canvas: 0 0 0;
+  --color-sidebar: 24 24 24;
+  --color-surface: 31 31 31;
+  --color-elevated: 39 39 39;
+  --color-border: 49 49 49;
+  --color-accent: 139 92 246;
+  --color-text: 244 244 245;
+  --color-muted: 161 161 170;
+  --color-accent-text: 196 181 253;
+  --color-on-accent: 0 0 0;
+  --color-danger: 252 165 165;
+  --color-success: 134 239 172;
+  --color-warning: 253 230 138;
+  --color-control-border: 113 113 122;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --space-0: 0;
+  --space-25: 2px;
+  --space-50: 4px;
+  --space-75: 8px;
+  --space-100: 12px;
+  --space-200: 16px;
+  --space-300: 24px;
+  --space-400: 32px;
+  --space-500: 40px;
+  --space-600: 48px;
+  --space-700: 64px;
+  --space-800: 80px;
+  --space-900: 96px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-small: 4px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-feedback: 200ms;
+}

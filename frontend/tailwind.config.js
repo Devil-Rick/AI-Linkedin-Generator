@@ -4,11 +4,17 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"]
+        sans: ["var(--font-sans)"]
       },
-      boxShadow: {
-        soft: "0 24px 80px rgba(15, 23, 42, 0.12)"
-      }
+      colors: Object.fromEntries(
+        ["canvas", "sidebar", "surface", "elevated", "border", "accent", "text", "muted", "danger", "success", "warning"]
+          .map(name => [name, `rgb(var(--color-${name}) / <alpha-value>)`])
+      ),
+      borderRadius: { control: "var(--radius-control)", card: "var(--radius-card)" },
+      spacing: Object.fromEntries(
+        [0, 25, 50, 75, 100, 200, 300, 400, 500, 600, 700, 800, 900]
+          .map(name => [`space-${name}`, `var(--space-${name})`])
+      )
     }
   },
   plugins: []
