@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Check, Copy, ImagePlus, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, ImagePlus, RotateCcw, X } from "lucide-react";
 import { generatePost, reviewPost, validateInput } from "./lib/api";
 import JudgePanel from "./components/JudgePanel";
 import PostPreview from "./components/PostPreview";
 import Button from "./components/ui/Button";
-import Card from "./components/ui/Card";
 import { Field, Input, Select, Textarea } from "./components/ui/Field";
 
 const examples = [
@@ -21,12 +20,18 @@ export default function App({ session }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [touched, setTouched] = useState({});
+  const [manualEditing, setManualEditing] = useState(false);
+  const showResults = Boolean(comparison || currentReview || post || manualEditing);
   const ideaError = touched.idea && idea.trim().length < 10 ? "Add at least 10 characters to describe your idea." : "";
   const audienceError = touched.audience && audience.trim().length < 2 ? "Enter an audience with at least 2 characters." : "";
   const touch = name => setTouched(current => ({ ...current, [name]: true }));
   const request = useRef(null);
   const urls = useRef(new Set());
   const draftRef = useRef(null);
+  const fileRef = useRef(null);
+  useEffect(() => {
+    if ((comparison || manualEditing) && draftRef.current?.checkVisibility()) draftRef.current.focus();
+  }, [comparison, manualEditing]);
   useEffect(() => () => {
     request.current?.abort();
     urls.current.forEach(url => URL.revokeObjectURL(url));
@@ -72,6 +77,7 @@ export default function App({ session }) {
     setIdea(""); setPost(""); setImages([]); setStyle("Practical");
     setAudience("Founders and small teams"); setError(""); setNotice(""); setBusy(false);
     setTouched({});
+    setManualEditing(false);
   }
   function upload(event) {
     const files = Array.from(event.target.files || []); event.target.value = "";
@@ -94,11 +100,10 @@ export default function App({ session }) {
   }
   return <div className="app">
     <div className="studio-content">
-      <div className="studio-toolbar"><span className="caption-2">Your ideas. Your perspective.</span><Button size="sm" onClick={reset}><RotateCcw size={16} aria-hidden="true" />Start fresh</Button></div>
-      <div className="intro"><div><h1>Good ideas deserve great conversations.</h1><p>Turn what you know into a LinkedIn post worth sharing.</p></div><div className="workflow"><span className="step active">1</span> Write <span className="step-line" /><span className={post ? "step active" : "step"}>2</span> Refine <span className="step-line" /><span className="step">3</span> Share</div></div>
-      <div className="workspace">
-        <Card as="section" className="panel" aria-labelledby="idea-title">
-          <div className="panel-heading"><h2 id="idea-title">What's on your mind?</h2><Sparkles size={20} className="accent" aria-hidden="true" /></div>
+      <header className="studio-heading"><h1>AI Studio</h1><Button size="sm" onClick={reset}><RotateCcw size={16} aria-hidden="true" />Start fresh</Button></header>
+      <div className={`workspace ${showResults ? "workspace--results" : "workspace--brief"}`}>
+        <section className="panel studio-brief" aria-label="Writing brief">
+          {showResults && <div className="panel-heading"><h2>The brief</h2></div>}
           <form onSubmit={submit}>
             <fieldset disabled={busy}>
               <Field id="idea" label={<>Your idea <span className="label-hint">Be specific. Make it yours.</span></>} error={ideaError}>
@@ -107,28 +112,30 @@ export default function App({ session }) {
               <div className="field-meta" id="idea-help"><span>At least 10 characters</span><span>{idea.length.toLocaleString()} / 5,000</span></div>
               <div className="inspiration"><p>Need a starting point?</p><div className="example-list">{examples.map(([label,text]) => <Button size="sm" key={label} onClick={() => setIdea(text)}>{label}<ArrowUpRight size={16} aria-hidden="true" /></Button>)}</div></div>
               <div className="fields"><Field id="style" label="Writing style"><Select id="style" value={style} onChange={e => setStyle(e.target.value)}>{["Practical","Storytelling","Thought leadership","Conversational"].map(value => <option key={value}>{value}</option>)}</Select></Field><Field id="audience" label="Who is it for?" error={audienceError}><Input id="audience" value={audience} maxLength={120} onChange={e => setAudience(e.target.value)} onBlur={() => touch("audience")} error={audienceError} /></Field></div>
-              <div className="attachment-heading"><label htmlFor="images"><ImagePlus size={16} /> Add preview images</label><span>Optional</span></div>
-              <input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={upload} />
-              <p className="help">Up to 4 images, 5 MB each. Preview only; images are not sent to AI or copied with your draft.</p>
+              <div className="attachment-heading"><span className="attachment-title"><ImagePlus size={16} aria-hidden="true" /> Add preview images</span><span>Optional</span></div>
+              <div className="file-control"><Button size="sm" aria-describedby="image-help" onClick={() => fileRef.current?.click()}>Choose Files</Button><span>{images.length ? `${images.length} of 4 images selected` : "No images selected"}</span></div>
+              <input ref={fileRef} id="images" type="file" hidden aria-label="Choose preview images" accept="image/jpeg,image/png,image/webp" multiple onChange={upload} />
+              <p className="help" id="image-help">Up to 4 images, 5 MB each. Preview only; images are not sent to AI or copied with your draft.</p>
               {images.length > 0 && <div className="thumbnails">{images.map(image => <div key={image.id}><img src={image.src} alt={image.name} /><Button size="icon" onClick={() => removeImage(image)} aria-label={"Remove " + image.name}><X size={16} aria-hidden="true" /></Button></div>)}</div>}
             </fieldset>
-            <Button type="submit" variant="primary" className="generate" disabled={busy || idea.trim().length < 10 || audience.trim().length < 2}><Sparkles size={20} aria-hidden="true" />{busy ? (operation === "review" ? "Reviewing draft..." : "Generating and judging...") : post ? "Compare new drafts" : "Generate & compare"}<ArrowUpRight size={20} aria-hidden="true" /></Button>
-            <p className="help centered">Your idea goes to Gemini and Groq. Gemini also reviews both drafts. Up to 3 AI calls per generation.</p>
+            <Button type="submit" variant="primary" className="generate" disabled={busy || idea.trim().length < 10 || audience.trim().length < 2}>{busy ? (operation === "review" ? "Reviewing draft..." : "Generating and comparing your drafts...") : post ? "Compare new drafts" : "Generate & compare"}<ArrowUpRight size={20} aria-hidden="true" /></Button>
+            {busy && <p className="help" role="status">{operation === "review" ? "Reviewing your current draft..." : "Generating and comparing your drafts..."}</p>}
+            <details className="generation-method"><summary>How your idea is used</summary><p>Your idea goes to Gemini and Groq. Gemini also reviews both drafts. Up to 3 AI calls per generation. Nothing is published automatically.</p></details>
+            {!showResults && <Button variant="ghost" size="sm" disabled={busy} onClick={() => setManualEditing(true)}>Write a draft manually</Button>}
           </form>
-        </Card>
-        <section className="result-column" aria-busy={busy}>
-          <div className="result-heading"><h2>Your draft, in context.</h2><span className="status-dot">{busy ? (operation === "review" ? "Reviewing" : "Generating & judging") : post ? "Ready to edit" : "Awaiting your idea"}</span></div>
+        </section>
+        {showResults && <section className="result-column" aria-busy={busy}>
+          <div className="result-heading"><h2>The draft</h2><span className="status-dot">{busy ? (operation === "review" ? "Reviewing" : "Generating & judging") : post ? "Ready to edit" : "Awaiting your idea"}</span></div>
           <PostPreview post={post} images={images} busy={busy} />
           <div className="editor"><div className="editor-heading"><label htmlFor="draft">Refine your draft</label><span>{post.trim() ? post.trim().split(/\s+/).length : 0} words · {post.length} characters</span></div><Textarea ref={draftRef} id="draft" readOnly={busy} maxLength={12000} value={post} placeholder="Your generated draft will appear here. You can also write your own." onChange={e => { setPost(e.target.value); setNotice(""); }} /><div className="editor-footer"><span><Check size={14} />{comparison || currentReview ? <a href="#judge-review">View judge feedback</a> : "Review facts and add your voice"}</span><Button size="sm" disabled={!post.trim()} onClick={copy}><Copy size={15} />Copy text</Button></div></div>
           <p className="preview-note">An approximate feed preview. Nothing is published automatically.</p>
-        </section>
+          {post.trim() && <Button size="sm" disabled={busy || post.length > 12000 || Boolean(validateInput(idea, audience))} onClick={() => submit(null, true)}>Review current draft</Button>}
+        </section>}
       </div>
       <JudgePanel comparison={comparison} currentReview={currentReview} selectedId={selectedId} post={post} sourceKey={sourceKey} busy={busy}
-        onReview={() => submit(null, true)}
         onSelect={candidate => { setPost(candidate.post); setSelectedId(candidate.id); setCurrentReview(null); setNotice("Draft selected. Review its feedback before sharing."); }} />
       {error && <div className="feedback error" role="alert">{error}<Button size="icon" variant="ghost" aria-label="Dismiss error" onClick={() => setError("")}><X size={16} aria-hidden="true" /></Button></div>}
       <div className="feedback success" role="status">{notice}</div>
-      <footer><span>Made for thoughtful sharing.</span><span>AI is your starting point. You are the editor.</span></footer>
     </div>
   </div>;
 }

@@ -14,7 +14,7 @@ try {
   assert.equal(await page.title(), "AI Studio · PostWave AI");
   assert.equal(await page.locator("vite-error-overlay").count(), 0);
   assert.equal(await page.evaluate(() => document.fonts.check('16px "Geist"')), true);
-  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), "rgb(0, 0, 0)");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), "rgb(12, 16, 21)");
   const contrast = await page.evaluate(() => {
     const style = getComputedStyle(document.documentElement);
     const luminance = token => {
@@ -26,7 +26,7 @@ try {
     return { body: ratio("text", "surface"), muted: ratio("muted", "elevated"), primary: ratio("on-accent", "accent"), controls: ratio("control-border", "surface") };
   });
   assert.ok(contrast.body >= 4.5 && contrast.muted >= 4.5 && contrast.primary >= 4.5 && contrast.controls >= 3);
-  await page.getByText("Your perspective belongs here", { exact: true }).waitFor();
+  assert.equal(await page.locator(".judge-panel, .result-column").count(), 0);
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to content");
   await page.keyboard.press("Enter");
@@ -45,7 +45,7 @@ try {
   await page.getByRole("button", { name: "Start fresh" }).click();
   await page.screenshot({ path: "test-results/batch1/desktop-empty.png", fullPage: true });
   await page.getByRole("button", { name: "A lesson learned" }).click();
-  assert.equal(await page.getByRole("button", { name: "Generate & compare" }).evaluate(el => getComputedStyle(el).backgroundColor), "rgb(139, 92, 246)");
+  assert.equal(await page.getByRole("button", { name: "Generate & compare" }).evaluate(el => getComputedStyle(el).backgroundColor), "rgb(184, 214, 248)");
   await page.screenshot({ path: "test-results/batch1/desktop-ready.png", fullPage: true });
   await page.locator("#style").selectOption("Storytelling");
   let release;
@@ -55,9 +55,9 @@ try {
     await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "Mock service unavailable. Please try again." }) });
   });
   await page.getByRole("button", { name: "Generate & compare" }).click();
-  await page.getByText("Preparing your draft preview", { exact: true }).waitFor({ state: "attached" });
+  await page.getByRole("status").filter({hasText:"Generating and comparing your drafts..."}).waitFor();
   assert.equal(await page.locator("#idea").isDisabled(), true);
-  assert.equal(await page.locator(".ui-skeleton").count(), 2);
+  assert.equal(await page.locator(".judge-panel, .result-column").count(), 0);
   await page.screenshot({ path: "test-results/batch1/desktop-loading.png", fullPage: true });
   release();
   await page.getByRole("alert").waitFor();

@@ -2,6 +2,9 @@
 @import "./ui.css";
 @import "./shell.css";
 @import "./overview.css";
+@import "./materials.css";
+@import "./editorial.css";
+@import "./cursor.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -26,19 +29,7 @@
 
 .skip-link { position: absolute; left: var(--space-200); top: var(--space-200); z-index: 10; padding: var(--space-100); background: rgb(var(--color-elevated)); transform: translateY(-200%); }
 .skip-link:focus { transform: none; }
-.topbar { min-height: 72px; display: flex; align-items: center; gap: var(--space-300); padding: var(--space-200) max(24px, calc((100vw - 1440px) / 2 + 24px)); border-bottom: 1px solid rgb(var(--color-border)); background: rgb(var(--color-sidebar)); }
-.brand { display: inline-flex; align-items: center; gap: var(--space-75); text-decoration: none; @apply title-2; }
-.brand-icon { display: grid; place-items: center; width: 32px; height: 32px; color: rgb(var(--color-accent-text)); }
-.ai-badge { @apply caption-4; padding: var(--space-25) var(--space-50); border: 1px solid rgb(var(--color-border)); border-radius: var(--radius-small); color: rgb(var(--color-muted)); }
-.topbar-note { @apply caption-2; color: rgb(var(--color-muted)); margin-left: auto; }
 main { max-width: 1440px; margin: auto; padding: var(--space-400) var(--space-300); }
-.intro { display: flex; justify-content: space-between; align-items: center; gap: var(--space-300); margin-bottom: var(--space-400); }
-.intro h1 { max-width: 680px; }
-.intro p { @apply body-6; color: rgb(var(--color-muted)); margin-top: var(--space-75); }
-.workflow { display: flex; align-items: center; gap: var(--space-75); color: rgb(var(--color-muted)); @apply caption-2; }
-.step { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgb(var(--color-border)); @apply caption-4; }
-.step.active { color: rgb(var(--color-accent-text)); border-color: rgb(var(--color-accent)); }
-.step-line { width: 24px; height: 1px; background: rgb(var(--color-border)); }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-400); align-items: start; }
 .workspace > *, .fields > * { min-width: 0; }
 .panel { padding: var(--space-300); }
@@ -94,7 +85,6 @@ input::file-selector-button:active { background: rgb(var(--color-sidebar)); }
 .feedback:empty { display: none; }
 .error { padding: var(--space-200); margin-top: var(--space-300); border: 1px solid rgb(var(--color-danger)); border-radius: var(--radius-control); background: rgb(var(--color-sidebar)); color: rgb(var(--color-danger)); }
 .success { color: rgb(var(--color-success)); margin-top: var(--space-200); }
-footer { display: flex; justify-content: space-between; gap: var(--space-100); margin-top: var(--space-400); padding-top: var(--space-300); border-top: 1px solid rgb(var(--color-border)); color: rgb(var(--color-muted)); @apply caption-5; }
 .judge-panel { margin-top: var(--space-400); padding-top: var(--space-400); border-top: 1px solid rgb(var(--color-border)); }
 .judge-heading, .candidate-heading, .review-summary { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-100); }
 .judge-heading h2, .recommendation { display: inline-flex; align-items: center; gap: var(--space-75); }
@@ -125,17 +115,13 @@ footer { display: flex; justify-content: space-between; gap: var(--space-100); m
 @media (max-width: 1100px) {
   .label-hint { display: none; }
   .fields { grid-template-columns: minmax(0,1fr); }
-  .workflow { display: none; }
 }
 @media (max-width: 760px) {
-  .topbar { padding: var(--space-200); gap: var(--space-100); justify-content: space-between; }
-  .topbar-note { display: none; }
   main { padding: var(--space-300) var(--space-200); }
   .workspace, .candidate-grid { grid-template-columns: minmax(0,1fr); }
   .panel, .candidate-card { padding: var(--space-200); }
   .result-column { padding-top: 0; }
   .score-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  footer { flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-button::before { transition: none; }

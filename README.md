@@ -98,13 +98,16 @@ Day 2 references: [Docker development](docs/development/day-02-docker.md) and
 
 ## Day 2 workspace status
 
-Overview at / provides a safe quick brief, writing guidance and actual session activity.
-AI Studio at /studio generates, compares, edits, reviews and copies drafts. Brand DNA,
-Knowledge Base, Planner, Library, Analytics and Settings remain planned routes.
-Navigation preserves current work; refresh does not. Only sidebar preference persists.
+Overview at / uses the Precision Honeycomb workspace, a safe quick brief, five writing
+suggestions. AI Studio at /studio generates, compares,
+edits, reviews and copies drafts. The Quiet Dock becomes bottom navigation on narrow
+or short screens. Settings at /settings provides working Appearance controls:
+Midnight Steel (default) and Warm Obsidian. Only this theme preference is persisted.
+Brand DNA, Knowledge Base, Planner, Library and Analytics remain planned pages.
 
-Day 2 local verification includes Chromium, Firefox and WebKit; WebKit does not mean
-native Safari certification. Eight existing development-package audit findings remain;
-production-only npm audit reports zero. No public deployment approval is implied.
-See [final report](docs/development/day-02.md#batch-4-final-ui-polish-and-verification)
-and [learning summary](docs/development/day-02-learning-summary.md).
+Navigation and theme changes preserve work in the current tab; refresh does not.
+No account, database, publishing, or saved-draft functionality is implied.
+See [final design](docs/DESIGN.md), [Day 2 closure report](docs/development/day-02.md#phase-d-final-review-and-day-2-closure),
+and [consolidated learning summary](docs/development/day-02-learning-summary.md).
+The final local screenshot gallery is http://127.0.0.1:5180/day-02-final/ while the
+separate preview container is running. It is not an application route or deployment.

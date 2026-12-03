@@ -1035,3 +1035,364 @@ Final focused follow-up also passed: pointer accent clears on keyboard input,
 keyboard selection transition computes to 0s, and Storytelling remains selected
 after confirmed Overview transfer. mobile-navigation-full.png records the full
 844px-high mobile drawer and was visually reviewed. Final whitespace check passed.
+
+## Phase C2.1 — theme and material foundation (2026-12-03)
+
+### Scope and implementation
+
+Approved C1 is the source of truth: Precision Honeycomb, Editorial Studio, Quiet
+Dock, Midnight Steel and Warm Obsidian. This batch implements only the themes,
+Appearance and reusable material. Existing navigation and page composition remain
+until C2.2/C2.3; Phase D and Day 3 have not started. No backend or dependency changes.
+
+Files:
+- frontend/src/styles/tokens.css: two semantic palettes, neutral feature aliases,
+  stronger accessible control boundaries and unchanged typography/spacing tokens.
+- frontend/index.html + public/theme-init.js: local pre-paint theme initialization.
+- frontend/src/lib/theme.js: allowlisted preference, storage fallback, subscription
+  cleanup and root-attribute update independent of generator state.
+- frontend/src/components/settings/Appearance.jsx: actual Settings appearance UI,
+  palette previews, native pressed buttons, selection mark and live storage status.
+- frontend/src/components/ui/EnergizedSurface.jsx: original C1 material port in JSX;
+  exact paths, stops, filters, filaments and dash patterns for rectangle and hexagon.
+- frontend/src/styles/materials.css + styles/app.css: material states, Appearance
+  layout and responsive behavior; opacity-only, reduced-motion-aware transitions.
+- frontend/src/components/layout/AppLayout.jsx: Settings renders Appearance while
+  Studio/Overview keep their existing mounted state ownership.
+- navigation.js, Sidebar.jsx, CommandPalette.jsx: Settings is no longer labelled
+  entirely planned. No layout or navigation animation changes in this batch.
+- frontend/tailwind.config.js: semantic colors including recess and subtle text.
+- frontend/public/favicon.svg: replaces the obsolete violet accent with steel.
+- tests/browser/theme-material-browser.mjs: focused Docker browser verification.
+- docs/DESIGN.md and day-02-learning-summary.md: current contract and code learning.
+
+No App.jsx, useStudioSession, API client, provider business logic, manifest, lockfile,
+Compose, downloaded skill or learning-website changes. No commit or push.
+
+### Visual comparison and evidence
+
+Local application: http://127.0.0.1:5173/settings
+Evidence gallery: http://127.0.0.1:5180/c2-1/
+Approved prototype: http://127.0.0.1:5180/signature/#settings
+
+Actual application screenshots cover both themes at 1440 and 390 widths; Studio is
+also captured in both themes. The material comparison renders the actual imported
+React component in a browser-only harness (no production demo route) and the approved
+C1 laboratory at identical 600x330 rectangle and 240x276 hexagon dimensions.
+Mean absolute 8-bit channel differences: steel rectangle 0.0518, steel hexagon 0.2526,
+warm rectangle 0.0520, warm hexagon 0.2551. Differences include raster placement and
+antialiasing; this is not a claim of whole-application pixel parity. The actual path,
+filter and stop values were preserved. Appearance screenshots were visually inspected.
+A responsive capture initially caught an unsettled thumbnail paint; the runner now
+waits two animation frames after resizing and the stable captures were inspected.
+
+| Before | After | Why |
+|---|---|---|
+| One violet palette | Two approved semantic palettes | One component tree, selectable visual identity |
+| Settings says planned | Functional Appearance | Theme selection is now real functionality |
+| Prototype string-built SVG | JSX with per-instance useId | Preserve material while avoiding SVG ID collisions |
+| Generic gradient alternatives | Exact shape-following C1 layers | Maintain approved perimeter craftsmanship |
+| Small low-contrast control boundaries | Engraving-tone boundaries | Clear form controls in both themes |
+
+### Verification results (separate from learning)
+
+- Docker frontend production build passed. Existing frontend API checks: 7 passed.
+- Existing mocked backend regression suite: 44 passed. No live provider calls.
+- Focused theme/material browser coverage: Chromium, Firefox, WebKit; both themes at
+  1920, 1440, 1280, 1024, 768, 390, 360 widths; no horizontal overflow or JS errors.
+- Checked theme persistence, invalid preference fallback, blocked storage, pressed
+  selection, draft/style/audience/image preservation and zero API calls from switching.
+- In-flight generation verification uses a browser-fulfilled comparison response;
+  navigation to Appearance and theme switching must not cancel the pending request.
+- Existing judge browser regression passed: recommendation, alternatives, editing,
+  stale reviews, re-review, clipboard, partial/error/unavailable results, reset race,
+  and mobile layout. Provider endpoints are fulfilled with fixtures.
+- Reduced-motion material transition is 0s. Backend/frontend containers remain healthy.
+- Build warns that Browserslist data is old; backend emits an existing Starlette/httpx
+  deprecation warning. No upgrades made. Physical-device and screen-reader checks remain open.
+
+Commands (all tooling inside Docker):
+```powershell
+docker compose exec -T frontend npm run build
+docker compose exec -T frontend npm test
+docker compose exec -T backend python -m unittest discover -s tests/backend
+docker run --rm --network container:postwave-frontend-1 --mount "type=bind,source=C:\Users\sapta\Work\AI-Linkedin-Generator,target=/work,readonly" --mount "type=bind,source=C:\Users\sapta\Work\postwave-redesign-preview\c2-1,target=/evidence" postwave-browser-check node /work/tests/browser/theme-material-browser.mjs
+```
+
+### Boundaries and next approval
+
+Only theme preference persists; this does not introduce saved drafts or accounts.
+Pre-paint initialization uses a small same-origin classic script and an allowlist
+mirrored by theme.js. Keep the two aligned if a future theme is added. Theme consumers
+unsubscribe on unmount. The present root attribute remains the current tab's visual
+state; full cross-tab synchronization outside mounted Appearance is not a promised feature.
+
+The material is reusable but is not yet applied throughout Studio or the Overview.
+Do not mistake the retained sidebar/layout for a rejected integration: their replacements
+are explicitly C2.2/C2.3. Stop after C2.1 and await approval for C2.2.
+
+Final C2.1 verification completed: 52 focused theme/material browser checks passed,
+including in-flight mocked generation surviving Settings navigation in all three engines.
+Existing foundation browser checks also passed after updating only its two obsolete
+black/violet expected colors: font, contrast, labels, validation, skip link, loading,
+error, disabled states, reduced motion, 44px targets and mobile overflow. Final frontend
+production build and git diff --check passed. The screenshot gallery contains both
+prototype and integrated Appearance at matching 1440x1000 viewports, plus both material
+shapes/themes at identical dimensions. Browser artifacts remain outside the repository.
+
+## Batch C2.2 — Precision Honeycomb and Quiet Dock
+
+Implemented only the approved shell/Overview integration. C2.1 remains intact; no
+backend, API, dependency, Compose, App.jsx or useStudioSession changes. No live provider
+calls, commit, push, merge, C2.3 or Day 3 work.
+
+Architecture: AppLayout owns the existing session and keeps Studio and Overview mounted.
+QuietDock owns its single engaged index. Overview owns the existing brief/suggestion/
+confirmation state and renders Honeycomb + energized composer + SessionActivity.
+Honeycomb owns hover/focus only; each link composes the existing EnergizedSurface and
+original GeometricIllustration. MobileNavigation uses the existing native Modal.
+
+Created: layout/BrandMark.jsx, layout/QuietDock.jsx, overview/Honeycomb.jsx,
+overview/GeometricIllustration.jsx, tests/browser/honeycomb-browser.mjs.
+Modified: layout/AppLayout.jsx, Header.jsx, MobileNavigation.jsx, navigation.js;
+overview/Overview.jsx; styles/shell.css, overview.css; theme-material-browser.mjs
+(new dock locators); DESIGN.md, day-02.md, day-02-learning-summary.md.
+Removed obsolete layout/Sidebar.jsx and CursorAccent.jsx and their CSS, collapse
+preference writes, full-height chrome, breadcrumb and whole-page route animation.
+Earlier C2.1 changes remain uncommitted and are not counted as new C2.2 work.
+
+### Visual review and defects resolved
+
+| Before / issue | Final implementation | Reason |
+|---|---|---|
+| Generic full-height sidebar and duplicated Create actions | 60px Quiet Dock, minimal header | Approved composition and efficient workspace |
+| Shared material positioning overrode absolute node layout | Scoped .honeycomb .hex-node positioning | Exact tessellation, no displaced nodes |
+| Obsolete collapsed-state effect survived sidebar removal | Removed effect and collapse logic | Prevent runtime reference error |
+| Whole-page route slide shifted the layout during rapid navigation | Immediate route rendering/focus | Match prototype and avoid moving click targets |
+| Reduced-motion selector lost specificity | Scoped override | Zero decorative transition when requested |
+| WebKit paint timing differed for SVG hover | Explicit engaged state and observable-state checks | Reliable feedback without changing material |
+| Browser dropped focus before responsive callback | Remember last focus and restore main | No focus stranded in hidden navigation |
+
+Actual gallery: http://127.0.0.1:5180/c2-2/ . Includes matched desktop/mobile prototype
+and application screenshots in both themes, dock rest/hover/focus, central close-ups,
+hovered tool, mobile menu, entered composer, confirmation and Studio after transfer.
+All seven node bounds match the prototype relative to the geometry container (0px
+maximum delta at 1440 and 390 widths, both themes). Visual inspection also compared
+illustration details, dark centers, six-edge light, type and dock proportions; bounds
+alone are not used as proof of visual fidelity.
+
+### Verification results
+
+45 Honeycomb/shell groups passed across Chromium, Firefox and WebKit: both themes,
+seven widths (1920/1440/1280/1024/768/390/360), dock dimensions/centering, rapid label
+handoff, dimming, keyboard, history, composer replacement cancellation/confirmation,
+draft/style/audience/images, command palette, short windows, responsive focus,
+reduced motion, all direct routes/404, no JS errors and zero navigation API calls.
+52 C2.1 theme/material checks passed after shell integration, including in-flight
+mocked generation across Settings navigation and theme switching. Existing mocked
+judge workflow passed (ranking, alternatives, edit/re-review, copy, errors, partial
+results, stale/reset race and mobile). Frontend API tests: 7 passed; production build
+passed. Backend suite previously passed 44 in C2.1 and was not rerun for this entirely
+frontend batch. Both application containers remain healthy. No real provider was called.
+
+Browser evidence and helper scripts live outside the application repository. Reproduce:
+```powershell
+docker compose exec -T frontend npm run build
+docker compose exec -T frontend npm test
+docker run --rm --network container:postwave-frontend-1 --mount "type=bind,source=C:\Users\sapta\Work\AI-Linkedin-Generator,target=/work,readonly" --mount "type=bind,source=C:\Users\sapta\Work\postwave-redesign-preview\c2-2,target=/evidence" postwave-browser-check node /work/tests/browser/honeycomb-browser.mjs
+```
+
+Limitations: physical-device frame rate/touch feel and screen-reader narration remain
+unverified. Headless WebKit paints some transitions later than their nominal CSS
+wall-clock duration; checks wait for observable completion, not a fixed sleep. Existing
+Browserslist stale-data warning remains; no dependency upgrade. Draft persistence is
+still in-memory. C2.3 may align the remaining page surfaces, dialogs and planned pages
+with Editorial Studio while preserving functionality; the deeper Studio workflow
+redesign remains Day 3. Stop for C2.2 visual approval.
+
+## Batch C2.3 — application-wide visual integration (December 3, 2026)
+
+Implemented and awaiting visual approval. Phase D has not begun.
+
+### Delivered changes and scope
+
+- Studio: quiet two-column brief/draft composition, concise heading, readable source/editor surfaces, restrained controls, separated editorial feedback and tabular score rhythm. All original submit/reset/upload/copy handlers preserved.
+- Candidate selection: existing selected ID drives the original energized rectangle. Other candidates keep resting depth. Existing judge recommendation, unranked fallback, stale feedback and manual review logic unchanged.
+- Palette/dialogs: shared SVG material, reduced light intensity, legible shortcut keycaps, unchanged real page search and instant keyboard navigation. Native dialog focus/scroll lifecycle retained. Interior padding click no longer closes the dialog; true backdrop clicks still do.
+- Planned pages and 404: original corresponding geometry, asymmetric editorial composition, honest unavailable status, working Studio and Overview recovery links. No future features or fabricated data.
+- Appearance: actual rounded hexagonal material and original writing sculpture in previews; selected option uses the shared perimeter. Steel engraving is explicitly scoped in its preview to avoid inheriting Warm engraving.
+- No change to the approved Overview/dock composition, provider contracts, backend, dependency manifests/lockfile or Docker configuration in this batch.
+
+### C2.3 files
+
+New: `frontend/src/styles/editorial.css`, `tests/browser/editorial-browser.mjs`.
+Modified: `frontend/src/App.jsx`, `frontend/src/components/JudgePanel.jsx`, `frontend/src/components/layout/Modal.jsx`, `frontend/src/components/layout/CommandPalette.jsx`, `frontend/src/components/layout/PlannedPage.jsx`, `frontend/src/components/settings/Appearance.jsx`, `frontend/src/styles/app.css`, `frontend/src/styles/tokens.css`, `docs/DESIGN.md`, this document, `docs/development/day-02-learning-summary.md`.
+Earlier C2.1/C2.2 uncommitted files remain present and preserved. No new dependencies or third-party source copied. Skill-to-decision mapping is recorded in DESIGN.md; practical actual-code walkthrough is in the learning summary.
+
+### Visual review and resolved defects
+
+Actual before/after, matching 1440px prototype captures, both-theme Studio, selected candidate, judge, palette, replacement dialog, settings, five planned pages, 404, mobile editor/navigation and final Overview are outside the app repository at `../postwave-redesign-preview/c2-3/`.
+
+Gallery: http://127.0.0.1:5180/c2-3/
+Application: http://127.0.0.1:5173/studio
+Prototype: http://127.0.0.1:5180/signature/#studio
+
+The real Studio retains feed preview and evaluation that the prototype does not implement. The approved material geometry is reused unchanged, but ordinary editing remains quiet as explicitly requested for C2.3. Selected candidates carry its strongest rectangular treatment. Full-perimeter, inner diffusion, irregular highlights and dark centers were inspected in Steel and Warm close-ups.
+
+Review corrected a wrong hexagon prop in the new Appearance miniature, a preview-local engraving inheritance issue, overlay backgrounds covering the SVG material, excessive initial overlay light intensity, and dismissal on blank dialog padding. Final overlay captures disable finite capture-time animation so screenshots show the settled state. One tall full-page mobile capture omitted offscreen text during browser painting; viewport captures `mobile-editor-*` confirm the rendered editor and preview. That artifact is not used as the final mobile visual evidence.
+
+### Verification (separate from learning)
+
+- `docker compose exec -T frontend npm run build`: passed, Vite 7.3.5; final CSS 47.00 kB, JS 284.87 kB. Existing Browserslist age notice retained; no update performed.
+- `docker compose exec -T frontend npm test`: 7 passed.
+- `docker compose exec -T backend python -m unittest discover -s tests/backend`: 44 passed, mocked providers. Existing Starlette/httpx deprecation warning retained.
+- `editorial-browser.mjs`: 378 route/theme/width checks (9 routes including 404 x 2 themes x 7 widths x 3 engines). Chromium, Firefox and WebKit. Also populated candidates and expanded comparison at all widths; palette arrow scrolling, empty search, Escape; no runtime errors or unintended API requests.
+- Existing `theme-material-browser.mjs`: 52 check groups passed, including persistence/fallback, state preservation during active mocked generation and material checks.
+- Existing `honeycomb-browser.mjs`: 45 groups passed, including dock, responsive navigation, composer transfer/protection, images/draft preservation, focus restoration, keyboard and reduced motion.
+- Existing `judge-browser.mjs` Chromium: passed recommendation/alternatives, stale review, re-review, clipboard, failures, partial results, unavailable judge, reset race and mobile layout.
+- Focused supplemental browser check: both-theme mobile draft visibility, loading/error preserving draft, short 1024x500 dialog padding and backdrop behavior passed.
+- `git diff --check`: passed. Backend, package manifests/lockfile and compose diff empty. No credentials read or added; no live provider calls. Containers healthy; frontend still bound only to 127.0.0.1:5173 and backend unpublished.
+
+Browser tooling remains in `postwave-browser-check`, outside application dependencies. Reproduce a suite with the established isolated container command, replacing the final filename as needed:
+
+```powershell
+docker run --rm --network container:postwave-frontend-1 --mount 'type=bind,source=C:\Users\sapta\Work\AI-Linkedin-Generator,target=/work,readonly' --mount 'type=bind,source=C:\Users\sapta\Work\postwave-redesign-preview\c2-3,target=/evidence' postwave-browser-check node /work/tests/browser/editorial-browser.mjs
+```
+
+### Limitations and proposed next approval
+
+Headless engine verification is not native Safari, physical-device, comprehensive screen-reader or hardware frame-rate certification. No live provider quality/latency claims. Planned routes remain unavailable; writing remains tab-scoped. Palette and all dismissal are deliberately instantaneous; occasional mobile dialog entry is restrained and reduced-motion/keyboard aware. The preview abstracts the workspace rather than embedding a second live application. Existing runtime/dependency warnings were not upgraded.
+
+Proposed Phase D, only after approval: final cross-surface comparison against C1/reference images, repeated interaction and physical-device/assistive-technology review where available, and focused correction of confirmed craft defects. No new features or deeper Day 3 Studio changes. No commit, push or merge performed.
+## Phase D — final review and Day 2 closure
+
+December 3, 2026. Implementation and local verification complete; final visual and
+local commit approval pending. No commit, push, merge or Day 3 work performed.
+
+Application: http://127.0.0.1:5173/
+Consolidated final gallery: http://127.0.0.1:5180/day-02-final/
+Approved prototype: http://127.0.0.1:5180/signature/?layout=honeycomb
+
+### Findings from the eight review passes
+
+| Pass | Confirmed finding | Action / result |
+|---|---|---|
+| 1. Unslop | The approved composition already concentrates craft in content; no new direction justified. Earlier topbar/workflow rules and unused suggestion icon metadata remained in source. | Retained approved surfaces and useful controls; removed only confirmed dead presentation. |
+| 2. Impeccable | Whole-node dimming also dimmed small captions. Initial canvas-based ratios were 4.19 Steel / 4.28 Warm, below 4.5. | Inactive nodes now .85, central .9. Final composited text/background check uses the brightest material fill, not just canvas; Steel 4.87, Warm above 4.5. |
+| 3. Material craft | Exact original paths, irregular filament, clipped inner diffusion, bloom and specular details remain present. No corner-gradient substitution. | Inspected both-theme close-ups against laboratory and Reference 4; no material rewrite. Central writing hexagon remains strongest at rest. |
+| 4. Emil interaction | transition:none still left the focused illustration displaced by 2px; Appearance press scaling also remained. | Keyboard/reduced-motion rules now remove the transform as well. Static light/underline remain. Rapid dock handoff and immediate palette behavior retained. |
+| 5. Component/theme consistency | Same components serve both themes; no runtime violet values found. Documentation still described removed sidebar/cursor behavior. | Updated current architecture and consolidated curriculum; historical design sections are explicitly labeled. |
+| 6. Responsive/accessibility | At 390x400, Settings in mobile navigation could remain outside the viewport: material-host overflow specificity defeated the short-height rule. | Corrected selector specificity and bounded the mobile panel with internal scrolling. Added 390x620 boundary coverage and 1024x500; practical Tab/Shift+Tab, Escape and focus restoration passed. |
+| 7. Reliability | Existing generator/state contracts remained intact. | Reran mocked generator, theme, composer/image, route/history and active-request suites. No live provider calls or backend changes. |
+| 8. Performance/quality | Unused Lucide metadata and dead earlier styling increased shipped assets. Listener cleanup, stable component identity and memoized geometry already existed. | Removed confirmed dead code; no speculative refactor, duplicate store or new dependency. Final bundle measurements below. |
+
+Skills applied: installed Unslop and its signs reference (Damir Sokolovsky, CC BY 4.0),
+Impeccable Operate/polish/craft-floor manually, Emil design engineering, animation
+standards, animation-performance and mobile guidance, uploaded landing-page-design,
+and the now-available Vercel React best-practices skill. React listener guidance was
+used to check existing cleanup, not to introduce SWR. Watermelon/Motion references
+retrieved during C2.3 remained useful composition references; Phase D had no defect
+requiring a replacement library component or another source implementation. See
+DESIGN.md's decision mapping and THIRD_PARTY_REFERENCES.md.
+
+### Exact Phase D corrections and files
+
+Runtime: `frontend/src/styles/overview.css` (caption opacity and movement suppression),
+`styles/materials.css` (Appearance press behavior), `styles/editorial.css` (bounded
+mobile scrolling and short-height specificity), `styles/app.css` and `styles/shell.css`
+(dead selectors), `components/overview/Overview.jsx` (unused icon metadata/render),
+`App.jsx` (unused blank import gap only). No generator handler was edited in Phase D.
+New focused suite: `tests/browser/craft-browser.mjs`.
+
+Documentation: README.md, docs/ARCHITECTURE.md, docs/DESIGN.md,
+docs/PostWave_AI_Master_Roadmap.md, docs/development/day-02.md,
+docs/development/day-02-learning-summary.md, new docs/THIRD_PARTY_REFERENCES.md.
+The roadmap change records status/current visual authority and preserves all future
+milestones. C2.1–C2.3 changes remain uncommitted alongside these corrections.
+
+### Visual fidelity and gallery
+
+Final screenshots cover original pre-Unslop Overview/Studio; both final themes;
+resting dock, a visible individual Knowledge Base label and dimmed surrounding icons;
+hexagonal and rectangular close-ups; empty/populated Studio, selected candidate and
+judge; Appearance; palette/dialogs; all planned pages and 404; mobile Overview,
+Studio editor and navigation; and matched prototype/material comparisons.
+Artifacts and browser helpers are only in `../postwave-redesign-preview/day-02-final`.
+The original screenshots are preserved historical evidence, not a reconstruction.
+Generated text and scores in populated captures are isolated browser fixtures.
+
+Matched 1440 and 390 viewport comparisons in both themes found **0px maximum delta**
+for all seven Honeycomb bounds relative to their containing field. This supports
+geometry fidelity, not a claim of pixel-identical whole pages. Actual compositions,
+illustration details and full-perimeter materials were also visually inspected.
+The standalone material captures use the same dimensions/states as the laboratory.
+
+Deliberate differences: inactive text is less dim for readability; the actual Studio
+retains feed preview and the full comparison/judge workflow; mobile prioritizes
+composer and readable touch layouts; selected candidates earn stronger light while
+ordinary editing stays quiet. No alternate art direction was introduced.
+
+### Final verification after corrections
+
+| Check | Result |
+|---|---|
+| Backend unittest suite in Docker | 44 passed; provider work mocked |
+| Frontend Node checks in Docker | 7 passed |
+| Vite production build | Passed; 1,612 transformed modules |
+| editorial-browser | 378 route/theme/viewport checks across Chromium, Firefox, WebKit; plus populated Studio/palette assertions |
+| theme-material-browser | 52 groups passed, including storage fallback, active mocked request/theme state and materials |
+| honeycomb-browser | 45 groups passed, including dock, history, composer replacement, images/draft/settings, keyboard and reduced motion |
+| foundation-browser | Passed Geist, token contrast, labels, validation, loading/error, skip link, select, 44px targets, reduced motion and mobile widths |
+| judge-browser | Passed recommendation, alternatives, stale/re-review, clipboard, errors, partial-provider/unavailable-judge, reset race and mobile |
+| craft-browser | 6 engine/theme groups passed: geometry in keyboard/reduced motion, contrast bounds, decorative SVGs, Tab trap/return focus, 400/500/620px height menus, hidden Studio, zero API calls |
+| Supplemental viewport captures | Both-theme mobile draft visible; loading/error preserves text; dialog interior/backdrop behavior passed |
+| Services | Both healthy; only frontend published on 127.0.0.1:5173 |
+
+The first focused craft run failed on inaccessible lower mobile-menu links; that
+failure led to the scrolling correction above. Final rerun passed. Earlier historical
+shell/overview/final scripts encode the removed sidebar/cursor UI; their relevant
+contracts are covered by the current Honeycomb/editorial/craft suites rather than
+claiming those obsolete-selector scripts passed. No comprehensive screen-reader or
+native Safari claim is made; WebKit is a headless engine here.
+
+Commands remain `docker compose exec -T frontend npm test`, `docker compose exec -T
+backend python -m unittest discover -s tests/backend`, and `docker compose exec -T
+frontend npm run build`. Browser suites run inside the existing postwave-browser-check
+image using the bind-mount command documented under C2.3, with final evidence output
+mounted at /evidence. All npm execution stayed inside Docker.
+
+### Performance, accessibility and remaining limitations
+
+Final emitted CSS **45.03 kB (8.99 gzip)** and JS **283.04 kB (91.13 gzip)** versus C2.3
+47.00/9.33 and 284.87/91.75 respectively. CSS decreased 1.97 kB; JS decreased 1.83 kB.
+These are build measurements, not hardware frame-rate certification. Existing
+Browserslist age and Starlette/httpx deprecation notices remain; no upgrades performed.
+Static SVG filters still have raster cost; no hardware profiling or physical mobile
+battery/thermal measurements were performed. Geometry uses memoization; filters are
+not animated, and no pointermove React loop or perpetual animation was introduced.
+
+Text/control token contrast and conservative dimmed-caption bounds passed. Practical
+keyboard operation, focus trapping/restoration and short-screen reachability passed.
+This is not full WCAG certification, exhaustive assistive-technology review or physical
+device/native Safari verification. SVG lighting makes exact per-pixel contrast more
+complex than token ratios, so numerical checks accompany screenshot review.
+
+No backend/business/API, dependency manifest/lockfile or Docker configuration changes
+were made in Phase D. No credentials were read, added to frontend, or used for calls.
+The original font license remains in place; reference attribution is documented.
+Drafts remain tab-scoped and planned features remain unavailable. Cross-tab theme
+synchronization is subscribed while Appearance is mounted; initial/reload persistence
+works throughout the application. No broader cross-tab guarantee is claimed.
+
+### Learning, Git and next step
+
+The consolidated learning summary now teaches the actual Dockerfiles/Compose/proxy,
+shared React session and flat routes, controlled transfer, semantic tokens/Tailwind,
+pre-paint theme preference, SVG paths/gradients/filters/clipping, reusable material,
+Honeycomb/dock geometry, event cleanup, focus, responsive scrolling and reduced motion.
+It explicitly distinguishes unused Context/Outlet/CSS masks rather than inventing
+implementations. Verification remains here, outside the learning curriculum.
+
+## Final correction review
+
+Removed the Overview activity section, Studio footer and empty evaluation panels. The writing brief, manual editor, review controls and upload button now follow the disclosure rules in DESIGN.md. Original material geometry is retained. Browser captures are outside the repository under the sibling preview site at /design-freeze/. The production build, seven frontend tests, 44 backend tests, 52 theme/material checks and Chromium correction scenarios passed. Chromium, Firefox and WebKit all passed the focused correction scenarios in both themes. The route matrix covered 378 cases. The 45 Honeycomb/shell groups, six craft groups and Chromium foundation and judge workflows passed. Intermediate opacity was sampled during browser animation frames. Day 2 is approved and closed. The global design foundation is frozen. Earlier approval checkpoints are historical.

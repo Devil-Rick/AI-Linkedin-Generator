@@ -7,7 +7,7 @@ export default {
         sans: ["var(--font-sans)"]
       },
       colors: Object.fromEntries(
-        ["canvas", "sidebar", "surface", "elevated", "border", "accent", "text", "muted", "danger", "success", "warning"]
+        ["canvas", "sidebar", "surface", "elevated", "recess", "border", "accent", "accent-text", "on-accent", "text", "muted", "subtle", "danger", "success", "warning"]
           .map(name => [name, `rgb(var(--color-${name}) / <alpha-value>)`])
       ),
       borderRadius: { control: "var(--radius-control)", card: "var(--radius-card)" },

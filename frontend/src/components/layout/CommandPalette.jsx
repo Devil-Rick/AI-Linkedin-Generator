@@ -22,9 +22,9 @@ export default function CommandPalette({ open, onClose }) {
         onKeyDown={event => { if (["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) { event.preventDefault(); if (event.key === "Enter") choose(results[index]); else setIndex(current => results.length ? (current + (event.key === "ArrowDown" ? 1 : -1) + results.length) % results.length : 0); } }} />
       <Button variant="ghost" size="icon" aria-label="Close quick navigation" onClick={onClose}><X size={18} /></Button></div>
       <ul ref={list} id="page-results" role="listbox" aria-label="Pages">{results.map((item, i) => <li key={item.path} id={`page-option-${i}`} role="option" aria-selected={i === index} onPointerMove={() => setIndex(i)} onClick={() => choose(item)}>
-        <item.icon size={20} aria-hidden="true" style={{ color: `var(--feature-${item.color})` }} /><span>{item.label}</span>{item.path !== "/studio" && item.path !== "/" && <small className="caption-5">Planned</small>}
+        <item.icon size={20} aria-hidden="true" style={{ color: `var(--feature-${item.color})` }} /><span>{item.label}</span>{item.path !== "/studio" && item.path !== "/" && item.path !== "/settings" && <small className="caption-5">Planned</small>}
       </li>)}</ul>{!results.length && <p role="status" className="command-empty">No matching pages. Try “Studio”.</p>}
-      <p className="command-help caption-5">Arrow keys to choose · Enter to open · Escape to close</p>
+      <p className="command-help caption-5"><span><kbd>↑ ↓</kbd> Choose</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Close</span></p>
     </div>
   </Modal>;
 }

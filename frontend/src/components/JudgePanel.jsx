@@ -1,8 +1,7 @@
 import { Check, Scale } from "lucide-react";
 import Button from "./ui/Button";
 import Card from "./ui/Card";
-import EmptyState from "./ui/EmptyState";
-import Skeleton from "./ui/Skeleton";
+import EnergizedSurface from "./ui/EnergizedSurface";
 
 const labels = {
   grounding: "Source fidelity",
@@ -12,7 +11,8 @@ const labels = {
   actionability: "Useful takeaway",
 };
 
-export default function JudgePanel({ comparison, currentReview, selectedId, post, sourceKey, busy, onSelect, onReview }) {
+export default function JudgePanel({ comparison, currentReview, selectedId, post, sourceKey, busy, onSelect }) {
+  if (!comparison && !currentReview) return null;
   const selected = comparison?.candidates.find(candidate => candidate.id === selectedId);
   const reviewResult = currentReview || comparison;
   const candidate = currentReview ? currentReview.candidates[0] : selected;
@@ -26,13 +26,10 @@ export default function JudgePanel({ comparison, currentReview, selectedId, post
   return <section id="judge-review" className="judge-panel" aria-labelledby="judge-title">
     <div className="judge-heading">
       <h2 id="judge-title"><Scale size={20} aria-hidden="true" /> Judge feedback</h2>
-      <Button size="sm" disabled={busy || !post.trim()} onClick={onReview}>Review current draft</Button>
     </div>
-    {!comparison && !currentReview && (busy
-      ? <Skeleton label="Preparing editorial feedback" />
-      : <EmptyState title="A second perspective on your writing">Gemini and Groq write a draft each. A Gemini judge compares source fidelity, audience fit, hook, readability, and usefulness, then recommends a draft.</EmptyState>)}
     {comparison && <div className="candidate-grid" aria-label="Model drafts">
-      {comparison.candidates.map(item => <Card className="candidate-card" key={item.id}>
+      {comparison.candidates.map(item => <Card className="candidate-card energized-surface" data-energy={item.id === selectedId ? "selected" : "rest"} key={item.id}>
+        <EnergizedSurface />
         <div className="candidate-heading"><strong>{item.provider === "gemini" ? "Gemini" : "Groq"}</strong><span>{item.overall_score == null ? "Unranked" : item.overall_score.toFixed(2) + " / 10"}</span></div>
         <p className="candidate-model">{item.model}</p>
         {comparison.recommended_candidate_id === item.id && <span className="recommendation"><Check size={13} />{comparison.candidates.length > 1 ? "Judge's pick" : "Only available draft"}</span>}
@@ -51,6 +48,7 @@ export default function JudgePanel({ comparison, currentReview, selectedId, post
       <ul>{review.improvements.map((item,index) => <li key={index}>{item}</li>)}</ul>
       {review.concerns.length > 0 && <><h3>Claims to check</h3><ul>{review.concerns.map((item,index) => <li key={index}>{item}</li>)}</ul></>}
     </div>}
-    <p className="help">Scores are the judge's assessment, not verified facts or an engagement prediction. Source fidelity has double weight. Review the final text yourself.</p>
+    <p className="help">Scores are AI assessments, not verified facts or guaranteed engagement.</p>
+    <details className="evaluation-method"><summary>How evaluation works</summary><p>Gemini reviews source fidelity, audience and style fit, opening hook, readability and useful takeaway. Source fidelity has double weight; the other four criteria have equal weight. The weighted total determines the recommendation. Check factual claims and review the final text yourself.</p></details>
   </section>;
 }

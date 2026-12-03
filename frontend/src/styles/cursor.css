@@ -1,0 +1,14 @@
+.precision-cursor { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 2147483647; visibility: hidden; }
+.precision-cursor * { pointer-events: none; }
+.preview-copy, .candidate-copy, .review-details { cursor: text; }
+.precision-ring { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border: 1px solid rgb(var(--color-light)); border-radius: 50%; box-shadow: 0 0 8px rgb(var(--color-light) / .18); opacity: .85; transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out); }
+.precision-point { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%; background: rgb(var(--color-specular)); }
+.precision-cursor[data-state=interactive] .precision-ring { transform: scale(1.6); opacity: 1; }
+.precision-cursor[data-state=pressed] .precision-ring { transform: scale(.8); transition-duration: 60ms; opacity: 1; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root[data-precision-cursor=active], :root[data-precision-cursor=active] * { cursor: none !important; }
+}
+.cursor-setting { display: flex; justify-content: space-between; align-items: center; gap: 24px; max-width: 1000px; padding: 24px 0; margin-top: 24px; border-top: 1px solid rgb(var(--color-border)); }
+.cursor-setting h2 { font-size: 16px; font-weight: 500; }
+.cursor-setting p { font-size: 13px; color: rgb(var(--color-muted)); max-width: 65ch; margin-top: 8px; }
+.cursor-setting button { min-width: 64px; }

@@ -88,7 +88,7 @@ try {
   await page.getByRole("button", {name: "Compare new drafts"}).click();
   await page.getByRole("button", {name: "Start fresh"}).click();
   await page.waitForTimeout(800);
-  assert.equal(await page.locator("#draft").inputValue(), "");
+  assert.equal(await page.locator("#draft").count(), 0);
   assert.equal(await page.locator(".candidate-card").count(), 0);
   mode = "success";
   await page.setViewportSize({width:360, height:800});

@@ -7,28 +7,37 @@
 }
 
 :root {
-  --feature-overview: #C4B5FD;
-  --feature-studio: #8B5CF6;
-  --feature-brand: #F472B6;
-  --feature-knowledge: #38BDF8;
-  --feature-planner: #FBBF24;
-  --feature-library: #A3E635;
-  --feature-analytics: #2DD4BF;
   color-scheme: dark;
-  --color-canvas: 0 0 0;
-  --color-sidebar: 24 24 24;
-  --color-surface: 31 31 31;
-  --color-elevated: 39 39 39;
-  --color-border: 49 49 49;
-  --color-accent: 139 92 246;
-  --color-text: 244 244 245;
-  --color-muted: 161 161 170;
-  --color-accent-text: 196 181 253;
-  --color-on-accent: 0 0 0;
-  --color-danger: 252 165 165;
-  --color-success: 134 239 172;
-  --color-warning: 253 230 138;
-  --color-control-border: 113 113 122;
+  --color-canvas: 12 16 21;
+  --color-sidebar: 19 23 31;
+  --color-surface: 19 23 31;
+  --color-elevated: 29 41 56;
+  --color-recess: 5 3 4;
+  --color-border: 48 58 73;
+  --color-control-border: 117 131 147;
+  --color-accent: 184 214 248;
+  --color-accent-text: 184 214 248;
+  --color-on-accent: 12 16 21;
+  --color-text: 240 242 245;
+  --color-muted: 180 189 203;
+  --color-subtle: 155 167 184;
+  --color-danger: 237 166 155;
+  --color-success: 166 202 175;
+  --color-warning: 224 198 149;
+  --color-material-top: 32 39 51;
+  --color-light: 141 188 233;
+  --color-secondary-light: 60 71 90;
+  --color-specular: 230 243 255;
+  --color-metal: 86 97 112;
+  --color-engraving: 117 131 147;
+  /* Existing components retain semantic names while navigation is integrated. */
+  --feature-overview: rgb(var(--color-accent-text));
+  --feature-studio: rgb(var(--color-accent-text));
+  --feature-brand: rgb(var(--color-muted));
+  --feature-knowledge: rgb(var(--color-muted));
+  --feature-planner: rgb(var(--color-muted));
+  --feature-library: rgb(var(--color-muted));
+  --feature-analytics: rgb(var(--color-muted));
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --space-0: 0;
   --space-25: 2px;
@@ -48,4 +57,41 @@
   --radius-small: 4px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-feedback: 200ms;
+}
+
+:root[data-theme="warm-obsidian"], [data-theme-preview="warm-obsidian"] {
+  --color-canvas: 13 12 12;
+  --color-sidebar: 25 22 20;
+  --color-surface: 25 22 20;
+  --color-elevated: 46 34 28;
+  --color-recess: 29 21 17;
+  --color-border: 73 55 45;
+  --color-control-border: 153 132 117;
+  --color-accent: 230 176 140;
+  --color-accent-text: 230 176 140;
+  --color-on-accent: 29 21 17;
+  --color-text: 246 240 234;
+  --color-muted: 198 183 172;
+  --color-subtle: 182 164 152;
+  --color-material-top: 41 33 29;
+  --color-light: 193 125 83;
+  --color-secondary-light: 80 54 40;
+  --color-specular: 255 240 220;
+  --color-metal: 110 89 75;
+  --color-engraving: 153 132 117;
+}
+
+/* Explicit preview values prevent a warm parent from tinting the steel thumbnail. */
+[data-theme-preview="midnight-steel"] {
+  --color-engraving: 117 131 147;
+  --color-canvas: 12 16 21;
+  --color-surface: 19 23 31;
+  --color-elevated: 29 41 56;
+  --color-recess: 5 3 4;
+  --color-border: 48 58 73;
+  --color-material-top: 32 39 51;
+  --color-light: 141 188 233;
+  --color-secondary-light: 60 71 90;
+  --color-specular: 230 243 255;
+  --color-metal: 86 97 112;
 }

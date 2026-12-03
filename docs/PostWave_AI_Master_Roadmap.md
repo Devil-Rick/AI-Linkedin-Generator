@@ -1,6 +1,6 @@
 # PostWave AI — Master Product & Learning Roadmap
 
-**Version:** 1.0 | **Planning date:** December 1, 2026 | **Status:** Day 2 local design system, shell and Overview verified; awaiting commit approval.
+**Version:** 1.0 | **Planning date:** December 1, 2026 | **Status:** Day 2 Docker and signature UI foundation approved and frozen after final corrections.
 
 Repository: https://github.com/Devil-Rick/AI-Linkedin-Generator
 
@@ -37,6 +37,8 @@ Previously reviewed documentation described React/Vite/Tailwind, FastAPI/Pydanti
 Product first: Docker development is an approved early Day 2 prerequisite. Run Node/npm and Python dependencies in containers; retain existing host dependencies without using or deleting them. Defer Redis, LiteLLM gateway, payments, Kubernetes, Celery and microservices until needed. Before external beta, authentication, authorization, quotas, privacy and data isolation are mandatory. LinkedIn publishing and performance tracking require permitted API access; no scraping or unapproved automation assumed.
 
 ## 3. Professional UI/UX specification
+
+> Historical initial direction below. The approved final Day 2 visual authority is docs/DESIGN.md: Midnight Steel / Warm Obsidian, Precision Honeycomb, Editorial Studio and Quiet Dock. All other roadmap milestones retain their scope.
 
 Design direction: premium minimalist dark SaaS inspired by Linear, Notion and modern AI workspaces. Avoid excessive gradients, giant cards, generic chat interfaces and unnecessary animation. Use Inter, Lucide icons, subtle borders/shadows, 8–12px radii, consistent spacing, accessible contrast, keyboard focus, responsive layouts and clear loading/empty/error states. Desktop sidebar and header; collapse navigation on mobile. Use a three-column Studio where space allows (input/context, editor, evaluation); stack on mobile. Do not display fake metrics as actual user data.
 
@@ -404,7 +406,7 @@ Locked planning choices: PostWave AI; tech professionals niche; premium dark Saa
 
 ## 13. Continuation log
 
-Current checkpoint: **Day 1 committed as e6a8483; Day 2 Batch 2 application shell verified locally, uncommitted; final Overview remains pending.** Live provider verification remains excluded by the approved Day 1 scope.
+Current checkpoint: **Day 1 committed as e6a8483; Day 2 approved with the final Honeycomb Overview and frozen design foundation.** Live provider verification remains excluded by the approved Day 1 scope.
 
 For each session append: date, day, objective, completed changes, files changed, commands/tests and actual results, concepts understood, unresolved issues, decisions and rationale, commit hash, next action. Update checkboxes only when verified.
 

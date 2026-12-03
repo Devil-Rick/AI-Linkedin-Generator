@@ -84,14 +84,56 @@ Posts remain bounded to 12,000 characters; structured judge JSON is bounded to 4
 
 ## Day 2 final architecture
 
-BrowserRouter -> AppLayout shared shell -> mounted Overview and Studio plus six
+BrowserRouter -> AppLayout shared shell -> mounted Overview and Studio, functional Appearance and five
 planned routes. useStudioSession owns shared in-memory values; Studio owns request
 lifecycle refs. Brief transfer validates/confirms and changes only idea, never calls
-providers. LocalStorage contains only sidebar preference. No persistent draft store.
+providers. LocalStorage contains the theme and precision cursor preferences. No persistent draft store.
 Native dialogs own modal focus; a hidden opener falls back to main on closure.
 Command selection scrolls into view; keyboard input suppresses decorative motion.
 
 Docker runs Node 24/Vite and Python 3.13/FastAPI as non-root users. Frontend alone is
 published on 127.0.0.1:5173; /api forwards over internal networking and strips its
 prefix. Provider credentials enter backend only. Browser tooling is a separate image.
-See development/day-02.md Batch 4 for final evidence and dependency limitations.
+See development/day-02.md Phase D for final evidence and limitations.
+
+## Final Day 2 frontend architecture
+
+`main.jsx` mounts BrowserRouter > AppLayout. AppLayout owns one useStudioSession;
+Studio and Overview stay mounted behind hidden wrappers. Route changes reveal a view
+without replacing the request controller, selected candidate, image URLs or draft.
+Routes remain flat; no Outlet or React Context is used. PlannedPage and Appearance
+are route elements. Header, QuietDock, mobile navigation and native dialogs are shared.
+
+```
+BrowserRouter
+  AppLayout — useStudioSession
+    QuietDock / Header / MobileNavigation
+    main
+      App (Studio, kept mounted) -> PostPreview, JudgePanel, UI primitives
+      Overview (kept mounted) -> Honeycomb, composer, five suggestions
+      Routes -> Appearance / PlannedPage / 404
+    CommandPalette -> Modal
+```
+
+`theme-init.js` applies an allowlisted localStorage preference before React/style paint.
+`theme.js` updates the root data-theme attribute and notifies Appearance through
+useSyncExternalStore. CSS custom properties recolor existing DOM/SVG; changing theme
+has no dependency on generator effects. Blocked storage falls back to a visit-local
+choice; invalid stored values default to Midnight Steel.
+
+`EnergizedSurface` owns the two approved path geometries and static gradient/filter
+layers. Callers own data-energy states. SVG IDs use useId to avoid collisions.
+Decorative layers ignore pointer events and accessibility traversal. Honeycomb uses
+percentage positions on desktop and a mobile grid; a transparent clipped hit region
+keeps corner space from intercepting clicks. GeometricIllustration supplies seven
+original constructions, reused on planned pages and Appearance previews.
+
+QuietDock has one engaged index and one visible label, keyboard arrow handling and
+cleanup for blur/resize/drag. CSS opacity transitions dim surrounding icons without
+moving them. Input-mode and reduced-motion rules remove geometric movement. Modal
+uses the native top layer, focus wrapping, Escape, scroll lock and visible-trigger
+focus restoration; backdrop dismissal uses bounds so interior padding is safe.
+
+Images remain browser object URLs and are never uploaded to providers. The final
+review changes no backend/API contracts. See DESIGN.md for material values and
+trade-offs; development/day-02.md for separately recorded verification and limitations.
