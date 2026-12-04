@@ -20,8 +20,8 @@ Score each dimension from 1 (poor) to 10 (excellent):
 grounding: faithful to source; penalize invented claims, statistics and experiences;
 audience_fit: relevance to the stated audience and writing style;
 hook: clear, specific opening without clickbait;
-readability: natural, concise writing (target below 100 words);
-actionability: useful insight and a natural closing question.
+readability: natural writing of contextually appropriate length, respecting any explicit length constraint;
+actionability: a useful takeaway or contextually appropriate ending. Do not reward a forced engagement question.
 Give a concise rationale explaining strengths and weaknesses, 1-5 concrete improvements
 before posting, and 0-5 concerns requiring human verification. Never manufacture
 facts in a suggestion. If no edit is necessary, suggest a specific final verification.

@@ -67,7 +67,7 @@ Source and brief go to Gemini and Groq; both generated drafts also go to Gemini 
 
 Use a same-origin reverse proxy that removes /api, HTTPS, private backend binding, authentication, rate limits and spend controls before public deployment. Python requirements are bounded, not a lockfile.
 
-nlp_service.py remains an unused experiment. Optional NLP dependencies are in backend/requirements-nlp.txt. score_service.py is now the active structured judge.
+ComparisonService analyzes the validated source once with nlp_service.analyze_text. PromptService selects bounded evidence and prepares primary/alternative system and user messages. After both generation workers finish, writing_quality.analyze_candidates inspects successful drafts, compares a pair when available and discards its request-local reports. The Judge receives the original validated request and anonymized drafts. The optional spaCy experiment is archived in nlp_experiment.py. See development/day-03.md for fallback, timing and profile lifetimes.
 
 ## Provider references
 - [Groq API reference](https://console.groq.com/docs/api-reference)

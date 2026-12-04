@@ -1,4 +1,5 @@
 import json
+from backend.services.prompt_service import DraftPrompt
 from backend.core.exceptions import MalformedProviderResponse
 import httpx
 from backend.core import config as settings
@@ -27,12 +28,13 @@ class LLMService:
         return value.strip()
 
     @staticmethod
-    def generate_gemini(prompt: str, *, model: str | None = None, schema=None) -> str:
+    def generate_gemini(prompt: str | DraftPrompt, *, model: str | None = None, schema=None) -> str:
         key = settings.api_key("gemini")
         from google import genai
         from google.genai import types
         config = types.GenerateContentConfig(
             max_output_tokens=4096,
+            **({"system_instruction": prompt.system} if isinstance(prompt, DraftPrompt) else {}),
             **({"response_mime_type": "application/json", "response_json_schema": schema}
                if schema else {}),
         )
@@ -40,14 +42,15 @@ class LLMService:
             timeout=35000, retry_options=types.HttpRetryOptions(attempts=1)
         )) as client:
             response = client.models.generate_content(
-                model=model or LLMService.model_for("gemini"), contents=prompt, config=config
+                model=model or LLMService.model_for("gemini"),
+                contents=prompt.user if isinstance(prompt, DraftPrompt) else prompt, config=config
             )
         if not response.candidates or response.candidates[0].finish_reason != types.FinishReason.STOP:
             raise MalformedProviderResponse("Provider did not complete the response")
         return LLMService._judge_text(response.text) if schema else LLMService._text(response.text)
 
     @staticmethod
-    def generate_groq(prompt: str, *, model: str | None = None) -> str:
+    def generate_groq(prompt: str | DraftPrompt, *, model: str | None = None) -> str:
         key = settings.api_key("groq")
         with httpx.Client(timeout=httpx.Timeout(35, connect=10)) as client:
             response = client.post(
@@ -55,7 +58,9 @@ class LLMService:
                 headers={"Authorization": f"Bearer {key}"},
                 json={
                     "model": model or LLMService.model_for("groq"),
-                    "messages": [{"role": "user", "content": prompt}],
+                    "messages": ([{"role": "system", "content": prompt.system},
+                                  {"role": "user", "content": prompt.user}] if isinstance(prompt, DraftPrompt)
+                                 else [{"role": "user", "content": prompt}]),
                     "max_completion_tokens": 4096,
                 },
             )

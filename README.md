@@ -111,3 +111,4 @@ See [final design](docs/DESIGN.md), [Day 2 closure report](docs/development/day-
 and [consolidated learning summary](docs/development/day-02-learning-summary.md).
 The final local screenshot gallery is http://127.0.0.1:5180/day-02-final/ while the
 separate preview container is running. It is not an application route or deployment.
+The Day 3 generation path analyzes the brief once before drafting. Explicit preferences and the original source govern both candidates. Local draft diagnostics stay internal. See [Day 3 implementation](docs/development/day-03.md) and the [blind benchmark worksheet](docs/development/day-03-benchmark.md).

@@ -1,6 +1,6 @@
 # PostWave AI — Master Product & Learning Roadmap
 
-**Version:** 1.0 | **Planning date:** December 1, 2026 | **Status:** Day 2 Docker and signature UI foundation approved and frozen after final corrections.
+**Version:** 1.0 | **Planning date:** December 1, 2026 | **Status:** Day 2 design frozen. Day 3 implementation reviewed locally and awaiting closure approval.
 
 Repository: https://github.com/Devil-Rick/AI-Linkedin-Generator
 
@@ -145,8 +145,8 @@ Learn application lifecycle, frontend/backend communication, services and depend
 ### Day 2 — Design system
 Prerequisite: complete Batch 0 Docker development migration before UI changes; see development/day-02-docker.md. Learn React composition, reusable components, Tailwind tokens and responsive layout. Define palette, typography and spacing; set up shadcn/ui where compatible; build sidebar, header, app shell, navigation and dark mode. Deliverable: reusable responsive layout with working routes.
 
-### Day 3 — AI Studio
-Learn React state, API integration, validation and async states. Redesign existing form, compare Gemini/Groq drafts, show judge feedback, editable draft and copy; loading/empty/error states. Deliverable: redesigned Studio preserving existing generation behavior.
+### Day 3 — NLP writing intelligence
+Source-preserving profiles, emotional and contextual cues, narrative planning, dynamic prompts, parallel generation, internal quality diagnostics and protected Studio editing. Offline three-way benchmark preparation is complete; human-rated generation remains unevaluated. The existing Studio already supports comparison, feedback, editing, copying and request states.
 
 ### Day 4 — LangChain
 Learn chat models, messages, prompt templates, runnables, LCEL, structured outputs, invoke/ainvoke. Write standalone learning example, wrap one existing provider, reusable prompts, Pydantic response validation, compare with original. Deliverable: tested LangChain pipeline.
@@ -157,8 +157,8 @@ Learn StateGraph, state, nodes, edges, reducers, START/END and compilation. Buil
 ### Day 6 — Evaluation and routing
 Learn conditional edges, judge scoring and graph decisions. Integrate existing judge, retain weighted scoring, randomize candidate order, configurable threshold, route low scores to refinement. Deliverable: tested quality routing including invalid judge output.
 
-### Day 7 — Autonomous refinement
-Learn feedback loops, state updates, stopping conditions, retry policies and execution limits. Refine using feedback, re-evaluate, max two automatic revisions, retain best valid draft, handle timeouts/failures. Deliverable: bounded self-improving workflow.
+### Day 7 — Bounded refinement and originality-aware improvement
+Use interpretable writing diagnostics alongside feedback. Learn feedback loops, state updates, stopping conditions, retry policies and execution limits. Refine using feedback, re-evaluate, max two automatic revisions, retain best valid draft, handle timeouts/failures. Deliverable: bounded self-improving workflow.
 
 ### Day 8 — Human-in-the-loop and streaming
 Learn interrupts, checkpointing, thread IDs, resumption and SSE. Pause for approval, edit/regenerate, resume with feedback, stream actual workflow events and display progress. Deliverable: interactive agentic workflow. Use local checkpointing initially; secure persistence before beta.
@@ -169,11 +169,11 @@ Learn SQLAlchemy models, sessions, repositories, relationships and migrations. C
 ### Day 10 — Brand DNA
 Learn context engineering and structured preferences. Build onboarding, capture role/industry/goals/audience/voice/content pillars, analyze optional writing samples, inject relevant brand context. Deliverable: personalized posts, editable profile.
 
-### Day 11 — RAG ingestion
+### Day 11 — Knowledge and authorized writing-sample ingestion
 Learn loaders, chunking, embeddings, metadata, vector databases and similarity search. Upload PDF/TXT, parse/clean/chunk, embed, store with document/user metadata, delete/reindex. Deliverable: personal knowledge base. Validate uploads; use synthetic data until access controls are ready.
 
-### Day 12 — RAG retrieval
-Learn retrievers, top-k, metadata filtering, context construction and retrieval evaluation. Add retrieval node, fetch relevant experience, inject evidence, show references, test cross-user isolation, compare with/without RAG. Deliverable: grounded personalized content.
+### Day 12 — Personalized retrieval and historical similarity
+Compare historical writing where authorized. Learn retrievers, top-k, metadata filtering, context construction and retrieval evaluation. Add retrieval node, fetch relevant experience, inject evidence, show references, test cross-user isolation, compare with/without RAG. Deliverable: grounded personalized content.
 
 ### Day 13 — Research agent
 Learn LangChain tools, function calling, schemas, tool execution and routing. Integrate search provider such as Tavily, decide whether research is needed, retrieve/summarize sources, enforce tool and execution budgets, treat external content as untrusted. Deliverable: bounded research before writing.
@@ -203,7 +203,7 @@ Invite beta users, record 60–90 second demo, README screenshots, architecture 
 
 - [ ] Day 1 — Audit and baseline
 - [x] Day 2 — Design system
-- [ ] Day 3 — Studio redesign
+- [x] Day 3 — Writing Intelligence implementation and offline benchmark preparation
 - [ ] Day 4 — LangChain
 - [ ] Day 5 — LangGraph parallel nodes
 - [ ] Day 6 — Evaluation and routing

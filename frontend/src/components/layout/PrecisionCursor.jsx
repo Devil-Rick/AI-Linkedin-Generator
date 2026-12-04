@@ -44,8 +44,8 @@ export default function PrecisionCursor() {
     function move(event) {
       if (event.pointerType !== "mouse") { point = null; hide(); return; }
       point = { x: event.clientX, y: event.clientY };
-      if (event.buttons) { hide(); return; } // Preserve native drag/selection feedback.
-      pressed = false;
+      if (event.buttons && !event.target.closest?.(interactiveTargets)) { hide(); return; }
+      pressed = Boolean(event.buttons);
       render();
     }
     function down(event) {
@@ -56,9 +56,9 @@ export default function PrecisionCursor() {
     function leave(event) { if (!event.relatedTarget) { point = null; hide(); } }
     function suspend() { point = null; pressed = false; hide(); }
     function drag() { dragging = true; hide(); }
-    const observer = new MutationObserver(host);
+    const observer = new MutationObserver(render);
     observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
-    const listeners = [[document,"pointermove",move],[document,"pointerdown",down],[document,"pointerup",up],[document,"pointerout",leave],[document,"keydown",suspend],[document,"dragstart",drag],[document,"dragend",up],[document,"visibilitychange",suspend],[window,"blur",suspend],[window,"resize",suspend],[window,"scroll",suspend]];
+    const listeners = [[document,"pointermove",move],[document,"pointerdown",down],[document,"pointerup",up],[document,"pointerout",leave],[document,"keydown",suspend],[document,"dragstart",drag],[document,"dragend",up],[document,"visibilitychange",suspend],[window,"blur",suspend],[window,"resize",suspend],[window,"scroll",render]];
     listeners.forEach(([target,event,handler]) => target.addEventListener(event, handler, {capture:true,passive:true}));
     [fine,reduced,forced].forEach(media => media.addEventListener("change", suspend));
     refresh.current = render;

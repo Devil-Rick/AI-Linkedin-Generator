@@ -59,6 +59,14 @@ try {
   assert.match(await page.locator("#draft").inputValue(), /^gemini draft/);
   await page.getByText("Editorial score: 7.00 / 10", {exact:true}).waitFor();
   await page.locator("#draft").fill("My edited draft with a concrete example.");
+  const restore = page.locator(".candidate-card").first().getByRole("button", {name:"Use this draft"});
+  for (const accept of [false, true]) {
+    page.once("dialog", dialog => accept ? dialog.accept() : dialog.dismiss());
+    await restore.click();
+    if (accept) assert.match(await page.locator("#draft").inputValue(), /^gemini draft/);
+    else assert.equal(await page.locator("#draft").inputValue(), "My edited draft with a concrete example.");
+  }
+  await page.locator("#draft").fill("My edited draft with a concrete example.");
   assert.equal(await page.locator(".review-details").count(), 0);
   await page.getByText(/Previous scores and suggestions do not apply/).waitFor();
   await page.getByRole("button", {name: "Review current draft"}).click();

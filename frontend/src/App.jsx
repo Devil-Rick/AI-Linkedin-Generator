@@ -107,7 +107,7 @@ export default function App({ session }) {
           <form onSubmit={submit}>
             <fieldset disabled={busy}>
               <Field id="idea" label={<>Your idea <span className="label-hint">Be specific. Make it yours.</span></>} error={ideaError}>
-                <Textarea id="idea" className="idea-input" placeholder="A lesson you learned, something you built, or a perspective worth sharing..." value={idea} maxLength={5000} onChange={e => setIdea(e.target.value)} onBlur={() => touch("idea")} error={ideaError} aria-describedby="idea-help" />
+                <Textarea id="idea" className="idea-input" placeholder="What happened? Include a detail, a challenge or how you felt, if relevant." value={idea} maxLength={5000} onChange={e => setIdea(e.target.value)} onBlur={() => touch("idea")} error={ideaError} aria-describedby="idea-help" />
               </Field>
               <div className="field-meta" id="idea-help"><span>At least 10 characters</span><span>{idea.length.toLocaleString()} / 5,000</span></div>
               <div className="inspiration"><p>Need a starting point?</p><div className="example-list">{examples.map(([label,text]) => <Button size="sm" key={label} onClick={() => setIdea(text)}>{label}<ArrowUpRight size={16} aria-hidden="true" /></Button>)}</div></div>
@@ -133,7 +133,7 @@ export default function App({ session }) {
         </section>}
       </div>
       <JudgePanel comparison={comparison} currentReview={currentReview} selectedId={selectedId} post={post} sourceKey={sourceKey} busy={busy}
-        onSelect={candidate => { setPost(candidate.post); setSelectedId(candidate.id); setCurrentReview(null); setNotice("Draft selected. Review its feedback before sharing."); }} />
+        onSelect={candidate => { if (post.trim() && post !== candidate.post && !comparison?.candidates.some(item => item.post === post) && !window.confirm("Replace your edited draft with this original?")) return; setPost(candidate.post); setSelectedId(candidate.id); setCurrentReview(null); setNotice("Draft selected. Review its feedback before sharing."); }} />
       {error && <div className="feedback error" role="alert">{error}<Button size="icon" variant="ghost" aria-label="Dismiss error" onClick={() => setError("")}><X size={16} aria-hidden="true" /></Button></div>}
       <div className="feedback success" role="status">{notice}</div>
     </div>

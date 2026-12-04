@@ -8,7 +8,7 @@ A user can enter an idea, specify tone and audience, generate a draft, edit it w
 
 ## Scope
 - Input: 10–5,000 trimmed characters, one of four writing styles, audience of 2–120 trimmed characters.
-- Generate one draft each through Gemini and Groq with a target of fewer than 100 words. This is a prompt target, not a guaranteed output limit.
+- Generate one draft each through Gemini and Groq using a source-grounded narrative and contextually appropriate length.
 - Keep input and draft visible together on desktop; stack panels on mobile.
 - Compare drafts with a Gemini judge; show the recommended draft, both alternatives, scores, rationale, concrete improvements and concerns.
 - Allow manual editing, regeneration, explicit re-review and text copy with feedback.
@@ -38,4 +38,4 @@ LinkedIn authentication, posting, scheduling, image generation/analysis, saved h
 Before a public launch, measure generation success, latency, abandonment and copy completion with a privacy-reviewed analytics design. No analytics are currently collected by this application. Durable drafts and publication integrations require separate product decisions.
 
 ## Day 1 implementation boundary
-Local foundation verification is complete; live provider access and production readiness are unverified. Request correlation and reliability diagnostics are implemented, not product usage analytics. LangChain, LangGraph, RAG, databases, authentication and publishing remain future work. NLP is experimental and inactive.
+Local foundation verification is complete; live provider access and production readiness are unverified. Request correlation and reliability diagnostics are implemented, not product usage analytics. LangChain, LangGraph, RAG, databases, authentication and publishing remain future work. The rule-based Writing Intelligence profile is active in generation.

@@ -1,4 +1,7 @@
 from contextvars import copy_context
+from time import perf_counter
+from backend.services.nlp_service import analyze_text
+from backend.services.writing_quality import analyze_candidates
 from concurrent.futures import ThreadPoolExecutor
 from backend.schemas.score_response import Candidate, ComparisonResponse
 from backend.services.llm_service import ConfigurationError, LLMService
@@ -45,16 +48,26 @@ class ComparisonService:
     @staticmethod
     def generate(source) -> ComparisonResponse:
         event("generation_started", operation="generation")
-        prompt = PromptService.build_prompt(source.learning_text, source.style, source.audience)
+        started = perf_counter()
+        try:
+            profile = analyze_text(source.learning_text)
+        except ValueError:
+            # Includes Pydantic evidence-validation failures. Never log the exception payload.
+            profile = None
+        outcome = profile.status if profile is not None else "fallback"
+        event("nlp_" + outcome, operation="source_analysis", duration_ms=(perf_counter()-started)*1000)
+        started = perf_counter()
+        primary, alternative = PromptService.build_prompts(source.learning_text, source.style, source.audience, profile)
+        event("prompts_built", operation="prompt_construction", duration_ms=(perf_counter()-started)*1000)
         candidates, warnings, failures = [], [], []
         specs = [
-            ("draft-a", "gemini", LLMService.generate_gemini),
-            ("draft-b", "groq", LLMService.generate_groq),
+            ("draft-a", "gemini", LLMService.generate_gemini, primary),
+            ("draft-b", "groq", LLMService.generate_groq, alternative),
         ]
         # The two generation calls run concurrently, then one judge call compares them.
         with ThreadPoolExecutor(max_workers=2) as pool:
             tasks = []
-            for cid, provider, fn in specs:
+            for cid, provider, fn, prompt in specs:
                 model = LLMService.model_for(provider)
                 tasks.append((cid, provider, model, pool.submit(copy_context().run, generate_candidate, fn, prompt, model, provider)))
             for cid, provider, model, future in tasks:
@@ -73,4 +86,14 @@ class ComparisonService:
         if len(candidates) == 1:
             event("partial_generation_recovered", operation="generation")
             warnings.append("Only one draft is available. Its review does not establish a winner across models.")
+        started = perf_counter()
+        try:
+            analyze_candidates(source.learning_text, [c.post for c in candidates],
+                               source_entities=profile.entities if profile else None)
+        except Exception:
+            # Optional diagnostics must never discard a valid draft. Keep exception text private.
+            diagnostic_event = "draft_analysis_unavailable"
+        else:
+            diagnostic_event = "draft_analysis_completed"
+        event(diagnostic_event, operation="draft_analysis", duration_ms=(perf_counter()-started)*1000)
         return review_candidates(source, candidates, warnings)
