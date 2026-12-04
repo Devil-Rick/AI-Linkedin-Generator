@@ -89,6 +89,8 @@ Build with npm --prefix frontend run build. Serve frontend/dist through a web se
 Drafts and images are held in memory and disappear on refresh or Start fresh. Images stay in the browser and are not sent to Gemini. Idea, audience and style are sent to Gemini and Groq when Generate & compare is selected. Gemini also receives both drafts for judging. Review current draft sends the current text and brief to Gemini. Generation uses up to three provider calls; re-review uses one. Verify generated claims before sharing.
 
 ## Compare and improve
+Gemini and Groq run independent LangChain writer pipelines. A native Gemini Judge reviews the accepted drafts. Follow one Studio submission in the [Day 4 learning guide](docs/development/day-04-learning-summary.md#walk-through-a-studio-request).
+
 Generate & compare creates one draft per provider and selects the highest judge-scored result. The Judge feedback panel shows both alternatives, per-criterion scores, a rationale, actionable improvements and claims to verify. Edit your text and select Review current draft to refresh feedback. Partial results are clearly marked; a failed judge returns unranked drafts. See [architecture](docs/ARCHITECTURE.md) for the contract and ranking rules.
 
 Application JSON diagnostics use server-generated X-Request-ID correlation headers and omit private payloads. Do not expose the app publicly until authentication, authorization, request limits, rate limits, quotas and spending controls are verified. See [Day 1 diagnostics and reproducibility](docs/development/day-01.md).

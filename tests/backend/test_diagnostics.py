@@ -165,9 +165,8 @@ class DiagnosticsTests(unittest.TestCase):
         self.assertIsNone(request_id.get())
 
     def test_malformed_groq_shape_has_safe_category(self):
-        import os
-        with patch.dict(os.environ,{"GROQ_API_KEY":"fake"}), patch("httpx.Client") as factory:
-            factory.return_value.__enter__.return_value.post.return_value.json.return_value = {"choices":[]}
+        from tests.backend.writer_transport import offline_transport
+        with offline_transport(lambda req, body: {"choices": []}):
             with self.assertRaises(MalformedProviderResponse) as caught:
                 LLMService.generate_groq("PRIVATE_PROMPT")
         self.assertEqual(error_category(caught.exception),"malformed_provider_response")

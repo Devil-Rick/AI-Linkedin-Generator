@@ -21,11 +21,20 @@ def configure_logging() -> None:
         logger.addHandler(handler)
     logger.setLevel(logging.INFO)
     logger.propagate = False
+    # Adapter warnings can include prompt feedback; SDK debug logs can include
+    # bodies. Keep those library namespaces out of payload-free application logs.
+    for namespace in ("langchain_google_genai", "langchain_groq", "groq", "google.genai", "httpx", "httpcore"):
+        library = logging.getLogger(namespace)
+        if not any(isinstance(handler, logging.NullHandler) for handler in library.handlers):
+            library.addHandler(logging.NullHandler())
+        library.propagate = False
 
 
 def event(name: str, *, operation: str, provider: str | None = None,
           model: str | None = None, duration_ms: float | None = None,
-          category: str | None = None, status: int | None = None) -> None:
+          category: str | None = None, status: int | None = None,
+          input_tokens: int | None = None, output_tokens: int | None = None,
+          total_tokens: int | None = None) -> None:
     fields = dict(event=name, request_id=request_id.get(), operation=operation)
     if provider is not None:
         fields["provider"] = provider
@@ -37,6 +46,9 @@ def event(name: str, *, operation: str, provider: str | None = None,
         fields["error_category"] = category
     if status is not None:
         fields["http_status"] = status
+    for key, value in (("input_tokens", input_tokens), ("output_tokens", output_tokens), ("total_tokens", total_tokens)):
+        if type(value) is int and value >= 0:
+            fields[key] = value
     logger.info(json.dumps(fields))
 
 

@@ -23,7 +23,7 @@ def gemini(prompt, *, model=None, schema=None):
                    else 9 if c["candidate_id"] == "draft-b" else 7)
             for c in data["candidates"]
         ]})
-    assert "<source>" in prompt and "Return only the draft" in prompt
+    assert json.loads(prompt.user)["source"] and "Return only the draft" in prompt.system
     barrier.wait(timeout=5)
     return "gemini draft: a practical lesson."
 
@@ -31,7 +31,7 @@ def gemini(prompt, *, model=None, schema=None):
 def groq(prompt, *, model=None):
     assert request_id.get()
     barrier.wait(timeout=5)
-    if "partial" in prompt:
+    if "partial" in json.loads(prompt.user)["source"]:
         raise TimeoutError("Mock provider timeout")
     return "groq draft: a practical lesson."
 

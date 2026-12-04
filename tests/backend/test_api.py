@@ -163,21 +163,19 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(factory.call_args.kwargs["http_options"].retry_options.attempts, 1)
             response.candidates[0].finish_reason = types.FinishReason.MAX_TOKENS
             with self.assertRaises(ValueError):
-                LLMService.generate_gemini("prompt")
+                LLMService.generate_gemini("prompt", schema=JudgeOutput.model_json_schema())
 
     def test_groq_adapter_contract_and_empty_output(self):
-        with patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}), patch("httpx.Client") as factory:
-            response = factory.return_value.__enter__.return_value.post.return_value
-            response.json.return_value = {"choices": [{"finish_reason": "stop", "message": {"content": " draft "}}]}
+        from tests.backend.writer_transport import offline_transport, groq_reply
+        with offline_transport(lambda req, body: groq_reply(" draft ")) as requests:
             self.assertEqual(LLMService.generate_groq("prompt", model="test-model"), "draft")
-            call = factory.return_value.__enter__.return_value.post.call_args
-            self.assertEqual(call.kwargs["json"]["model"], "test-model")
-            self.assertEqual(call.kwargs["json"]["messages"][0]["content"], "prompt")
-            for text in ["", None, "x"*12001]:
-                response.json.return_value = {"choices": [{"finish_reason": "stop", "message": {"content": text}}]}
+            self.assertEqual(requests[0][1]["model"], "test-model")
+            self.assertEqual(requests[0][1]["messages"][0]["content"], "prompt")
+        for text in ["", None, "x"*12001]:
+            with offline_transport(lambda req, body: groq_reply(text)):
                 with self.assertRaises(ValueError):
                     LLMService.generate_groq("prompt")
-            response.json.return_value = {"choices": [{"finish_reason": "length", "message": {"content": "partial"}}]}
+        with offline_transport(lambda req, body: groq_reply("partial", finish="length")):
             with self.assertRaises(ValueError):
                 LLMService.generate_groq("prompt")
 

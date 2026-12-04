@@ -58,19 +58,18 @@ class ConfigurationTests(unittest.TestCase):
                     getattr(LLMService, "generate_" + provider)("test")
 
     def test_model_metadata_matches_real_adapter_arguments(self):
-        from google.genai import types
-        with patch.dict(os.environ, {"GEMINI_API_KEY": "fake", "GROQ_API_KEY": "fake", "GEMINI_MODEL": " ", "GROQ_MODEL": " ", "JUDGE_MODEL": " "}, clear=True), patch("google.genai.Client") as gemini, patch("httpx.Client") as groq:
-            generate = gemini.return_value.__enter__.return_value.models.generate_content
-            def response(**kwargs):
-                text = json.dumps({"reviews": [report("draft-a"), report("draft-b")]}) if kwargs["config"].response_mime_type else "Gemini draft"
-                return MagicMock(text=text, candidates=[MagicMock(finish_reason=types.FinishReason.STOP)])
-            generate.side_effect = response
-            post = groq.return_value.__enter__.return_value.post
-            post.return_value.json.return_value = {"choices": [{"finish_reason": "stop", "message": {"content": "Groq draft"}}]}
+        from tests.backend.writer_transport import offline_transport, gemini_reply, groq_reply
+        def reply(request, body):
+            if body.get("generationConfig", {}).get("responseMimeType") == "application/json":
+                return gemini_reply(json.dumps({"reviews": [report("draft-a"), report("draft-b")]}))
+            return groq_reply() if request.url.host == "api.groq.com" else gemini_reply()
+        with offline_transport(reply) as requests, patch.dict(os.environ, {"GEMINI_MODEL": " ", "GROQ_MODEL": " ", "JUDGE_MODEL": " "}):
             result = ComparisonService.generate(PostRequest(learning_text="A useful lesson learned", audience="Developers"))
-            self.assertEqual(result.candidates[0].model, generate.call_args_list[0].kwargs["model"])
-            self.assertEqual(result.judge_model, generate.call_args_list[1].kwargs["model"])
-            self.assertEqual(result.candidates[1].model, post.call_args.kwargs["json"]["model"])
+            google = [request for request, body in requests if request.url.host != "api.groq.com"]
+            groq_body = next(body for request, body in requests if request.url.host == "api.groq.com")
+            self.assertIn(result.candidates[0].model, str(google[0].url))
+            self.assertIn(result.judge_model, str(google[1].url))
+            self.assertEqual(result.candidates[1].model, groq_body["model"])
             self.assertEqual(result.judge_model, "gemini-2.5-flash")
 
 
@@ -98,6 +97,8 @@ class JudgeSizeTests(unittest.TestCase):
             candidates = [Candidate(id=cid, provider="test", model="test", post="Draft") for cid in ("draft-a", "draft-b")]
             result = ScoreService.review(PostRequest(learning_text="A useful lesson learned", audience="Developers"), candidates, model="judge")
             self.assertEqual(len(result.reviews), 2)
+        from tests.backend.writer_transport import offline_transport, gemini_reply
+        with offline_transport(lambda req, body: gemini_reply(raw)):
             with self.assertRaises(ValueError):
                 LLMService.generate_gemini("draft request")
 

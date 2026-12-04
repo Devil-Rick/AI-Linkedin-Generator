@@ -1,6 +1,6 @@
 # PostWave AI — Master Product & Learning Roadmap
 
-**Version:** 1.0 | **Planning date:** December 1, 2026 | **Status:** Day 2 design frozen. Day 3 implementation reviewed locally and awaiting closure approval.
+**Version:** 1.0 | **Planning date:** December 1, 2026 | **Status:** Day 2 design frozen. Day 3 implementation closure approved and committed at edc02dd; live writing-quality benchmark remains unevaluated. Day 4 Batch 1 approved; Batch 2 writer migration implemented locally, awaiting review. Judge remains native; Batch 3 not started.
 
 Repository: https://github.com/Devil-Rick/AI-Linkedin-Generator
 
@@ -150,6 +150,8 @@ Source-preserving profiles, emotional and contextual cues, narrative planning, d
 
 ### Day 4 — LangChain
 Learn chat models, messages, prompt templates, runnables, LCEL, structured outputs, invoke/ainvoke. Write standalone learning example, wrap one existing provider, reusable prompts, Pydantic response validation, compare with original. Deliverable: tested LangChain pipeline.
+
+Both writers now use synchronous LCEL with call-scoped clients and strict response acceptance. Batch 4 approved retaining the native Gemini Judge. Batch 5 verified the offline suites and synthetic Studio workflows. Live compatibility and the blind writing benchmark remain open. Git closure awaits approval. See the [implementation record](development/day-04.md) and [learning guide](development/day-04-learning-summary.md).
 
 ### Day 5 — LangGraph
 Learn StateGraph, state, nodes, edges, reducers, START/END and compilation. Build two-node example; define generation state; convert existing Gemini/Groq services into parallel nodes; preserve partial results. Deliverable: parallel generation graph.

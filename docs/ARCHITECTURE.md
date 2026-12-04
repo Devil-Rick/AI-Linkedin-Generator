@@ -1,5 +1,42 @@
 # Architecture and API
 
+## Day 4 production writers
+
+ComparisonService retains its two synchronous workers and copied request context.
+Gemini calls without a schema and Groq writer calls now use LLMService._generate_writer:
+exact messages → owned LangChain model → invoke with inherited callbacks excluded →
+AIMessage completion/content checks → existing _text. These three stages form one synchronous LCEL sequence per worker.
+
+The Google subclass preserves original text-part newlines and reported numeric
+usage around pinned adapter conversion. The Groq subclass omits wrapper temperature/
+service-tier defaults and rejects malformed choices. Both retain existing models,
+caps, timeouts and one-attempt budgets. Typed reasoning is excluded; unsupported
+output fails closed. Available token counts enter safe logs without new API fields.
+Payload-bearing third-party log namespaces do not propagate.
+
+Schema-bearing Gemini calls still use the original native SDK Judge path. Its
+rubric, validation, ranking and manual review are unchanged. Source analysis,
+prompts, diagnostics, fallback and frontend are unchanged. See
+[Batch 2 report](development/day-04.md#batch-2--production-writer-migration).
+
+## Day 4 Batch 1 foundation (historical snapshot)
+
+The foundation was unused during Batch 1. Batch 2 connects writers as described
+above, retaining its lazy call-scoped lifecycle and tracing guard.
+
+backend/services/langchain_foundation.py maps DraftPrompt verbatim to system/human
+messages and provides a lazy synchronous call-scoped writer context using core
+1.9.0, Google adapter 4.2.0 and Groq adapter 1.2.1. It owns sync/async SDK resources,
+preserves omitted temperature, output caps, model/key accessors and one-attempt
+transport settings. Two narrow subclasses adapt wrapper temperature defaults.
+
+The factory/examples disable automatic cloud tracing locally; Compose disables
+modern/legacy tracing flags. Enabled legacy flags outside Compose are rejected
+before allocation. LangSmith is transitive, not an enabled service. Existing pins
+remain unchanged; LangGraph is absent. During Batch 1, production remained native
+and startup did not import the foundation; Batch 2 now uses it for writers.
+See [Day 4 report](development/day-04.md) for evidence and lifecycle limitations.
+
 ## Docker development (Day 2 Batch 0)
 
 Windows browser -> loopback 5173 -> frontend Vite -> backend:8000. Compose provides
@@ -18,7 +55,10 @@ See [Docker guide](development/day-02-docker.md) for exact files and evidence.
 ## Runtime
 Browser -> Vite /api proxy -> FastAPI -> concurrent Gemini + Groq drafts -> Gemini judge -> validated scores -> selected draft, alternatives and feedback.
 
-React owns session state. FastAPI/Pydantic validates inputs and outputs. google-genai handles Gemini; httpx calls Groq's chat-completions API. No database, authentication or server-side image storage.
+React owns session state. FastAPI/Pydantic validates inputs and outputs. LangChain
+Google/Groq adapters execute writers through their SDKs; the Judge uses native
+google-genai. SDKs use HTTPX transport. No database, authentication or server-side
+image storage.
 
 ## Configuration
 - GEMINI_API_KEY (legacy Gemini_API_Key accepted): generation and judge.
@@ -137,3 +177,11 @@ focus restoration; backdrop dismissal uses bounds so interior padding is safe.
 Images remain browser object URLs and are never uploaded to providers. The final
 review changes no backend/API contracts. See DESIGN.md for material values and
 trade-offs; development/day-02.md for separately recorded verification and limitations.
+
+## Day 4 Batch 3 writer composition
+
+Each synchronous worker enters configured_model and runs one RunnableSequence over its prompt. Message conversion supplies the owned chat model, then the response stage extracts reported counts, validates completion and content, and returns the bounded draft. Cleanup covers all three stages. The comparison executor and native Judge continue to own their existing workflow responsibilities. See the Batch 3 section of development/day-04.md.
+
+## Day 4 Batch 4 Judge decision
+
+The Judge retains native Google schema-constrained generation. The evaluated LangChain 4.2.0 helper parses before it returns raw output for inspection. Native execution lets PostWave check completion and the serialized Judge bound first. Both comparison and manual review share ScoreService, its candidate-ID checks and deterministic scoring. Numeric Judge usage joins existing safe operation diagnostics. See the Batch 4 assessment and examples in development/day-04.md.

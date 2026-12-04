@@ -1,5 +1,29 @@
 # User and data flows
 
+## Day 4 production writer flow
+
+Validated brief → one-time NLP → existing primary/alternative DraftPrompt → two
+existing workers with request context → LangChain writer invoke → complete AIMessage
+→ final text only → existing bounds → candidates/diagnostics → native schema-bearing
+Gemini Judge → unchanged recommendation and response. Manual review goes directly
+to the native Judge and creates no LangChain writer.
+
+Each writer owns sync/async clients through invocation, extraction and validation;
+context exit closes both. Failure retains the other writer's result. Tracing is
+locally disabled and inherited callbacks excluded. Safe response logs add reported
+counts only; missing usage stays absent. One LCEL sequence executes per writer within its owned model context.
+
+## Day 4 Batch 1 offline foundation (historical)
+
+Production request flow remains unchanged. Separately, an offline example creates
+message objects → converts existing DraftPrompt without formatting → demonstrates
+ChatPromptTemplate → enters configured_model → reads existing settings → constructs
+call-scoped SDK clients → inspects configuration → closes async and sync resources.
+No model is invoked. local_execution disables automatic cloud tracing throughout,
+including template formatting; unsupported enabled legacy flags fail before clients.
+There is no connection from production LLMService to this foundation until Batch 2
+is approved. See development/day-04.md and day-04-learning-summary.md.
+
 ## Docker development flow
 
 Windows editor saves source -> bind mount exposes change -> Vite polling updates

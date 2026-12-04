@@ -1,5 +1,30 @@
 # Decisions
 
+## Day 4 Batch 2: LangChain writers and native Judge
+
+Route non-schema Gemini and Groq calls through the call-scoped foundation. Keep
+schema-bearing Judge calls native and retain comparison workers, NLP, prompts,
+diagnostics, ranking and contracts. Require normal completion, exclude reasoning,
+reject tools/nontext/inline reasoning and retain _text. Correct pinned Google
+text-part newline trimming and retain reported usage; omit Groq service-tier/optional
+defaults and reject malformed choices. These subclass hooks need upgrade review.
+Log only available numeric counts and safe operation fields. Exclude inherited
+invoke callbacks and suppress payload-bearing library logs. After stale mocks
+reached providers with invalid synthetic keys, migrate them to HTTP fixtures and
+block external test HTTP/DNS/sockets. No dependencies, fallback requests or LCEL added.
+
+## Day 4 Batch 1: unused LangChain foundation
+
+Use core 1.9.0, Google adapter 4.2.0 and Groq adapter 1.2.1; retain every original
+runtime pin. The latest examined Google adapter requires a conflicting SDK major
+upgrade. Pin all 19 additions; omit the higher-level langchain package and LangGraph.
+Keep DraftPrompt and dynamic prompt intelligence unchanged. Copy final strings to
+messages without another formatting pass. Two narrow subclasses remove wrapper
+temperature defaults. Own and close both sync/async SDK resources in a lazy sync
+context; reject event-loop-thread use. Disable automatic cloud tracing explicitly,
+including ambient context, and fail closed on obsolete enabled flags. Production
+migration and Judge changes require later approvals. See development/day-04.md.
+
 ## Day 2 Batch 0: approved Docker prerequisite
 
 - Development runs in two containers, Python 3.13 and Node 24, before UI redesign.

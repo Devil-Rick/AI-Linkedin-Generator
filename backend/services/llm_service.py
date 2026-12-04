@@ -1,7 +1,12 @@
 import json
 from backend.services.prompt_service import DraftPrompt
 from backend.core.exceptions import MalformedProviderResponse
-import httpx
+from time import perf_counter
+from backend.core.logging import event
+from backend.services.langchain_foundation import configured_model, to_messages
+from backend.services.model_response import final_text, google_token_counts, token_counts
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
+from langchain_core.runnables import RunnableLambda
 from backend.core import config as settings
 from backend.core.config import ConfigurationError
 from backend.schemas.score_response import JUDGE_JSON_MAX_CHARS
@@ -29,6 +34,9 @@ class LLMService:
 
     @staticmethod
     def generate_gemini(prompt: str | DraftPrompt, *, model: str | None = None, schema=None) -> str:
+        if schema is None:
+            return LLMService._generate_writer("gemini", prompt, model=model)
+        # Judge stays on its original native SDK path, including its JSON bound.
         key = settings.api_key("gemini")
         from google import genai
         from google.genai import types
@@ -45,32 +53,40 @@ class LLMService:
                 model=model or LLMService.model_for("gemini"),
                 contents=prompt.user if isinstance(prompt, DraftPrompt) else prompt, config=config
             )
+        counts = google_token_counts(response.usage_metadata)
+        if counts:
+            event("judge_usage", operation="judge_evaluation", provider="gemini",
+                  model=model or LLMService.judge_model(), **counts)
         if not response.candidates or response.candidates[0].finish_reason != types.FinishReason.STOP:
             raise MalformedProviderResponse("Provider did not complete the response")
-        return LLMService._judge_text(response.text) if schema else LLMService._text(response.text)
+        return LLMService._judge_text(response.text)
 
     @staticmethod
     def generate_groq(prompt: str | DraftPrompt, *, model: str | None = None) -> str:
-        key = settings.api_key("groq")
-        with httpx.Client(timeout=httpx.Timeout(35, connect=10)) as client:
-            response = client.post(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers={"Authorization": f"Bearer {key}"},
-                json={
-                    "model": model or LLMService.model_for("groq"),
-                    "messages": ([{"role": "system", "content": prompt.system},
-                                  {"role": "user", "content": prompt.user}] if isinstance(prompt, DraftPrompt)
-                                 else [{"role": "user", "content": prompt}]),
-                    "max_completion_tokens": 4096,
-                },
-            )
-            response.raise_for_status()
+        return LLMService._generate_writer("groq", prompt, model=model)
+
+    @staticmethod
+    def _generate_writer(provider: str, prompt: str | DraftPrompt, *, model: str | None) -> str:
+        model_id = model or LLMService.model_for(provider)
+        started = perf_counter()
+
+        def messages_for_writer(value: str | DraftPrompt) -> list[BaseMessage]:
+            if isinstance(value, DraftPrompt):
+                return to_messages(value)
+            return [HumanMessage(content=value)]
+
+        def accept_response(response: AIMessage) -> str:
+            counts = token_counts(response, provider)
             try:
-                choice = response.json()["choices"][0]
-                finish_reason = choice["finish_reason"]
-                content = choice["message"]["content"]
-            except (ValueError, KeyError, IndexError, TypeError):
-                raise MalformedProviderResponse("Provider returned malformed draft data") from None
-        if finish_reason != "stop":
-            raise MalformedProviderResponse("Provider did not complete the draft")
-        return LLMService._text(content)
+                text = LLMService._text(final_text(response, provider))
+            except MalformedProviderResponse:
+                event("writer_response_rejected", operation="writer_response", provider=provider,
+                      model=model_id, duration_ms=(perf_counter()-started)*1000, **counts)
+                raise
+            event("writer_response_accepted", operation="writer_response", provider=provider,
+                  model=model_id, duration_ms=(perf_counter()-started)*1000, **counts)
+            return text
+
+        with configured_model(provider, model=model_id) as chat:
+            chain = RunnableLambda(messages_for_writer) | chat | RunnableLambda(accept_response)
+            return chain.invoke(prompt, config={"callbacks": []})
