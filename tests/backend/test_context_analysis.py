@@ -26,7 +26,8 @@ class ContextTests(unittest.TestCase):
             with self.subTest(source=source):
                 p = analyze_text(source)
                 self.assertEqual(p, analyze_text(source))
-                self.assertEqual([e.label for e in p.emotions], labels)
+                self.assertEqual([e.label for e in p.emotions if e.author_emotion() or
+                                  (e.basis == "inferred" and e.actor is None)], labels)
                 for s in p.emotions + p.intents + p.experiences:
                     self.assertEqual(source[s.evidence.start:s.evidence.end], s.evidence.text)
         self.assertEqual(analyze_text(CASES[2]).emotions[0].basis, "inferred")
@@ -38,7 +39,7 @@ class ContextTests(unittest.TestCase):
         for source in ["I never felt proud.", "I was not excited.", "If I was excited, you would know.",
                        "My colleague said “I was proud.”", "I expected to be disappointed, but it worked.",
                        "My colleague was excited, but I wasn't."]:
-            self.assertFalse(analyze_text(source).emotions)
+            self.assertFalse([e for e in analyze_text(source).emotions if e.author_emotion()])
         p = analyze_text("🚀 I was confused initially. The documentation was frustrating. After running the example, it finally made sense. I was excited to experiment further.")
         self.assertEqual([s.label for s in p.emotions], ["confusion","frustration","excitement"])
         self.assertIn("discovery", [s.label for s in p.experiences])

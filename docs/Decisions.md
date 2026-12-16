@@ -1,5 +1,19 @@
 # Decisions
 
+## Day 5 Batch 3: remove unused work and preserve exact outputs
+
+Use measured phrase-generation costs to defer Span/Keyword construction until top-12
+selection. Preserve score, stable ties, source evidence and all selected occurrences.
+Share one normalized token-key list within source analysis and complete measurements;
+keep surface(source)'s three-value contract and explicit diagnostic normalization.
+Preserve every profile field and both integrity checks: do not fabricate uncomputed
+measurements or bypass validation. Remove only discarded automatic draft diagnostics
+from ComparisonService; keep the analyzer unchanged for explicit callers. Candidate,
+Judge, scoring, recovery, manual-review and API behavior remain the same. Frozen full
+profile/prompt parity is required. Thread-burst evidence does not justify more NLP
+threads. No new dependency, cache, model, writing-rule or provider change. Earlier
+entries retain historical diagnostic execution status. Batch 4 requires approval.
+
 ## Day 4 Batch 2: LangChain writers and native Judge
 
 Route non-schema Gemini and Groq calls through the call-scoped foundation. Keep
@@ -81,3 +95,32 @@ from that owner, without localStorage or a synchronized duplicate. Keep the prop
 Overview brief separate until valid, idle and confirmed if existing work differs.
 Change only idea; retain draft/images/tone/audience and existing stale-review logic.
 Use CSS/native controls rather than new animation or UI dependencies.
+
+## Day 5 Batch 1: qualified deterministic evidence
+
+Keep one source surface pass and extend existing signals with source-backed actor,
+target, time, certainty, outcome and connector/reference fields. Preserve literal
+subjects instead of resolving pronouns or inventing an omitted author. Use typed
+outcome states in the existing planner. Exclude reported, hypothetical, negated and
+third-party feelings from author hints. This requires a minimal consumer filter,
+not Batch 2 prompt redesign. Evidence defects use sanitized source-only fallback;
+unexpected source-analysis defects propagate. Optional draft diagnostics remain
+active with explicit defect categories. No dependency, provider/API/scoring/UI
+change. See development/day-05.md for measured overhead and remaining limits.
+
+## Day 5 Batch 2: evidence selection and optional editorial angles
+
+Reuse the validated profile once. Group exact evidence clauses by span; retain useful
+actor/target/time, nondefault certainty, outcome and emotional basis. Remap existing
+event references to selected-clause IDs, carrying literal connectors without claiming
+cause. Omit rank/style/topic dumps, actorless inferred task-tone hints and neutral
+explanation labels. Sparse or unavailable context uses source/preferences only.
+Keep the internal planner and Batch 1 safeguards; serialize optional supported angles,
+never opening/ending categories. Preserve DraftPrompt, LCEL messages, two writers,
+native Judge and optional draft diagnostics. Freeze historical A/B/C from original
+committed source so later production changes cannot silently move baselines.
+No new dependencies, provider calls, API/UI changes or quality claims. Batch 3 deferred.
+
+Batch 4 decision D is approved: retain deterministic NLP. On the synthetic evaluation, the classifier recovered two similar smiling cues among seven opportunities, missed five and abstained on all 23 briefs needing no extra cue. Its negation guard missed positive reactions. Loaded RSS rose 179 MiB against a provisional 128 MiB allowance. Generated-writing gains remain unmeasured. Batch 5 prepared 144 frozen writer requests, including a matched NLP ablation and blind worksheet. See [benchmark protocol](development/batch5/README.md). Batch 6 awaits separate approval.
+
+Batch 6 live pilot completed on gemini-2.5-flash. Eighteen distinct writer attempts yielded sixteen accepted drafts and two HTTP 503 responses. Zero retries or Judge calls. Manual review is pending in docs/development/batch6/blind-review.md. Preserve blinding until preferences are locked. Day 5 closure remains pending.

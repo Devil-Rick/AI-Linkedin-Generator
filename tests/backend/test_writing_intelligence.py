@@ -1,8 +1,6 @@
 import unittest
 
-from pydantic import ValidationError
-
-from backend.schemas.writing_intelligence import WritingIntelligenceProfile
+from backend.schemas.writing_intelligence import EvidenceIntegrityError, WritingIntelligenceProfile
 from backend.services.nlp_service import analyze_text
 
 
@@ -19,7 +17,7 @@ class FoundationTests(unittest.TestCase):
                          {"Docker Compose", "Python 3.13", "Node.js", "C++", "C#", "FastAPI", "Redis", "React", "PostgreSQL"})
         raw = profile.model_dump()
         raw["primary_topic"]["start"] += 1
-        with self.assertRaises(ValidationError):
+        with self.assertRaises(EvidenceIntegrityError):
             WritingIntelligenceProfile.model_validate(raw)
 
     def test_nontechnical_and_negation(self):

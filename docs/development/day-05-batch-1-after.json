@@ -1,0 +1,857 @@
+﻿{
+  "python": "3.13.18",
+  "runs": 100,
+  "scope": "analyze_text only; warm; network disabled; 2 CPU quota; 512 MiB limit",
+  "timings": [
+    {
+      "chars": 14,
+      "median_ms": 0.10003499937738525,
+      "p95_ms": 0.207045999559341
+    },
+    {
+      "chars": 550,
+      "median_ms": 1.3789799995720387,
+      "p95_ms": 2.0766990000993246
+    },
+    {
+      "chars": 3000,
+      "median_ms": 7.026472500001546,
+      "p95_ms": 8.028633999856538
+    },
+    {
+      "chars": 5000,
+      "median_ms": 11.795945500125526,
+      "p95_ms": 13.997750998896663
+    }
+  ],
+  "cases": [
+    {
+      "source": "Spent three hours debugging FastAPI and Redis. Turns out localhost was the problem.",
+      "status": "analyzed",
+      "experiences": [
+        {
+          "label": "effort",
+          "evidence": {
+            "start": 0,
+            "end": 46,
+            "text": "Spent three hours debugging FastAPI and Redis."
+          },
+          "sentence_index": 0,
+          "rule": "event.effort",
+          "target": {
+            "start": 28,
+            "end": 45,
+            "text": "FastAPI and Redis"
+          },
+          "certainty": "asserted",
+          "temporal_scope": "unspecified"
+        },
+        {
+          "label": "discovery",
+          "evidence": {
+            "start": 47,
+            "end": 83,
+            "text": "Turns out localhost was the problem."
+          },
+          "sentence_index": 1,
+          "rule": "event.discovery",
+          "target": {
+            "start": 57,
+            "end": 82,
+            "text": "localhost was the problem"
+          },
+          "certainty": "asserted",
+          "temporal_scope": "unspecified",
+          "related_event": 0,
+          "connector": {
+            "start": 47,
+            "end": 56,
+            "text": "Turns out"
+          }
+        }
+      ],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "technical_insight",
+          "opening": "technical_realization",
+          "ending": "concise_close",
+          "rationale": "Discovery with technical context.",
+          "sentence_indices": [
+            1
+          ]
+        },
+        "alternative": null,
+        "missing_context": [],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "I tried connecting Redis to FastAPI, but it never connected.",
+      "status": "analyzed",
+      "experiences": [
+        {
+          "label": "action",
+          "evidence": {
+            "start": 0,
+            "end": 35,
+            "text": "I tried connecting Redis to FastAPI"
+          },
+          "sentence_index": 0,
+          "rule": "event.action",
+          "actor": {
+            "start": 0,
+            "end": 1,
+            "text": "I"
+          },
+          "target": {
+            "start": 8,
+            "end": 35,
+            "text": "connecting Redis to FastAPI"
+          },
+          "certainty": "asserted",
+          "temporal_scope": "unspecified"
+        },
+        {
+          "label": "outcome",
+          "evidence": {
+            "start": 41,
+            "end": 60,
+            "text": "it never connected."
+          },
+          "sentence_index": 0,
+          "rule": "event.outcome",
+          "certainty": "asserted",
+          "temporal_scope": "past",
+          "outcome_state": "unresolved",
+          "related_event": 0,
+          "connector": {
+            "start": 37,
+            "end": 40,
+            "text": "but"
+          }
+        }
+      ],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "unresolved_problem",
+          "opening": "attempt_or_problem",
+          "ending": "remaining_issue",
+          "rationale": "The latest supported outcome is unsuccessful; no later resolution is stated.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "resolution"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "The connection failed twice before it finally worked.",
+      "status": "analyzed",
+      "experiences": [
+        {
+          "label": "outcome",
+          "evidence": {
+            "start": 0,
+            "end": 27,
+            "text": "The connection failed twice"
+          },
+          "sentence_index": 0,
+          "rule": "event.outcome",
+          "certainty": "asserted",
+          "temporal_scope": "past",
+          "outcome_state": "failed"
+        },
+        {
+          "label": "outcome",
+          "evidence": {
+            "start": 35,
+            "end": 53,
+            "text": "it finally worked."
+          },
+          "sentence_index": 0,
+          "rule": "event.outcome",
+          "temporal": {
+            "start": 38,
+            "end": 45,
+            "text": "finally"
+          },
+          "certainty": "asserted",
+          "temporal_scope": "past",
+          "outcome_state": "successful",
+          "related_event": 0,
+          "connector": {
+            "start": 28,
+            "end": 34,
+            "text": "before"
+          }
+        }
+      ],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "experience",
+          "opening": "direct_observation",
+          "ending": "stated_outcome",
+          "rationale": "Expressed feelings or a stated outcome.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "I'm proud of my teammate for completing the project.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [
+        {
+          "label": "pride",
+          "evidence": {
+            "start": 0,
+            "end": 52,
+            "text": "I'm proud of my teammate for completing the project."
+          },
+          "sentence_index": 0,
+          "rule": "emotion.adjective",
+          "actor": {
+            "start": 0,
+            "end": 1,
+            "text": "I"
+          },
+          "target": {
+            "start": 10,
+            "end": 52,
+            "text": "of my teammate for completing the project."
+          },
+          "certainty": "asserted",
+          "temporal_scope": "present",
+          "basis": "explicit",
+          "tense": "present"
+        }
+      ],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "preserve_explicit_in_order"
+      }
+    },
+    {
+      "source": "My teammate was excited, but I wasn't convinced.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [
+        {
+          "label": "excitement",
+          "evidence": {
+            "start": 0,
+            "end": 23,
+            "text": "My teammate was excited"
+          },
+          "sentence_index": 0,
+          "rule": "emotion.adjective",
+          "actor": {
+            "start": 0,
+            "end": 11,
+            "text": "My teammate"
+          },
+          "certainty": "asserted",
+          "temporal_scope": "past",
+          "basis": "explicit",
+          "tense": "past"
+        }
+      ],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "I was frustrated yesterday, but today I'm optimistic.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [
+        {
+          "label": "frustration",
+          "evidence": {
+            "start": 0,
+            "end": 26,
+            "text": "I was frustrated yesterday"
+          },
+          "sentence_index": 0,
+          "rule": "emotion.adjective",
+          "actor": {
+            "start": 0,
+            "end": 1,
+            "text": "I"
+          },
+          "temporal": {
+            "start": 17,
+            "end": 26,
+            "text": "yesterday"
+          },
+          "certainty": "asserted",
+          "temporal_scope": "past",
+          "basis": "explicit",
+          "tense": "past"
+        },
+        {
+          "label": "optimism",
+          "evidence": {
+            "start": 32,
+            "end": 53,
+            "text": "today I'm optimistic."
+          },
+          "sentence_index": 0,
+          "rule": "emotion.adjective",
+          "actor": {
+            "start": 38,
+            "end": 39,
+            "text": "I"
+          },
+          "temporal": {
+            "start": 32,
+            "end": 37,
+            "text": "today"
+          },
+          "certainty": "asserted",
+          "temporal_scope": "present",
+          "basis": "explicit",
+          "tense": "present"
+        }
+      ],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "experience",
+          "opening": "personal_observation",
+          "ending": "concise_close",
+          "rationale": "Expressed feelings or a stated outcome.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [],
+        "emotion_guidance": "preserve_explicit_in_order"
+      }
+    },
+    {
+      "source": "I spent hours debugging. When it finally worked, I just sat there smiling.",
+      "status": "analyzed",
+      "experiences": [
+        {
+          "label": "effort",
+          "evidence": {
+            "start": 0,
+            "end": 24,
+            "text": "I spent hours debugging."
+          },
+          "sentence_index": 0,
+          "rule": "event.effort",
+          "actor": {
+            "start": 0,
+            "end": 1,
+            "text": "I"
+          },
+          "certainty": "asserted",
+          "temporal_scope": "unspecified"
+        },
+        {
+          "label": "outcome",
+          "evidence": {
+            "start": 25,
+            "end": 47,
+            "text": "When it finally worked"
+          },
+          "sentence_index": 1,
+          "rule": "event.outcome",
+          "temporal": {
+            "start": 33,
+            "end": 40,
+            "text": "finally"
+          },
+          "certainty": "asserted",
+          "temporal_scope": "past",
+          "outcome_state": "successful"
+        },
+        {
+          "label": "reaction",
+          "evidence": {
+            "start": 49,
+            "end": 74,
+            "text": "I just sat there smiling."
+          },
+          "sentence_index": 1,
+          "rule": "event.reaction",
+          "actor": {
+            "start": 49,
+            "end": 50,
+            "text": "I"
+          },
+          "certainty": "asserted",
+          "temporal_scope": "unspecified",
+          "related_event": 1,
+          "connector": {
+            "start": 47,
+            "end": 48,
+            "text": ","
+          }
+        }
+      ],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "experience",
+          "opening": "direct_observation",
+          "ending": "stated_outcome",
+          "rationale": "Expressed feelings or a stated outcome.",
+          "sentence_indices": [
+            1
+          ]
+        },
+        "alternative": null,
+        "missing_context": [],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "I might try Redis next week.",
+      "status": "analyzed",
+      "experiences": [
+        {
+          "label": "action",
+          "evidence": {
+            "start": 0,
+            "end": 28,
+            "text": "I might try Redis next week."
+          },
+          "sentence_index": 0,
+          "rule": "event.action",
+          "actor": {
+            "start": 0,
+            "end": 1,
+            "text": "I"
+          },
+          "target": {
+            "start": 12,
+            "end": 27,
+            "text": "Redis next week"
+          },
+          "temporal": {
+            "start": 18,
+            "end": 27,
+            "text": "next week"
+          },
+          "certainty": "possible",
+          "temporal_scope": "future"
+        },
+        {
+          "label": "future_intention",
+          "evidence": {
+            "start": 0,
+            "end": 28,
+            "text": "I might try Redis next week."
+          },
+          "sentence_index": 0,
+          "rule": "event.future_intention",
+          "actor": {
+            "start": 0,
+            "end": 1,
+            "text": "I"
+          },
+          "target": {
+            "start": 12,
+            "end": 27,
+            "text": "Redis next week"
+          },
+          "temporal": {
+            "start": 18,
+            "end": 27,
+            "text": "next week"
+          },
+          "certainty": "possible",
+          "temporal_scope": "future"
+        }
+      ],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "FastAPI supports asynchronous endpoints.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "educational_explanation",
+          "opening": "concept",
+          "ending": "concise_close",
+          "rationale": "Source cue: intent.explain_concept",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "Docker.",
+      "status": "insufficient_context",
+      "experiences": [],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": []
+        },
+        "alternative": null,
+        "missing_context": [
+          "specific_topic",
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "My colleague said she was excited, but I was worried.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [
+        {
+          "label": "excitement",
+          "evidence": {
+            "start": 0,
+            "end": 33,
+            "text": "My colleague said she was excited"
+          },
+          "sentence_index": 0,
+          "rule": "emotion.adjective",
+          "actor": {
+            "start": 18,
+            "end": 21,
+            "text": "she"
+          },
+          "certainty": "reported",
+          "temporal_scope": "past",
+          "basis": "explicit",
+          "tense": "past"
+        },
+        {
+          "label": "concern",
+          "evidence": {
+            "start": 39,
+            "end": 53,
+            "text": "I was worried."
+          },
+          "sentence_index": 0,
+          "rule": "emotion.adjective",
+          "actor": {
+            "start": 39,
+            "end": 40,
+            "text": "I"
+          },
+          "certainty": "asserted",
+          "temporal_scope": "past",
+          "basis": "explicit",
+          "tense": "past"
+        }
+      ],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "preserve_explicit_in_order"
+      }
+    },
+    {
+      "source": "I couldn't resolve the issue.",
+      "status": "analyzed",
+      "experiences": [
+        {
+          "label": "outcome",
+          "evidence": {
+            "start": 0,
+            "end": 29,
+            "text": "I couldn't resolve the issue."
+          },
+          "sentence_index": 0,
+          "rule": "event.outcome",
+          "actor": {
+            "start": 0,
+            "end": 1,
+            "text": "I"
+          },
+          "certainty": "asserted",
+          "temporal_scope": "present",
+          "outcome_state": "failed"
+        }
+      ],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "unresolved_problem",
+          "opening": "attempt_or_problem",
+          "ending": "remaining_issue",
+          "rationale": "The latest supported outcome is unsuccessful; no later resolution is stated.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "resolution"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "I haven't figured it out yet.",
+      "status": "analyzed",
+      "experiences": [
+        {
+          "label": "outcome",
+          "evidence": {
+            "start": 0,
+            "end": 29,
+            "text": "I haven't figured it out yet."
+          },
+          "sentence_index": 0,
+          "rule": "event.outcome",
+          "actor": {
+            "start": 0,
+            "end": 1,
+            "text": "I"
+          },
+          "temporal": {
+            "start": 25,
+            "end": 28,
+            "text": "yet"
+          },
+          "certainty": "asserted",
+          "temporal_scope": "present",
+          "outcome_state": "unresolved"
+        }
+      ],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "unresolved_problem",
+          "opening": "attempt_or_problem",
+          "ending": "remaining_issue",
+          "rationale": "The latest supported outcome is unsuccessful; no later resolution is stated.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "resolution"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "The approach didn't work.",
+      "status": "analyzed",
+      "experiences": [
+        {
+          "label": "outcome",
+          "evidence": {
+            "start": 0,
+            "end": 25,
+            "text": "The approach didn't work."
+          },
+          "sentence_index": 0,
+          "rule": "event.outcome",
+          "certainty": "asserted",
+          "temporal_scope": "present",
+          "outcome_state": "failed"
+        }
+      ],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "unresolved_problem",
+          "opening": "attempt_or_problem",
+          "ending": "remaining_issue",
+          "rationale": "The latest supported outcome is unsuccessful; no later resolution is stated.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "resolution"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "The problem remains unresolved.",
+      "status": "analyzed",
+      "experiences": [
+        {
+          "label": "outcome",
+          "evidence": {
+            "start": 0,
+            "end": 31,
+            "text": "The problem remains unresolved."
+          },
+          "sentence_index": 0,
+          "rule": "event.outcome",
+          "certainty": "asserted",
+          "temporal_scope": "present",
+          "outcome_state": "unresolved"
+        }
+      ],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "unresolved_problem",
+          "opening": "attempt_or_problem",
+          "ending": "remaining_issue",
+          "rationale": "The latest supported outcome is unsuccessful; no later resolution is stated.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "resolution"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "I tried the documented \"service name\", but the connection still fails.",
+      "status": "analyzed",
+      "experiences": [
+        {
+          "label": "action",
+          "evidence": {
+            "start": 0,
+            "end": 37,
+            "text": "I tried the documented \"service name\""
+          },
+          "sentence_index": 0,
+          "rule": "event.action",
+          "actor": {
+            "start": 0,
+            "end": 1,
+            "text": "I"
+          },
+          "target": {
+            "start": 8,
+            "end": 37,
+            "text": "the documented \"service name\""
+          },
+          "certainty": "asserted",
+          "temporal_scope": "unspecified"
+        },
+        {
+          "label": "outcome",
+          "evidence": {
+            "start": 43,
+            "end": 70,
+            "text": "the connection still fails."
+          },
+          "sentence_index": 0,
+          "rule": "event.outcome",
+          "temporal": {
+            "start": 58,
+            "end": 63,
+            "text": "still"
+          },
+          "certainty": "asserted",
+          "temporal_scope": "present",
+          "outcome_state": "unresolved",
+          "related_event": 0,
+          "connector": {
+            "start": 39,
+            "end": 42,
+            "text": "but"
+          }
+        }
+      ],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "unresolved_problem",
+          "opening": "attempt_or_problem",
+          "ending": "remaining_issue",
+          "rationale": "The latest supported outcome is unsuccessful; no later resolution is stated.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "resolution"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    }
+  ],
+  "peak_rss_kib": 42056
+}

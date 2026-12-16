@@ -32,10 +32,13 @@ class QualityTests(unittest.TestCase):
         self.assertAlmostEqual(pair.bigram_jaccard,1/3)
         self.assertIsNone(analyze_candidates("Redis",["Redis"]).bigram_jaccard)
 
-    def test_failure_preserves_judge_input(self):
+    def test_default_generation_skips_diagnostics_and_preserves_judge_input(self):
         with patch("backend.services.comparison_service.LLMService.generate_gemini",return_value="First draft."), \
              patch("backend.services.comparison_service.LLMService.generate_groq",return_value="Second draft."), \
-             patch("backend.services.comparison_service.analyze_candidates",side_effect=RuntimeError("private draft")), \
+             patch("backend.services.writing_quality.analyze_candidates",side_effect=AssertionError("automatic diagnostics")) as diagnostics, \
+             patch("backend.services.comparison_service.event") as events, \
              patch("backend.services.comparison_service.review_candidates") as review:
             ComparisonService.generate(PostRequest(learning_text="I configured FastAPI.",audience="Engineers"))
             self.assertEqual([c.post for c in review.call_args.args[1]],["First draft.","Second draft."])
+            diagnostics.assert_not_called()
+            self.assertFalse(any(c.kwargs.get("operation") == "draft_analysis" for c in events.call_args_list))

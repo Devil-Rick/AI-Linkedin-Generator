@@ -19,10 +19,17 @@ def key(text):
 
 
 def surface(source):
+    """Keep the existing three-value diagnostic contract."""
+    return _surface(source)[:3]
+
+
+def _surface(source):
+    """Extract once; normalized keys live only for the current analysis."""
     def span(start, end):
         return Span(start=start, end=end, text=source[start:end])
 
     tokens = [span(*match.span()) for match in TOKEN.finditer(source)]
+    token_keys = [key(token.text) for token in tokens]
     sentences, entities = [], []
 
 
@@ -32,7 +39,7 @@ def surface(source):
     i = 0
     while i < len(tokens):
         token = tokens[i]
-        term = key(token.text)
+        term = token_keys[i]
         next_token = tokens[i+1] if i+1 < len(tokens) else None
         if i and "\n" in source[tokens[i-1].end:token.start]:
 
@@ -42,7 +49,7 @@ def surface(source):
         if term in TECH:
             evidence = token
             if next_token and source[token.end:next_token.start].strip(" \t") == "":
-                if ((term == "docker" and key(next_token.text) == "compose") or
+                if ((term == "docker" and token_keys[i+1] == "compose") or
                         (term == "python" and re.fullmatch(r"\d+(?:\.\d+)*", next_token.text))):
                     evidence = span(token.start, next_token.end)
             entities.append(Entity(kind="technology", evidence=evidence))
@@ -56,7 +63,7 @@ def surface(source):
     if sentence_start < len(tokens):
         sentences.append(span(tokens[sentence_start].start, tokens[-1].end))
 
-    return tokens, sentences, entities
+    return tokens, sentences, entities, token_keys
 
 
 def analyze_text(source: str) -> WritingIntelligenceProfile:
@@ -65,7 +72,7 @@ def analyze_text(source: str) -> WritingIntelligenceProfile:
     if len(source) > 5000:
         raise ValueError("source exceeds the 5000-character brief limit")
 
-    tokens, sentences, entities = surface(source)
+    tokens, sentences, entities, token_keys = _surface(source)
     known = {" ".join(key(e.evidence.text).split()) for e in entities if e.kind == "technology"}
     occurrences = defaultdict(list)
     run = []
@@ -77,16 +84,18 @@ def analyze_text(source: str) -> WritingIntelligenceProfile:
         # Keep adjacent content words as phrases, and the component words as candidates.
         for end in range(1, len(run) + 1):
             for size in range(1, min(3, end) + 1):
-                evidence = span(run[end-size].start, run[end-1].end)
-                occurrences[" ".join(key(t.text) for t in run[end-size:end])].append(evidence)
+                indices = run[end-size:end]
+                coordinates = (tokens[indices[0]].start, tokens[indices[-1]].end)
+                phrase = " ".join(token_keys[i] for i in indices)
+                occurrences[phrase].append(coordinates)
         run.clear()
 
     for i, token in enumerate(tokens):
-        term = key(token.text)
+        term = token_keys[i]
         if i and "\n" in source[tokens[i-1].end:token.start]:
             flush()
         if token.text[0].isalnum() and term not in STOP and not term.endswith("n't"):
-            run.append(token)
+            run.append(i)
         else:
             flush()
     flush()
@@ -95,9 +104,13 @@ def analyze_text(source: str) -> WritingIntelligenceProfile:
         if not any(c.isalpha() for c in phrase) or len(phrase) < 2:
             continue
         score = 4 * len(evidence) + 3 * (phrase in known) + min(2, phrase.count(" "))
-        ranked.append(Keyword(text=evidence[0].text, rank_score=score, occurrences=evidence))
-    ranked.sort(key=lambda item: (-item.rank_score, item.occurrences[0].start, item.text))
-    keywords = ranked[:12]
+        start, end = evidence[0]
+        ranked.append((score, start, source[start:end], evidence))
+    ranked.sort(key=lambda item: (-item[0], item[1], item[2]))
+    # Validate retained public objects, not every temporary phrase candidate.
+    keywords = [Keyword(text=text, rank_score=score,
+                        occurrences=[span(start, end) for start, end in evidence])
+                for score, _, text, evidence in ranked[:12]]
     topics = []
     if sum(any(c.isalpha() for c in t.text) for t in tokens) >= 2:
         for item in keywords:
@@ -111,4 +124,4 @@ def analyze_text(source: str) -> WritingIntelligenceProfile:
     profile = WritingIntelligenceProfile(**analyze_context(source, sentences), source=source, tokens=tokens, sentences=sentences,
         entities=entities, keywords=keywords, primary_topic=topics[0] if topics else None,
         secondary_topics=topics[1:], status="analyzed" if topics else "insufficient_context")
-    return enrich_profile(profile)
+    return enrich_profile(profile, token_keys=token_keys)

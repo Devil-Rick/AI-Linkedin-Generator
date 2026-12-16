@@ -1,8 +1,14 @@
 # PostWave AI — Master Product & Learning Roadmap
 
+> December 7, 2026 approved scope update: Day 5 focuses on deterministic evidence/context corrections before any hybrid-model experiment. LangGraph is postponed. Batch 1 is implemented locally for review; Batch 2 is not started. See [Day 5 record](development/day-05.md) and [review register](development/day-05-review-register.md). Historical progress and day schedules below retain their original checkpoint wording.
+
 **Version:** 1.0 | **Planning date:** December 1, 2026 | **Status:** Day 2 design frozen. Day 3 implementation closure approved and committed at edc02dd; live writing-quality benchmark remains unevaluated. Day 4 Batch 1 approved; Batch 2 writer migration implemented locally, awaiting review. Judge remains native; Batch 3 not started.
 
 Repository: https://github.com/Devil-Rick/AI-Linkedin-Generator
+
+> December 15, 2026 latest checkpoint: Day 5 Batch 2 is approved. Batch 3 is implemented locally for review: lightweight phrase coordinates, request-local normalized-key reuse and removal of discarded automatic draft diagnostics. All 27 frozen profiles/prompt pairs and 17 existing Batch 2 captures retain exact parity; final backend verification passes 121 tests. See [performance/parity evidence](development/day-05-batch-3-report.md) and [actual-code learning](development/day-05-batch-3-learning.md). No dependency, model, writing-rule, provider/API/UI change, live provider call, commit, push or merge. Batch 4 has not started. Earlier checkpoints are historical.
+
+> December 15, 2026 checkpoint: Day 5 Batch 2 was explicitly approved and is implemented locally for review. Batch 1 revalidation passed 104 backend/7 frontend tests; final Batch 2 passed 113 backend/7 frontend tests, all 51 pins match. Qualified evidence selection and optional editorial angles now reach writers; historical benchmark arms are frozen. No live generation, commit, push, merge or Batch 3 work. See [current Day 5 record](development/day-05.md) and [actual prompt comparison](development/day-05-batch-2-prompts.md). Earlier checkpoint wording below/above is historical.
 
 This document is the source of truth for resuming the project with ChatGPT or Codex. Update the progress checklist, decisions and evidence after each day. Do not assume a feature is implemented merely because it appears here.
 
@@ -474,3 +480,7 @@ findings remain documented. Day 3 Studio redesign is the next proposal, not star
 Approved current design is Geist on #000000 canvas/#181818 sidebar/#1F1F1F surfaces,
 with existing violet and feature accents; this supersedes the earlier illustrative
 Inter/palette specification. React JSX/Tailwind 3/native controls remain the actual stack.
+
+Batch 6 live pilot completed on gemini-2.5-flash. Eighteen distinct writer attempts yielded sixteen accepted drafts and two HTTP 503 responses. Zero retries or Judge calls. Manual review is pending in docs/development/batch6/blind-review.md. Preserve blinding until preferences are locked. Day 5 closure remains pending.
+
+Day 5 closed with deterministic NLP. The limited pilot was inconclusive for writing quality. See the [Day 5 closeout](development/day-05.md).

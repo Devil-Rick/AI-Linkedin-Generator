@@ -1,0 +1,429 @@
+﻿{
+  "python": "3.13.18",
+  "runs": 100,
+  "scope": "analyze_text only; warm; network disabled; 2 CPU quota; 512 MiB limit",
+  "timings": [
+    {
+      "chars": 14,
+      "median_ms": 0.0886309999259538,
+      "p95_ms": 0.11218599865969736
+    },
+    {
+      "chars": 550,
+      "median_ms": 1.0239569992336328,
+      "p95_ms": 1.252695999937714
+    },
+    {
+      "chars": 3000,
+      "median_ms": 5.141630499565508,
+      "p95_ms": 5.767456999819842
+    },
+    {
+      "chars": 5000,
+      "median_ms": 8.586736499637482,
+      "p95_ms": 9.75353899957554
+    }
+  ],
+  "cases": [
+    {
+      "source": "Spent three hours debugging FastAPI and Redis. Turns out localhost was the problem.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "I tried connecting Redis to FastAPI, but it never connected.",
+      "status": "analyzed",
+      "experiences": [
+        {
+          "label": "action",
+          "evidence": {
+            "start": 0,
+            "end": 35,
+            "text": "I tried connecting Redis to FastAPI"
+          },
+          "sentence_index": 0,
+          "rule": "event.action"
+        }
+      ],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "The connection failed twice before it finally worked.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "I'm proud of my teammate for completing the project.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [
+        {
+          "label": "pride",
+          "evidence": {
+            "start": 0,
+            "end": 9,
+            "text": "I'm proud"
+          },
+          "sentence_index": 0,
+          "rule": "self_adjective",
+          "basis": "explicit",
+          "tense": "present"
+        }
+      ],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "preserve_explicit_in_order"
+      }
+    },
+    {
+      "source": "My teammate was excited, but I wasn't convinced.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "I was frustrated yesterday, but today I'm optimistic.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [
+        {
+          "label": "frustration",
+          "evidence": {
+            "start": 0,
+            "end": 16,
+            "text": "I was frustrated"
+          },
+          "sentence_index": 0,
+          "rule": "self_adjective",
+          "basis": "explicit",
+          "tense": "past"
+        }
+      ],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "preserve_explicit_in_order"
+      }
+    },
+    {
+      "source": "I spent hours debugging. When it finally worked, I just sat there smiling.",
+      "status": "analyzed",
+      "experiences": [
+        {
+          "label": "effort",
+          "evidence": {
+            "start": 0,
+            "end": 24,
+            "text": "I spent hours debugging."
+          },
+          "sentence_index": 0,
+          "rule": "event.effort"
+        }
+      ],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "I might try Redis next week.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "FastAPI supports asynchronous endpoints.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "Docker.",
+      "status": "insufficient_context",
+      "experiences": [],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": []
+        },
+        "alternative": null,
+        "missing_context": [
+          "specific_topic",
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "My colleague said she was excited, but I was worried.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "I couldn't resolve the issue.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "I haven't figured it out yet.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "The approach didn't work.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "The problem remains unresolved.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    },
+    {
+      "source": "I tried the documented \"service name\", but the connection still fails.",
+      "status": "analyzed",
+      "experiences": [],
+      "emotions": [],
+      "narrative_plan": {
+        "primary": {
+          "strategy": "general",
+          "opening": "direct_observation",
+          "ending": "concise_close",
+          "rationale": "Insufficient evidence for a specialized direction.",
+          "sentence_indices": [
+            0
+          ]
+        },
+        "alternative": null,
+        "missing_context": [
+          "communication_objective"
+        ],
+        "emotion_guidance": "unspecified"
+      }
+    }
+  ],
+  "peak_rss_kib": 40996
+}

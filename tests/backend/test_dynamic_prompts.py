@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from backend.main import app
 from backend.services.nlp_service import analyze_text
 from backend.services.llm_service import LLMService
+from backend.schemas.writing_intelligence import EvidenceIntegrityError
 
 
 class DynamicPromptTests(unittest.TestCase):
@@ -21,7 +22,7 @@ class DynamicPromptTests(unittest.TestCase):
             calls["b"] = prompt
             return "Second controlled draft."
         with patch("backend.services.comparison_service.analyze_text",
-                   side_effect=ValueError("private") if fallback else analyze_text) as analyzer, \
+                   side_effect=EvidenceIntegrityError("private") if fallback else analyze_text) as analyzer, \
              patch.object(LLMService, "generate_gemini", side_effect=gemini), \
              patch.object(LLMService, "generate_groq", side_effect=groq):
             client = TestClient(app)
@@ -39,8 +40,8 @@ class DynamicPromptTests(unittest.TestCase):
     def test_alternative(self):
         calls = self.exercise("After implementing concurrent LLM requests, I finally understood why asynchronous execution matters.")
         a,b = [json.loads(calls[key].user) for key in ("a","b")]
-        self.assertEqual(a.pop("suggested_direction")["strategy"],"learning")
-        self.assertEqual(b.pop("suggested_direction")["strategy"],"technical_insight")
+        self.assertEqual(a.pop("optional_angle"),"The stated learning or discovery")
+        self.assertEqual(b.pop("optional_angle"),"The technical observation and its practical significance")
         self.assertEqual(a,b)
         self.assertNotIn("tokens",a["context"])
 
@@ -48,4 +49,4 @@ class DynamicPromptTests(unittest.TestCase):
         for fail in [False, True]:
             calls = self.exercise("Docker........", fallback=fail)
             self.assertEqual(calls["a"],calls["b"])
-            self.assertEqual(set(json.loads(calls["a"].user)["context"]),{"approach"})
+            self.assertNotIn("context", json.loads(calls["a"].user))

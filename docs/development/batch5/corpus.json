@@ -1,0 +1,194 @@
+[
+  {
+    "id": "B01",
+    "category": "technical learning",
+    "source": "I was frustrated by Docker networking. After using the service name, I finally understood why the frontend connected.",
+    "origin": "historical development",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B02",
+    "category": "excitement",
+    "source": "I am excited that I learned how generators yield one item at a time.",
+    "origin": "historical development",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B03",
+    "category": "neutral explanation",
+    "source": "FastAPI supports asynchronous endpoints using async def.",
+    "origin": "historical development",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B04",
+    "category": "unresolved",
+    "source": "I tried configuring Redis, but the connection kept failing.",
+    "origin": "historical development",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B05",
+    "category": "achievement",
+    "source": "I completed my first FastAPI project today. I'm proud of what I built.",
+    "origin": "historical development",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B06",
+    "category": "showcase",
+    "source": "I built a calendar that shows upcoming library events on one screen.",
+    "origin": "historical development",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B07",
+    "category": "opinion",
+    "source": "I think teams should document decisions before changing deployment settings.",
+    "origin": "historical development",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B08",
+    "category": "nontechnical",
+    "source": "I tried pottery. The first attempt cracked, but the second one survived.",
+    "origin": "historical development",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B09",
+    "category": "sparse",
+    "source": "Docker Compose",
+    "origin": "historical development",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B10",
+    "category": "ambiguous",
+    "source": "I can't believe this happened.",
+    "origin": "historical development",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B11",
+    "category": "debugging fragment",
+    "source": "Three hours tracing the timeout. Same request, different proxy header. Still checking which hop strips it.",
+    "origin": "new for evaluation",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B12",
+    "category": "technical discovery",
+    "source": "I thought the cache was ignoring updates. Turns out two workers were reading different namespaces.",
+    "origin": "new for evaluation",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B13",
+    "category": "reaction",
+    "source": "The last flaky test finally passed. I took my hands off the keyboard and just watched the green dot.",
+    "origin": "new for evaluation",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B14",
+    "category": "mixed emotions",
+    "source": "I was excited to lead the handover and worried the night shift would miss the rollback step.",
+    "origin": "new for evaluation",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B15",
+    "category": "progression",
+    "source": "Yesterday I was confused by the queue metrics. Today I understand why retries count twice.",
+    "origin": "new for evaluation",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B16",
+    "category": "third-party milestone",
+    "source": "My teammate finished the accessibility audit. I'm proud of how carefully she documented keyboard navigation.",
+    "origin": "new for evaluation",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B17",
+    "category": "hypothetical",
+    "source": "I might switch our export job to streaming next month if the trial stays within memory limits.",
+    "origin": "new for evaluation",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B18",
+    "category": "neutral explanation",
+    "source": "A composite index orders rows by the first indexed column before comparing the second.",
+    "origin": "new for evaluation",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B19",
+    "category": "professional opinion",
+    "source": "I think incident reviews work better when the person on call can correct the timeline before the meeting.",
+    "origin": "new for evaluation",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B20",
+    "category": "nontechnical",
+    "source": "At the library desk, I moved the returns sign closer to the door. Two visitors still asked where to leave their books.",
+    "origin": "new for evaluation",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B21",
+    "category": "explicit preferences",
+    "source": "Write under 75 words, without hashtags or a closing question. I tested two microphone positions and kept the recording from the quieter corner.",
+    "origin": "new for evaluation",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B22",
+    "category": "ambiguous",
+    "source": "That review went differently than I expected. Still thinking about the last comment.",
+    "origin": "new for evaluation",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B23",
+    "category": "longer technical brief",
+    "source": "I changed our nightly reconciliation job to read invoices in pages of 200. The first run finished, but a retry counted the last page twice. I kept the old report next to the new one and compared invoice IDs before changing anything else. Both reports include cancelled invoices. The remaining question is whether a cancellation arriving between pages explains the mismatch. I have not rerun the job since.",
+    "origin": "new for evaluation",
+    "style": "Practical",
+    "audience": "Professional peers"
+  },
+  {
+    "id": "B24",
+    "category": "achievement",
+    "source": "I completed my first solo workshop for new volunteers. Four people stayed afterward to practice the intake conversation.",
+    "origin": "new for evaluation",
+    "style": "Practical",
+    "audience": "Professional peers"
+  }
+]

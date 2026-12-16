@@ -4,6 +4,10 @@ from typing import Literal
 from pydantic import BaseModel, Field, model_validator
 
 
+class EvidenceIntegrityError(RuntimeError):
+    """An internal analysis defect; never include source text in the message."""
+
+
 class Span(BaseModel):
     start: int = Field(ge=0)
     end: int = Field(gt=0)
@@ -26,11 +30,24 @@ class Signal(BaseModel):
     evidence: Span
     sentence_index: int = Field(ge=0)
     rule: str
+    actor: Span | None = None
+    target: Span | None = None
+    temporal: Span | None = None
+    certainty: Literal["asserted", "possible", "hypothetical", "reported", "negated"] = "asserted"
+    temporal_scope: Literal["past", "present", "future", "unspecified"] = "unspecified"
+    outcome_state: Literal["successful", "failed", "unresolved", "uncertain"] | None = None
+    related_event: int | None = Field(default=None, ge=0)
+    connector: Span | None = None
 
 
 class Emotion(Signal):
     basis: Literal["explicit", "inferred"]
     tense: Literal["past", "present", "unspecified"]
+
+    def author_emotion(self) -> bool:
+        """Only an affirmative, unreported first-person feeling may guide author tone."""
+        return (self.certainty == "asserted" and self.actor is not None
+                and self.actor.text.casefold() in {"i", "we"})
 
 
 class LinguisticFeatures(BaseModel):
@@ -90,18 +107,28 @@ class WritingIntelligenceProfile(BaseModel):
         if self.narrative_plan:
             for direction in (self.narrative_plan.primary, self.narrative_plan.alternative):
                 if direction and any(not 0 <= i < len(self.sentences) for i in direction.sentence_indices):
-                    raise ValueError("Invalid narrative sentence reference")
+                    raise EvidenceIntegrityError("Invalid narrative sentence reference")
         for signal in (*self.style_signals, *self.emotions, *self.intents, *self.experiences):
             if signal.sentence_index >= len(self.sentences):
-                raise ValueError("Invalid sentence reference")
+                raise EvidenceIntegrityError("Invalid sentence reference")
             sentence = self.sentences[signal.sentence_index]
             if not sentence.start <= signal.evidence.start < signal.evidence.end <= sentence.end:
-                raise ValueError("Signal outside referenced sentence")
+                raise EvidenceIntegrityError("Signal outside referenced sentence")
             spans.append(signal.evidence)
+            for detail in (signal.actor, signal.target, signal.temporal):
+                if detail is not None:
+                    if not signal.evidence.start <= detail.start < detail.end <= signal.evidence.end:
+                        raise EvidenceIntegrityError("Signal detail outside its evidence")
+                    spans.append(detail)
+            if signal.connector is not None:
+                spans.append(signal.connector)
+        for index, signal in enumerate(self.experiences):
+            if signal.related_event is not None and not signal.related_event < index:
+                raise EvidenceIntegrityError("Invalid preceding event reference")
         for keyword in self.keywords:
             spans.extend(keyword.occurrences)
         for span in spans:
-            if not (span.start < span.end <= len(self.source)
+            if not (0 <= span.start < span.end <= len(self.source)
                     and self.source[span.start:span.end] == span.text):
-                raise ValueError("Evidence does not match its source span")
+                raise EvidenceIntegrityError("Evidence does not match its source span")
         return self

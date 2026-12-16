@@ -1,5 +1,16 @@
 # User and data flows
 
+## Current Day 5 Batch 3 flow
+
+Validated brief -> one shared source token/sentence pass plus request-local keys ->
+coordinate phrase candidates -> unchanged ranking -> validated selected keywords ->
+qualified context and complete linguistic/narrative profile -> final evidence check
+-> unchanged Batch 2 prompts -> existing two LCEL writers -> native Gemini Judge ->
+unchanged response. Discarded draft diagnostics no longer run automatically.
+Explicit offline analyze_candidates remains available and unchanged. No new API,
+cache, model or NLP executor. Manual review still enters the Judge directly.
+Earlier milestone flows below describe their historical execution status.
+
 ## Day 4 production writer flow
 
 Validated brief → one-time NLP → existing primary/alternative DraftPrompt → two
@@ -82,3 +93,31 @@ images, style and audience; existing source-key mismatch makes feedback stale.
 Studio request -> same shared values -> derived Overview session activity. Both views
 stay mounted; navigation preserves memory, refresh does not. Suggestions change only
 local guidance. Planned feature links use their existing routes.
+
+## Day 5 Batch 1 evidence and fallback flow
+
+Validated original source -> existing tokens/sentences -> quote-aware clauses ->
+qualified events/emotions -> nested span and event-reference integrity -> existing
+narrative strategies -> qualification filter in existing prompts -> unchanged
+parallel writers -> retained optional diagnostics -> native Judge -> existing API.
+
+Invalid internally derived evidence/schema -> safe defect event with request ID ->
+profile None -> original source-only prompting. Unexpected source-analysis error ->
+safe programming-defect event -> re-raise -> existing sanitized HTTP 500 boundary.
+Optional diagnostic errors -> distinct evidence/programming defect event -> keep
+valid drafts and continue judging. No raw source or exception messages enter events.
+
+## Day 5 Batch 2 context-to-writer flow
+
+Validated original source/style/audience -> one existing analysis and evidence check
+-> selected qualified exact clauses -> group shared spans -> map discourse endpoints
+to selected clause IDs -> common human JSON (source, requirements, optional context)
+-> optional supported editorial angle per candidate -> unchanged DraftPrompt strings
+-> exact SystemMessage/HumanMessage LCEL conversion -> existing concurrent writers
+-> retained optional diagnostics -> native Judge -> unchanged public response.
+
+Neutral/sparse/missing profile -> source and explicit preferences only. Missing plan
+-> no angle. Nondefault certainty, attribution, time and outcome travel with evidence;
+no guessed actor, paraphrased fix or implicit emotion. Opening/ending categories stay
+internal. All Batch 1 failure classifications/logging remain in ComparisonService.
+Historical A/B/C now read frozen exact prompts; Batch 2 captures remain separate.

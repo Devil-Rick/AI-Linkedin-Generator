@@ -1,8 +1,7 @@
 """Offline preparation only. Run from /app with python -m tests... or PYTHONPATH=/app."""
 import json
-from backend.schemas.post_request import PostRequest
-from backend.services.nlp_service import analyze_text
-from backend.services.prompt_service import DraftPrompt, PromptService, SYSTEM
+from pathlib import Path
+from backend.services.prompt_service import DraftPrompt
 
 # Exact prompt body from 6c9e15c:backend/services/prompt_service.py
 BASELINE = """Write a LinkedIn draft using the supplied source material.
@@ -82,13 +81,12 @@ CASES = [
 ]
 
 def prepare(brief):
-    request = PostRequest(learning_text=brief, style="Practical", audience="Professional peers")
-    data = request.model_dump()
-    baseline = DraftPrompt("", BASELINE.format(**data))
-    common = {"requirements": {"style":request.style,"audience":request.audience}, "source":request.learning_text}
-    engineered = DraftPrompt(SYSTEM, json.dumps(common, ensure_ascii=False))
-    enhanced, _ = PromptService.build_prompts(**data,profile=analyze_text(request.learning_text))
-    return baseline, engineered, enhanced
+    # Historical arms must not silently follow later production prompt changes.
+    frozen = json.loads((Path(__file__).parent / "frozen/day03_arms.json").read_text(encoding="utf-8"))
+    row = next((row for row in frozen["cases"] if row["source"] == brief), None)
+    if row is None:
+        raise ValueError("Brief is not part of the frozen Day 3 benchmark")
+    return tuple(DraftPrompt(**arm) for arm in row["arms"])
 
 
 if __name__ == "__main__":

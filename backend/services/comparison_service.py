@@ -1,7 +1,8 @@
 from contextvars import copy_context
 from time import perf_counter
+from pydantic import ValidationError
+from backend.schemas.writing_intelligence import EvidenceIntegrityError
 from backend.services.nlp_service import analyze_text
-from backend.services.writing_quality import analyze_candidates
 from concurrent.futures import ThreadPoolExecutor
 from backend.schemas.score_response import Candidate, ComparisonResponse
 from backend.services.llm_service import ConfigurationError, LLMService
@@ -51,9 +52,13 @@ class ComparisonService:
         started = perf_counter()
         try:
             profile = analyze_text(source.learning_text)
-        except ValueError:
-            # Includes Pydantic evidence-validation failures. Never log the exception payload.
+        except (EvidenceIntegrityError, ValidationError):
+            # Invalid internally constructed context is a defect, not sparse input.
+            event("nlp_evidence_defect", operation="source_analysis", category="invalid_analysis_evidence")
             profile = None
+        except Exception:
+            event("nlp_programming_defect", operation="source_analysis", category="unexpected_internal_failure")
+            raise
         outcome = profile.status if profile is not None else "fallback"
         event("nlp_" + outcome, operation="source_analysis", duration_ms=(perf_counter()-started)*1000)
         started = perf_counter()
@@ -86,14 +91,4 @@ class ComparisonService:
         if len(candidates) == 1:
             event("partial_generation_recovered", operation="generation")
             warnings.append("Only one draft is available. Its review does not establish a winner across models.")
-        started = perf_counter()
-        try:
-            analyze_candidates(source.learning_text, [c.post for c in candidates],
-                               source_entities=profile.entities if profile else None)
-        except Exception:
-            # Optional diagnostics must never discard a valid draft. Keep exception text private.
-            diagnostic_event = "draft_analysis_unavailable"
-        else:
-            diagnostic_event = "draft_analysis_completed"
-        event(diagnostic_event, operation="draft_analysis", duration_ms=(perf_counter()-started)*1000)
         return review_candidates(source, candidates, warnings)

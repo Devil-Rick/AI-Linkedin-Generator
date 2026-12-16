@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 from pydantic import BaseModel
 
-from backend.schemas.writing_intelligence import Span, LinguisticFeatures
+from backend.schemas.writing_intelligence import EvidenceIntegrityError, Span, LinguisticFeatures
 from backend.services.nlp_service import key, surface, STOP
 from backend.services.narrative_service import measure
 
@@ -97,7 +97,7 @@ def analyze_candidates(source: str, drafts: list[str], *, source_entities=None) 
             retained_terms=sorted(terms & seen),absent_terms=sorted(terms-seen),
             limited_sample=features.word_count<9)
         if any(draft[s.start:s.end] != s.text for f in findings for s in f.draft_evidence):
-            raise ValueError("Draft evidence mismatch")
+            raise EvidenceIntegrityError("Draft evidence mismatch")
         cache[draft] = report,pairs
     similarity = None
     if len(drafts)==2:
