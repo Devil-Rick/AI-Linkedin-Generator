@@ -1,0 +1,39 @@
+"""Request-local channels shared by generation workflow nodes."""
+from typing import Annotated, Literal, NotRequired, TypedDict
+
+from backend.schemas.post_request import PostRequest
+from backend.schemas.score_response import Candidate, ComparisonResponse
+from backend.services.prompt_service import DraftPrompt
+
+CandidateId = Literal["draft-a", "draft-b"]
+Failure = Literal["configuration", "generation"]
+Outcomes = dict[CandidateId, Candidate | Failure]
+CANDIDATE_IDS: tuple[CandidateId, ...] = ("draft-a", "draft-b")
+
+
+def merge_outcomes(current: Outcomes, update: Outcomes) -> Outcomes:
+    if current.keys() & update.keys():
+        raise ValueError("Duplicate candidate outcome")
+    merged = current | update
+    for cid, outcome in merged.items():
+        if cid not in CANDIDATE_IDS:
+            raise ValueError("Unknown candidate ID")
+        if isinstance(outcome, Candidate):
+            if outcome.id != cid:
+                raise ValueError("Candidate ID differs from its outcome key")
+        elif outcome not in ("configuration", "generation"):
+            raise ValueError("Unknown failure category")
+    return {cid: merged[cid] for cid in CANDIDATE_IDS if cid in merged}
+
+
+class PreparedPrompts(TypedDict):
+    gemini_prompt: DraftPrompt
+    groq_prompt: DraftPrompt
+
+
+class GenerationState(TypedDict):
+    request: PostRequest
+    gemini_prompt: NotRequired[DraftPrompt]
+    groq_prompt: NotRequired[DraftPrompt]
+    outcomes: NotRequired[Annotated[Outcomes, merge_outcomes]]
+    response: NotRequired[ComparisonResponse]

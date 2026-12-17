@@ -9,7 +9,8 @@ from unittest.mock import patch
 
 from backend.schemas.post_request import PostRequest
 from backend.schemas.score_response import CandidateReview, JudgeOutput, Scores
-from backend.services.comparison_service import ComparisonService
+import asyncio
+from backend.workflows.generation.graph import run_generation
 from backend.services.nlp_service import _surface, analyze_text, surface
 from backend.services.narrative_service import measure
 from backend.services.prompt_service import PromptService
@@ -83,7 +84,7 @@ class Batch3ParityTests(unittest.TestCase):
         request = PostRequest(learning_text="I configured FastAPI with Redis, but it never connected.", audience="Engineers")
         for partial, judge_failure in [(False, False), (True, False), (False, True)]:
             results, judge_inputs, writer_prompts = [], [], []
-            for service in (baseline.ComparisonService, ComparisonService):
+            for generate in (baseline.ComparisonService.generate, lambda data: asyncio.run(run_generation(data))):
                 def judge(source, candidates, **kwargs):
                     judge_inputs.append((source.model_dump(), [c.model_dump() for c in candidates], kwargs))
                     if judge_failure:
@@ -94,12 +95,12 @@ class Batch3ParityTests(unittest.TestCase):
                         rationale="Synthetic review.", improvements=["Keep exact details."], concerns=[])
                         for c in candidates])
                 with patch("backend.services.llm_service.LLMService.generate_gemini", return_value="First synthetic draft.") as a, \
-                     patch("backend.services.llm_service.LLMService.generate_groq", side_effect=ValueError("offline failure") if partial else None,
+                     patch("backend.services.llm_service.LLMService.generate_groq", side_effect=TimeoutError("offline failure") if partial else None,
                            return_value="Second synthetic draft.") as b, \
                      patch("backend.services.score_service.ScoreService.review", side_effect=judge), \
                      patch("backend.services.comparison_service.event"), \
                      patch.object(baseline, "event"):
-                    result = service.generate(request)
+                    result = generate(request)
                     results.append(result.model_dump())
                     writer_prompts.append((a.call_args, b.call_args))
                     self.assertEqual(a.call_count, 1)

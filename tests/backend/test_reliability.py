@@ -12,7 +12,8 @@ from backend.core import config
 from backend.schemas.score_response import Candidate, ComparisonResponse, JudgeOutput, JUDGE_JSON_MAX_CHARS
 from backend.schemas.post_request import PostRequest
 from backend.services.llm_service import LLMService, ConfigurationError
-from backend.services.comparison_service import ComparisonService
+import asyncio
+from backend.workflows.generation.graph import run_generation
 from backend.services.score_service import ScoreService
 from tests.backend.test_api import report
 
@@ -64,7 +65,7 @@ class ConfigurationTests(unittest.TestCase):
                 return gemini_reply(json.dumps({"reviews": [report("draft-a"), report("draft-b")]}))
             return groq_reply() if request.url.host == "api.groq.com" else gemini_reply()
         with offline_transport(reply) as requests, patch.dict(os.environ, {"GEMINI_MODEL": " ", "GROQ_MODEL": " ", "JUDGE_MODEL": " "}):
-            result = ComparisonService.generate(PostRequest(learning_text="A useful lesson learned", audience="Developers"))
+            result = asyncio.run(run_generation(PostRequest(learning_text="A useful lesson learned", audience="Developers")))
             google = [request for request, body in requests if request.url.host != "api.groq.com"]
             groq_body = next(body for request, body in requests if request.url.host == "api.groq.com")
             self.assertIn(result.candidates[0].model, str(google[0].url))

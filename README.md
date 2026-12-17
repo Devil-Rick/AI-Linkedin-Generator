@@ -2,6 +2,8 @@
 
 Turn an idea into an editable LinkedIn draft, preview it, and copy the text. React/Vite frontend, FastAPI backend, Gemini and Groq generation with a Gemini editorial judge. Nothing is published automatically.
 
+FastAPI awaits a compiled LangGraph workflow for generation. It prepares both prompts once, runs the Gemini and Groq LCEL writers in parallel, and sends surviving drafts to the native Gemini Judge. A Judge failure leaves valid drafts available for editing. See the [implementation record](docs/development/day-06.md) and [request lifecycle](docs/development/day-06-learning-summary.md#day-6-consolidated-request-lifecycle).
+
 ## Docker development (recommended)
 
 Requires Docker Desktop running Linux containers. From the repository root:

@@ -19,7 +19,8 @@ from backend.core.exceptions import MalformedProviderResponse, error_category
 from backend.core.logging import request_id
 from backend.schemas.post_request import PostRequest
 from backend.services import langchain_foundation as foundation
-from backend.services.comparison_service import ComparisonService
+import asyncio
+from backend.workflows.generation.graph import run_generation
 from backend.services.llm_service import LLMService
 from backend.services.model_response import final_text, token_counts
 from backend.services.nlp_service import analyze_text
@@ -194,7 +195,7 @@ class WriterTests(unittest.TestCase):
         token = request_id.set("offline-request-id")
         try:
             with patch("backend.services.comparison_service.analyze_text", wraps=analyze_text) as analysis, offline_transport(reply) as requests:
-                result = ComparisonService.generate(source)
+                result = asyncio.run(run_generation(source))
             self.assertEqual(analysis.call_count, 1)
             self.assertEqual(seen, ["offline-request-id"] * 2)
             self.assertEqual([c.provider for c in result.candidates], ["gemini", "groq"])
@@ -223,7 +224,7 @@ class WriterTests(unittest.TestCase):
                     return gemini_reply(json.dumps({"reviews": [report(cid) for cid in ids]}))
                 return groq_reply() if provider == "groq" else gemini_reply()
             with self.subTest(failing=failing), offline_transport(reply):
-                result = ComparisonService.generate(source)
+                result = asyncio.run(run_generation(source))
                 self.assertEqual(len(result.candidates), 2 if failing == "judge" else 1)
                 self.assertEqual(result.judge_status, "unavailable" if failing == "judge" else "reviewed")
 

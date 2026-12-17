@@ -1,6 +1,12 @@
 # Architecture and API
 
-## Day 4 production writers
+## Production generation as of Day 6
+
+React Studio posts a validated brief through the Vite proxy. The async FastAPI route awaits run_generation. Each backend process compiles one LangGraph workflow at module import. Each call supplies fresh typed state and inherits the middleware request ID. Source analysis runs once. Independent synchronous LCEL writer nodes use graph-scheduled workers and return ID-keyed outcomes. An explicit join waits for both. Conditional edges route two or one successes to native Gemini review, and zero successes to the existing sanitized failure. The response builder assigns deterministic scores, stable selection and warnings. Manual review calls the same native review service with the edited text.
+
+The asynchronous graph can yield the event loop while a synchronous SDK call waits for HTTP on a worker. Each call owns its clients until completion or transport timeout, including after waiter cancellation. See the [complete lifecycle and source walkthrough](development/day-06-learning-summary.md#day-6-consolidated-request-lifecycle).
+
+## Day 4 writer implementation (historical)
 
 ComparisonService retains its two synchronous workers and copied request context.
 Gemini calls without a schema and Groq writer calls now use LLMService._generate_writer:
@@ -92,7 +98,7 @@ POST /review-post accepts the same brief plus post (1-12,000 trimmed characters)
 Validation failures: 422. No configured generators: 503. All generation attempts fail: 502. One successful generator: 200 with partial-comparison warnings. Failed/invalid judge: 200 with retained drafts, null reviews/scores and no recommendation. The first available draft is an explicitly unranked fallback.
 
 ## Request lifecycle
-Two generation calls run concurrently in a request-scoped executor; one judge call follows. Gemini calls use a 35-second SDK timeout with retries disabled; Groq uses a 35-second HTTP timeout and 10-second connect timeout. The browser times out after 120 seconds. Transport timeouts are not a strict overall server deadline. Reset/unmount invalidates and aborts the browser request; it does not guarantee cancellation of server-side work or charges. Inputs and editing are locked while a request is active.
+Two generation calls run concurrently as graph-scheduled synchronous nodes; one judge call follows. Gemini calls use a 35-second SDK timeout with retries disabled; Groq uses a 35-second HTTP timeout and 10-second connect timeout. The browser times out after 120 seconds. Transport timeouts are not a strict overall server deadline. Reset/unmount invalidates and aborts the browser request; it does not guarantee cancellation of server-side work or charges. Inputs and editing are locked while a request is active.
 
 Up to three paid provider calls occur per generation; re-review uses one. There are no automatic retries or background reviews.
 

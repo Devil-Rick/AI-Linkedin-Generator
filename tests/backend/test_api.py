@@ -70,12 +70,12 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.call(ConfigurationError(), ConfigurationError()).status_code, 503)
 
     def test_all_providers_fail_safely(self):
-        response = self.call(RuntimeError("secret-provider-detail"), RuntimeError("secret"))
+        response = self.call(TimeoutError("secret-provider-detail"), TimeoutError("secret"))
         self.assertEqual(response.status_code, 502)
         self.assertNotIn("secret", response.text)
 
     def test_partial_failure_preserves_remaining_reviewed_draft(self):
-        body = self.call(groq=RuntimeError("private error"), reviews=[report("draft-a")]).json()
+        body = self.call(groq=TimeoutError("private error"), reviews=[report("draft-a")]).json()
         self.assertEqual(body["judge_status"], "reviewed")
         self.assertEqual(len(body["candidates"]), 1)
         self.assertTrue(any("Only one" in x for x in body["warnings"]))

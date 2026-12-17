@@ -7,7 +7,8 @@ from fastapi.testclient import TestClient
 from backend.main import app
 from backend.schemas.post_request import PostRequest
 from backend.schemas.writing_intelligence import EvidenceIntegrityError, WritingIntelligenceProfile
-from backend.services.comparison_service import ComparisonService
+import asyncio
+from backend.workflows.generation.graph import run_generation
 from backend.services.nlp_service import analyze_text
 from backend.services.prompt_service import PromptService
 
@@ -175,7 +176,7 @@ class Day05EvidenceTests(unittest.TestCase):
              patch("backend.services.comparison_service.LLMService.generate_groq", return_value="Second draft."), \
              patch("backend.services.comparison_service.review_candidates"), \
              patch("backend.services.comparison_service.event") as events:
-            ComparisonService.generate(source)
+            asyncio.run(run_generation(source))
         prompt = writer.call_args.args[0]
         self.assertEqual(json.loads(prompt.user)["source"], source.learning_text)
         self.assertNotIn("context", json.loads(prompt.user))
@@ -189,7 +190,7 @@ class Day05EvidenceTests(unittest.TestCase):
                  patch("backend.services.comparison_service.event") as events, \
                  patch("backend.services.comparison_service.LLMService.generate_gemini") as writer:
                 with self.assertRaises(type(error)):
-                    ComparisonService.generate(PostRequest(learning_text="I tried Redis.", audience="Engineers"))
+                    asyncio.run(run_generation(PostRequest(learning_text="I tried Redis.", audience="Engineers")))
                 writer.assert_not_called()
                 self.assertIn("nlp_programming_defect", [c.args[0] for c in events.call_args_list])
                 self.assertNotIn("private payload", str(events.call_args_list))

@@ -1,7 +1,8 @@
 import unittest
 from unittest.mock import patch
 from backend.services.writing_quality import analyze_candidates
-from backend.services.comparison_service import ComparisonService
+import asyncio
+from backend.workflows.generation.graph import run_generation
 from backend.schemas.post_request import PostRequest
 
 EXAMPLES = [
@@ -38,7 +39,7 @@ class QualityTests(unittest.TestCase):
              patch("backend.services.writing_quality.analyze_candidates",side_effect=AssertionError("automatic diagnostics")) as diagnostics, \
              patch("backend.services.comparison_service.event") as events, \
              patch("backend.services.comparison_service.review_candidates") as review:
-            ComparisonService.generate(PostRequest(learning_text="I configured FastAPI.",audience="Engineers"))
+            asyncio.run(run_generation(PostRequest(learning_text="I configured FastAPI.",audience="Engineers")))
             self.assertEqual([c.post for c in review.call_args.args[1]],["First draft.","Second draft."])
             diagnostics.assert_not_called()
             self.assertFalse(any(c.kwargs.get("operation") == "draft_analysis" for c in events.call_args_list))

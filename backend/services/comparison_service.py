@@ -1,12 +1,12 @@
-from contextvars import copy_context
+from typing import NoReturn
 from time import perf_counter
 from pydantic import ValidationError
 from backend.schemas.writing_intelligence import EvidenceIntegrityError
 from backend.services.nlp_service import analyze_text
-from concurrent.futures import ThreadPoolExecutor
-from backend.schemas.score_response import Candidate, ComparisonResponse
+from backend.schemas.score_response import ComparisonResponse
 from backend.services.llm_service import ConfigurationError, LLMService
-from backend.services.prompt_service import PromptService
+from backend.schemas.post_request import PostRequest
+from backend.services.prompt_service import DraftPrompt, PromptService
 from backend.services.score_service import ScoreService
 
 from backend.core.logging import event, operation
@@ -45,50 +45,38 @@ def review_candidates(source, candidates, warnings=None) -> ComparisonResponse:
         judge_status=status, judge_model=model, warnings=warnings,
     )
 
-class ComparisonService:
-    @staticmethod
-    def generate(source) -> ComparisonResponse:
-        event("generation_started", operation="generation")
-        started = perf_counter()
-        try:
-            profile = analyze_text(source.learning_text)
-        except (EvidenceIntegrityError, ValidationError):
-            # Invalid internally constructed context is a defect, not sparse input.
-            event("nlp_evidence_defect", operation="source_analysis", category="invalid_analysis_evidence")
-            profile = None
-        except Exception:
-            event("nlp_programming_defect", operation="source_analysis", category="unexpected_internal_failure")
-            raise
-        outcome = profile.status if profile is not None else "fallback"
-        event("nlp_" + outcome, operation="source_analysis", duration_ms=(perf_counter()-started)*1000)
-        started = perf_counter()
-        primary, alternative = PromptService.build_prompts(source.learning_text, source.style, source.audience, profile)
-        event("prompts_built", operation="prompt_construction", duration_ms=(perf_counter()-started)*1000)
-        candidates, warnings, failures = [], [], []
-        specs = [
-            ("draft-a", "gemini", LLMService.generate_gemini, primary),
-            ("draft-b", "groq", LLMService.generate_groq, alternative),
-        ]
-        # The two generation calls run concurrently, then one judge call compares them.
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            tasks = []
-            for cid, provider, fn, prompt in specs:
-                model = LLMService.model_for(provider)
-                tasks.append((cid, provider, model, pool.submit(copy_context().run, generate_candidate, fn, prompt, model, provider)))
-            for cid, provider, model, future in tasks:
-                try:
-                    post = LLMService._text(future.result())
-                    candidates.append(Candidate(id=cid, provider=provider, model=model, post=post))
-                except Exception as exc:
-                    failures.append(exc)
-                    reason = "is not configured" if isinstance(exc, ConfigurationError) else "could not return a draft"
-                    warnings.append(f"{provider.title()} {reason}. Comparison is incomplete.")
-                    # Worker diagnostics already recorded this failure.
-        if not candidates:
-            if all(isinstance(exc, ConfigurationError) for exc in failures):
-                raise ConfigurationError("No generators configured")
-            raise GenerationError("No drafts available")
-        if len(candidates) == 1:
-            event("partial_generation_recovered", operation="generation")
-            warnings.append("Only one draft is available. Its review does not establish a winner across models.")
-        return review_candidates(source, candidates, warnings)
+def prepare_prompts(source: PostRequest) -> tuple[DraftPrompt, DraftPrompt]:
+    started = perf_counter()
+    try:
+        profile = analyze_text(source.learning_text)
+    except (EvidenceIntegrityError, ValidationError):
+        # Invalid internally constructed context is a defect, not sparse input.
+        event("nlp_evidence_defect", operation="source_analysis", category="invalid_analysis_evidence")
+        profile = None
+    except Exception:
+        event("nlp_programming_defect", operation="source_analysis", category="unexpected_internal_failure")
+        raise
+    outcome = profile.status if profile is not None else "fallback"
+    event("nlp_" + outcome, operation="source_analysis", duration_ms=(perf_counter()-started)*1000)
+    started = perf_counter()
+    primary, alternative = PromptService.build_prompts(source.learning_text, source.style, source.audience, profile)
+    event("prompts_built", operation="prompt_construction", duration_ms=(perf_counter()-started)*1000)
+    return primary, alternative
+
+
+def failure_warning(provider: str, missing_configuration: bool) -> str:
+    reason = "is not configured" if missing_configuration else "could not return a draft"
+    return f"{provider.title()} {reason}. Comparison is incomplete."
+
+
+def raise_no_drafts(all_unconfigured: bool) -> NoReturn:
+    if all_unconfigured:
+        raise ConfigurationError("No generators configured")
+    raise GenerationError("No drafts available")
+
+
+def finish_generation(source, candidates, warnings) -> ComparisonResponse:
+    if len(candidates) == 1:
+        event("partial_generation_recovered", operation="generation")
+        warnings.append("Only one draft is available. Its review does not establish a winner across models.")
+    return review_candidates(source, candidates, warnings)

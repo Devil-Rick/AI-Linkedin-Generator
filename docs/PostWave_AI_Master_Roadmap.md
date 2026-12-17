@@ -1,5 +1,7 @@
 # PostWave AI — Master Product & Learning Roadmap
 
+> December 17, 2026 current milestone. Day 6 generation now runs through LangGraph in FastAPI. The Day 5 deterministic NLP and Day 6 conditional review decisions supersede the original daily schedule below. Day 7 proposes bounded refinement and originality-aware improvement under a separate approval. See the [Day 6 closure record](development/day-06.md#batch-5-production-integration-and-closure).
+
 > December 7, 2026 approved scope update: Day 5 focuses on deterministic evidence/context corrections before any hybrid-model experiment. LangGraph is postponed. Batch 1 is implemented locally for review; Batch 2 is not started. See [Day 5 record](development/day-05.md) and [review register](development/day-05-review-register.md). Historical progress and day schedules below retain their original checkpoint wording.
 
 **Version:** 1.0 | **Planning date:** December 1, 2026 | **Status:** Day 2 design frozen. Day 3 implementation closure approved and committed at edc02dd; live writing-quality benchmark remains unevaluated. Day 4 Batch 1 approved; Batch 2 writer migration implemented locally, awaiting review. Judge remains native; Batch 3 not started.
@@ -213,8 +215,8 @@ Invite beta users, record 60–90 second demo, README screenshots, architecture 
 - [x] Day 2 — Design system
 - [x] Day 3 — Writing Intelligence implementation and offline benchmark preparation
 - [ ] Day 4 — LangChain
-- [ ] Day 5 — LangGraph parallel nodes
-- [ ] Day 6 — Evaluation and routing
+- [x] Day 5 — Deterministic NLP closeout
+- [x] Day 6 — LangGraph parallel generation, evaluation and routing
 - [ ] Day 7 — Refinement
 - [ ] Day 8 — Human approval and SSE
 - [ ] Day 9 — Persistence
@@ -484,3 +486,7 @@ Inter/palette specification. React JSX/Tailwind 3/native controls remain the act
 Batch 6 live pilot completed on gemini-2.5-flash. Eighteen distinct writer attempts yielded sixteen accepted drafts and two HTTP 503 responses. Zero retries or Judge calls. Manual review is pending in docs/development/batch6/blind-review.md. Preserve blinding until preferences are locked. Day 5 closure remains pending.
 
 Day 5 closed with deterministic NLP. The limited pilot was inconclusive for writing quality. See the [Day 5 closeout](development/day-05.md).
+
+## December 16 milestone decision
+
+Day 5 deterministic NLP is closed for development. Day 6 covers LangGraph orchestration and conditional recovery under separate batch approvals. This supersedes the historical Day 5/6 schedule and pilot follow-up. See the [Day 5 closeout](development/day-05.md) and [Day 6 design](development/day-06.md).
