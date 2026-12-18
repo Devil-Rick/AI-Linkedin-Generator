@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, Copy, ImagePlus, RotateCcw, X } from "lucide-react";
 import { generatePost, reviewPost, validateInput } from "./lib/api";
+import { useLocation } from "react-router";
+import RefineDraft from "./components/RefineDraft";
 import JudgePanel from "./components/JudgePanel";
 import PostPreview from "./components/PostPreview";
 import Button from "./components/ui/Button";
@@ -15,6 +17,11 @@ export default function App({ session }) {
   const { idea, setIdea, style, setStyle, audience, setAudience, post, setPost,
     comparison, setComparison, currentReview, setCurrentReview, images, setImages, busy, setBusy } = session;
   const [selectedId, setSelectedId] = useState(null);
+  const { pathname } = useLocation();
+  const generation = useRef(0);
+  const [version, setVersion] = useState(0);
+  const [accepted, setAccepted] = useState(false);
+  const bumpEditor = () => setVersion(value => value + 1);
   const [operation, setOperation] = useState("generate");
   const sourceKey = JSON.stringify([idea.trim(), style, audience.trim()]);
   const [error, setError] = useState("");
@@ -42,6 +49,8 @@ export default function App({ session }) {
     if (validation) { setError(validation); return; }
     if (reviewOnly && (!post.trim() || post.length > 12000)) { setError("Keep the draft between 1 and 12,000 characters for review."); return; }
     if (request.current) return;
+    if (!reviewOnly) generation.current += 1;
+    bumpEditor();
     const controller = new AbortController();
     request.current = controller;
     setOperation(reviewOnly ? "review" : "generate");
@@ -51,7 +60,9 @@ export default function App({ session }) {
       const input = { learning_text: idea.trim(), style, audience: audience.trim() };
       const result = await (reviewOnly ? reviewPost({ ...input, post: post.trim() }, controller.signal) : generatePost(input, controller.signal));
       result.sourceKey = sourceKey;
+      result.brief = input;
       if (request.current === controller) {
+        setAccepted(false);
         if (reviewOnly) {
           // Keep the exact reviewed text aligned with the server's trimmed input.
           setPost(result.post); setCurrentReview(result);
@@ -71,6 +82,7 @@ export default function App({ session }) {
     }
   }
   function reset() {
+    generation.current += 1; bumpEditor(); setAccepted(false);
     request.current?.abort(); request.current = null;
     urls.current.forEach(url => URL.revokeObjectURL(url)); urls.current.clear();
     setComparison(null); setCurrentReview(null); setSelectedId(null);
@@ -127,13 +139,24 @@ export default function App({ session }) {
         {showResults && <section className="result-column" aria-busy={busy}>
           <div className="result-heading"><h2>The draft</h2><span className="status-dot">{busy ? (operation === "review" ? "Reviewing" : "Generating & judging") : post ? "Ready to edit" : "Awaiting your idea"}</span></div>
           <PostPreview post={post} images={images} busy={busy} />
-          <div className="editor"><div className="editor-heading"><label htmlFor="draft">Refine your draft</label><span>{post.trim() ? post.trim().split(/\s+/).length : 0} words · {post.length} characters</span></div><Textarea ref={draftRef} id="draft" readOnly={busy} maxLength={12000} value={post} placeholder="Your generated draft will appear here. You can also write your own." onChange={e => { setPost(e.target.value); setNotice(""); }} /><div className="editor-footer"><span><Check size={14} />{comparison || currentReview ? <a href="#judge-review">View judge feedback</a> : "Review facts and add your voice"}</span><Button size="sm" disabled={!post.trim()} onClick={copy}><Copy size={15} />Copy text</Button></div></div>
+          <div className="editor"><div className="editor-heading"><label htmlFor="draft">Refine your draft</label><span>{post.trim() ? post.trim().split(/\s+/).length : 0} words · {post.length} characters</span></div><Textarea ref={draftRef} id="draft" readOnly={busy} maxLength={12000} value={post} placeholder="Your generated draft will appear here. You can also write your own." onChange={e => { bumpEditor(); setPost(e.target.value); setNotice(""); }} /><div className="editor-footer"><span><Check size={14} />{comparison || currentReview ? <a href="#judge-review">View judge feedback</a> : "Review facts and add your voice"}</span><Button size="sm" disabled={!post.trim()} onClick={copy}><Copy size={15} />Copy text</Button></div></div>
           <p className="preview-note">An approximate feed preview. Nothing is published automatically.</p>
-          {post.trim() && <Button size="sm" disabled={busy || post.length > 12000 || Boolean(validateInput(idea, audience))} onClick={() => submit(null, true)}>Review current draft</Button>}
+          <div className="revision-actions">
+          {pathname === "/studio" && comparison?.brief && selectedId && !busy && <RefineDraft
+            key={generation.current + "/" + selectedId + "/" + version}
+            snapshot={{ generation: generation.current, version, brief: comparison.brief, candidate_id: selectedId, editor: post }}
+            reviewed={(() => {
+              const item = currentReview ? currentReview.candidates[0] : comparison.candidates.find(c => c.id === selectedId);
+              return !accepted && (currentReview || comparison).sourceKey === comparison.sourceKey && item?.post === post && item.review
+                ? { editor_text: post, review: item.review } : null;
+            })()}
+            notify={setNotice} onAccept={text => { bumpEditor(); setPost(text); setAccepted(true);
+              setNotice("Revision accepted. Review the updated draft when ready."); requestAnimationFrame(() => draftRef.current?.focus()); }} />}
+          {post.trim() && <Button size="sm" disabled={busy || post.length > 12000 || Boolean(validateInput(idea, audience))} onClick={() => submit(null, true)}>Review current draft</Button>}</div>
         </section>}
       </div>
-      <JudgePanel comparison={comparison} currentReview={currentReview} selectedId={selectedId} post={post} sourceKey={sourceKey} busy={busy}
-        onSelect={candidate => { if (post.trim() && post !== candidate.post && !comparison?.candidates.some(item => item.post === post) && !window.confirm("Replace your edited draft with this original?")) return; setPost(candidate.post); setSelectedId(candidate.id); setCurrentReview(null); setNotice("Draft selected. Review its feedback before sharing."); }} />
+      <JudgePanel accepted={accepted} comparison={comparison} currentReview={currentReview} selectedId={selectedId} post={post} sourceKey={sourceKey} busy={busy}
+        onSelect={candidate => { if (post.trim() && post !== candidate.post && !comparison?.candidates.some(item => item.post === post) && !window.confirm("Replace your edited draft with this original?")) return; bumpEditor(); setAccepted(false); setPost(candidate.post); setSelectedId(candidate.id); setCurrentReview(null); setNotice("Draft selected. Review its feedback before sharing."); }} />
       {error && <div className="feedback error" role="alert">{error}<Button size="icon" variant="ghost" aria-label="Dismiss error" onClick={() => setError("")}><X size={16} aria-hidden="true" /></Button></div>}
       <div className="feedback success" role="status">{notice}</div>
     </div>

@@ -11,12 +11,12 @@ const labels = {
   actionability: "Useful takeaway",
 };
 
-export default function JudgePanel({ comparison, currentReview, selectedId, post, sourceKey, busy, onSelect }) {
+export default function JudgePanel({ accepted, comparison, currentReview, selectedId, post, sourceKey, busy, onSelect }) {
   if (!comparison && !currentReview) return null;
   const selected = comparison?.candidates.find(candidate => candidate.id === selectedId);
   const reviewResult = currentReview || comparison;
   const candidate = currentReview ? currentReview.candidates[0] : selected;
-  const stale = Boolean(reviewResult && (reviewResult.sourceKey !== sourceKey || candidate?.post !== post));
+  const stale = accepted || Boolean(reviewResult && (reviewResult.sourceKey !== sourceKey || candidate?.post !== post));
   const review = candidate?.review;
   const hasReview = reviewResult?.judge_status === "reviewed" && review;
   const comparisonWarnings = (comparison?.warnings || []).map(warning =>

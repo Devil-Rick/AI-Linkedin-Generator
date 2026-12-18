@@ -191,3 +191,9 @@ Each synchronous worker enters configured_model and runs one RunnableSequence ov
 ## Day 4 Batch 4 Judge decision
 
 The Judge retains native Google schema-constrained generation. The evaluated LangChain 4.2.0 helper parses before it returns raw output for inspection. Native execution lets PostWave check completion and the serialized Judge bound first. Both comparison and manual review share ScoreService, its candidate-ID checks and deterministic scoring. Numeric Judge usage joins existing safe operation diagnostics. See the Batch 4 assessment and examples in development/day-04.md.
+
+## Day 7 editor refinement
+
+Studio snapshots the generation brief, candidate ID, editor text and revisions. POST /refine validates bounds and chooses the existing server-owned candidate mapping. The separate compiled graph analyzes the source once, passes source entities into editor diagnostics, selects intent-relevant guidance and exact-text review comments, and renders system and human messages. Its single writer step uses the configured LCEL worker. Completion validation and optional grounding advisories produce a preview. There are no fallback writers, graph retries, Judge evaluations or checkpoints on this path.
+
+Studio checks ticket identity before presentation and acceptance. Reset, navigation, candidate switches and edits invalidate pending tickets. Acceptance updates the editor and marks feedback stale; both original candidates stay available. Manual review remains a separate endpoint. See the [Day 7 implementation record](development/day-07.md).

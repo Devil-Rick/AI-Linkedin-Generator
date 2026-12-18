@@ -78,3 +78,8 @@
   :root:not([data-input-mode="keyboard"]) .editorial-dialog:not(.command-dialog)[open] { animation: editorial-enter 180ms var(--ease-out); }
 }
 @keyframes editorial-enter { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.revision-actions, .refine-choices { display: flex; flex-wrap: wrap; gap: var(--space-75); align-items: center; }
+.refine-choices { margin-block: var(--space-200); }
+dialog.refine-dialog { max-height: min(80dvh, 42rem); overflow-y: auto; }
+.revision-copy { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; margin-block: var(--space-200); }

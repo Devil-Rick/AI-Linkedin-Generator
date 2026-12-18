@@ -7,6 +7,10 @@ from backend.services.llm_service import ConfigurationError
 
 from backend.workflows.generation.graph import run_generation
 
+from backend.schemas.refinement import RefineInput, RefineResponse
+from backend.services.refinement_prompt import ReviewedDraft
+from backend.workflows.refinement import RefinementRequest, run_refinement
+
 router = APIRouter(tags=["posts"])
 
 
@@ -25,3 +29,16 @@ def review_post(data: ReviewRequest):
     return review_candidates(data, [
         Candidate(id="edited-draft", provider="user", model="Edited draft", post=data.post)
     ])
+
+
+@router.post("/refine", response_model=RefineResponse)
+async def refine(data: RefineInput):
+    feedback = data.reviewed
+    reviewed = None
+    if (feedback and feedback.editor_text == data.editor
+            and feedback.review.candidate_id in {data.candidate_id, "edited-draft"}):
+        reviewed = ReviewedDraft(feedback.editor_text, feedback.review)
+    result = await run_refinement(RefinementRequest(data.brief, data.editor, data.candidate_id,
+                                                    data.intention, reviewed))
+    return RefineResponse(candidate_id=data.candidate_id, status=result.status,
+                          preview=result.preview, warnings=result.warnings)

@@ -1,4 +1,4 @@
-"""Request-local draft diagnostics. All evidence offsets index the draft in code points."""
+"""Request-local draft diagnostics. All evidence offsets index their respective input in code points."""
 import re
 from collections import defaultdict
 from types import SimpleNamespace
@@ -15,10 +15,68 @@ FORMULA = re.compile(r"\b(?:i['’]m thrilled to announce|excited to share my la
 NUMBER = re.compile(r"(?<!\w)\d+(?:[.,]\d+)*(?:\s?%)?(?!\w)")
 
 
+# Each entry separates what was measured from the optional editorial interpretation.
+GUIDANCE = {
+    "possible_formula": (
+        "The wording matches a phrase in the analyzer's short phrase list.",
+        "A familiar phrase can leave the specific experience unclear.",
+        "If it sounds unlike you, use a concrete detail from the brief. Keep genuine enthusiasm.",
+        ("Remove generic wording", "Make it more natural"),
+    ),
+    "opening": (
+        "Several sentences begin with the same two normalized words.",
+        "Similar openings can obscure the distinction between ideas.",
+        "Vary an opening if that distinction matters. Keep deliberate parallel phrasing.",
+        ("Improve the opening", "Make it more natural"),
+    ),
+    "duplicate_sentence": (
+        "The same normalized sentence occurs multiple times.",
+        "A second occurrence may add little for the reader.",
+        "Consider keeping one occurrence unless the repetition provides emphasis.",
+        ("Make it more concise",),
+    ),
+    "phrase": (
+        "A sequence of three normalized words recurs.",
+        "The repeated wording may slow the passage.",
+        "Trim redundant wording around the phrase. Preserve technical names and intentional rhythm.",
+        ("Make it more concise", "Improve clarity"),
+    ),
+    "term": (
+        "The same normalized word recurs.",
+        "Frequent use can make distinct points sound similar.",
+        "Check whether the surrounding points overlap. Keep precise terminology and personal emphasis.",
+        ("Improve clarity",),
+    ),
+    "new_number": (
+        "This numeric string has no exact numeric match in the source.",
+        "A quantity may imply a result the brief does not establish.",
+        "Check its meaning, units and formatting against the source. Qualify or remove an unsupported claim.",
+        ("Improve clarity",),
+    ),
+    "draft_only_term": (
+        "This recognized technology appears only in the draft.",
+        "The wording may imply use of a technology the brief does not mention.",
+        "Check the reference against the brief, including aliases, before changing it.",
+        ("Improve clarity",),
+    ),
+    "source_only_term": (
+        "This recognized technology appears only in the source.",
+        "An omitted name may hide a relevant implementation detail.",
+        "Restore the source wording if it helps explain the experience. An intentional omission is fine.",
+        ("Improve clarity",),
+    ),
+}
+
+
 class Finding(BaseModel):
     kind: str
     count: int
     draft_evidence: list[Span]
+    source_evidence: list[Span]
+    observation: str
+    potential_weakness: str
+    suggested_improvement: str
+    intentions: tuple[str, ...]
 
 
 class DraftReport(BaseModel):
@@ -41,7 +99,14 @@ def analyze_candidates(source: str, drafts: list[str], *, source_entities=None) 
         raise ValueError("Input exceeds generation limits")
     if source_entities is None:
         source_entities = surface(source)[2]
-    terms = {key(e.evidence.text) for e in source_entities if e.kind == "technology"}
+    source_terms = defaultdict(list)
+    for entity in source_entities:
+        if entity.kind == "technology":
+            span = entity.evidence
+            if source[span.start:span.end] != span.text:
+                raise EvidenceIntegrityError("Source evidence mismatch")
+            source_terms[key(span.text)].append(span)
+    terms = set(source_terms)
     numbers = {m.group() for m in NUMBER.finditer(source)}
     cache = {}
     for draft in dict.fromkeys(drafts):
@@ -86,12 +151,22 @@ def analyze_candidates(source: str, drafts: list[str], *, source_entities=None) 
                     add("term",word,t.start,t.end)
         findings = []
         minimum = {"opening":3,"term":4,"phrase":2,"duplicate_sentence":2}
+        for term in sorted(terms - seen):
+            groups["source_only_term", term] = source_terms[term]
         for (kind,_), spans in groups.items():
             if len(spans) < minimum.get(kind,1):
                 continue
             if kind in {"term","phrase","opening"} and features.word_count < 9:
                 continue
-            findings.append(Finding(kind=kind,count=len(spans),draft_evidence=spans[:5]))
+            observation, weakness, suggestion, intentions = GUIDANCE[kind]
+            from_source = kind == "source_only_term"
+            findings.append(Finding(
+                kind=kind, count=len(spans),
+                draft_evidence=[] if from_source else spans[:5],
+                source_evidence=spans[:5] if from_source else [],
+                observation=observation, potential_weakness=weakness,
+                suggested_improvement=suggestion, intentions=intentions,
+            ))
         report = DraftReport(measurements=features,characters=len(draft),
             hashtags=len(re.findall(r"(?<!\w)#\w+",draft)),findings=findings,
             retained_terms=sorted(terms & seen),absent_terms=sorted(terms-seen),

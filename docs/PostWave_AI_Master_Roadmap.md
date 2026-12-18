@@ -1,6 +1,6 @@
 # PostWave AI — Master Product & Learning Roadmap
 
-> December 17, 2026 current milestone. Day 6 generation now runs through LangGraph in FastAPI. The Day 5 deterministic NLP and Day 6 conditional review decisions supersede the original daily schedule below. Day 7 proposes bounded refinement and originality-aware improvement under a separate approval. See the [Day 6 closure record](development/day-06.md#batch-5-production-integration-and-closure).
+> December 18, 2026. Day 7 implementation and offline functional verification are complete. The approved user-triggered refinement design supersedes the earlier automatic revision proposal. See the [Day 7 closure record](development/day-07.md#batch-5-closure). Day 8 awaits approval.
 
 > December 7, 2026 approved scope update: Day 5 focuses on deterministic evidence/context corrections before any hybrid-model experiment. LangGraph is postponed. Batch 1 is implemented locally for review; Batch 2 is not started. See [Day 5 record](development/day-05.md) and [review register](development/day-05-review-register.md). Historical progress and day schedules below retain their original checkpoint wording.
 
@@ -168,7 +168,7 @@ Learn StateGraph, state, nodes, edges, reducers, START/END and compilation. Buil
 Learn conditional edges, judge scoring and graph decisions. Integrate existing judge, retain weighted scoring, randomize candidate order, configurable threshold, route low scores to refinement. Deliverable: tested quality routing including invalid judge output.
 
 ### Day 7 — Bounded refinement and originality-aware improvement
-Use interpretable writing diagnostics alongside feedback. Learn feedback loops, state updates, stopping conditions, retry policies and execution limits. Refine using feedback, re-evaluate, max two automatic revisions, retain best valid draft, handle timeouts/failures. Deliverable: bounded self-improving workflow.
+Completed: evidence-backed diagnostics, six targeted editing intentions, a separate single-attempt refinement graph, and an explicit Studio preview with accept or discard. Manual review remains available. Writing quality and originality remain unevaluated.
 
 ### Day 8 — Human-in-the-loop and streaming
 Learn interrupts, checkpointing, thread IDs, resumption and SSE. Pause for approval, edit/regenerate, resume with feedback, stream actual workflow events and display progress. Deliverable: interactive agentic workflow. Use local checkpointing initially; secure persistence before beta.
@@ -217,7 +217,7 @@ Invite beta users, record 60–90 second demo, README screenshots, architecture 
 - [ ] Day 4 — LangChain
 - [x] Day 5 — Deterministic NLP closeout
 - [x] Day 6 — LangGraph parallel generation, evaluation and routing
-- [ ] Day 7 — Refinement
+- [x] Day 7 — Refinement
 - [ ] Day 8 — Human approval and SSE
 - [ ] Day 9 — Persistence
 - [ ] Day 10 — Brand DNA

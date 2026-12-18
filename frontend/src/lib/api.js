@@ -46,7 +46,7 @@ export function parseComparison(data) {
   return data;
 }
 
-async function request(path, input, signal) {
+async function request(path, input, signal, parse = parseComparison) {
   const response = await fetch(path, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input), signal,
@@ -58,7 +58,7 @@ async function request(path, input, signal) {
       Array.isArray(detail) ? detail.map(item => item.msg).join(" ") :
       "Generation is unavailable. Check that the backend is running and try again.");
   }
-  return parseComparison(data);
+  return parse(data);
 }
 
 export const generatePost = (input, signal) => request("/api/generate-post", input, signal);
@@ -69,4 +69,16 @@ export function validateInput(idea, audience) {
   if (idea.trim().length > 5000) return "Keep your idea under 5,000 characters.";
   if (audience.trim().length < 2 || audience.trim().length > 120) return "Enter an audience between 2 and 120 characters.";
   return "";
+}
+
+export function refinePost(input, signal) {
+  return request("/api/refine", input, signal, data => {
+    if (data?.candidate_id !== input.candidate_id ||
+        !["preview_available", "no_change", "invalid_output", "provider_failure", "invalid_request"].includes(data.status) ||
+        !Array.isArray(data.warnings) ||
+        (data.status === "preview_available" && (typeof data.preview !== "string" || !data.preview.trim() || Array.from(data.preview).length > 12000))) {
+      throw new Error("The revision could not be read. Your draft is saved in the editor.");
+    }
+    return data;
+  });
 }

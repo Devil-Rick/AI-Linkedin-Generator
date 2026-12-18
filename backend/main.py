@@ -1,4 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.responses import JSONResponse
 from backend.routes.health import router as health_router
 from backend.routes.posts import router as posts_router
 
@@ -9,3 +12,10 @@ app = FastAPI(title="PostWave API", version="0.3.0")
 app.add_middleware(RequestContextMiddleware)
 app.include_router(health_router)
 app.include_router(posts_router)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    if request.url.path == "/refine":
+        return JSONResponse(status_code=422, content={"detail": "Invalid refinement request."})
+    return await request_validation_exception_handler(request, exc)

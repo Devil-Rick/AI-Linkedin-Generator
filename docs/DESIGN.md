@@ -391,3 +391,7 @@ See [third-party references](THIRD_PARTY_REFERENCES.md) and the Phase D closure 
 10. Extend the existing dock, materials and writing flow for future features.
 
 Overview ends with the Honeycomb, composer and suggestions. Studio initially centers the brief. A result or explicit manual-writing action opens the editor. Judge feedback requires a comparison or review. Appearance persists the precision cursor preference independently of the theme.
+
+## Studio refinement
+
+Place Refine beside Review current draft for a generated candidate. Use the shared focus-contained editorial overlay for the six editorial intentions and the separate revision preview. Keep the editor available during the request and offer cancellation. Accept revision is the preview's primary action. Discard and Escape dismiss the preview. Preserve theme tokens, native focus rings, reduced-motion behavior and scrollable content on short screens.

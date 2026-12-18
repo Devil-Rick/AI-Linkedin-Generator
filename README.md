@@ -4,6 +4,8 @@ Turn an idea into an editable LinkedIn draft, preview it, and copy the text. Rea
 
 FastAPI awaits a compiled LangGraph workflow for generation. It prepares both prompts once, runs the Gemini and Groq LCEL writers in parallel, and sends surviving drafts to the native Gemini Judge. A Judge failure leaves valid drafts available for editing. See the [implementation record](docs/development/day-06.md) and [request lifecycle](docs/development/day-06-learning-summary.md#day-6-consolidated-request-lifecycle).
 
+In Studio, choose **Refine** beside the current editor, select an intention, then inspect the revision before accepting or discarding it. Each refinement can call the selected writer once. Use **Review current draft** for a fresh Judge assessment. See the [Day 7 implementation record](docs/development/day-07.md).
+
 ## Docker development (recommended)
 
 Requires Docker Desktop running Linux containers. From the repository root:
