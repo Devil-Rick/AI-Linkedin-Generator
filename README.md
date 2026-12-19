@@ -6,6 +6,8 @@ FastAPI awaits a compiled LangGraph workflow for generation. It prepares both pr
 
 In Studio, choose **Refine** beside the current editor, select an intention, then inspect the revision before accepting or discarding it. Each refinement can call the selected writer once. Use **Review current draft** for a fresh Judge assessment. See the [Day 7 implementation record](docs/development/day-07.md).
 
+Studio now reports preparation, each writer's progress, and evaluation as they happen. Stop waiting preserves the editor; a running provider call can still finish. The existing JSON generation endpoint remains available. See the [Day 8 closure](docs/development/day-08.md#batch-5---closure) and [learning walkthrough](docs/development/day-08-learning-summary.md).
+
 ## Docker development (recommended)
 
 Requires Docker Desktop running Linux containers. From the repository root:

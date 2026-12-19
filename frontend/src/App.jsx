@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, Copy, ImagePlus, RotateCcw, X } from "lucide-react";
-import { generatePost, reviewPost, validateInput } from "./lib/api";
+import { initialProgress, streamPost, reviewPost, validateInput } from "./lib/api";
 import { useLocation } from "react-router";
+import WorkflowProgress from "./components/studio/WorkflowProgress";
 import RefineDraft from "./components/RefineDraft";
 import JudgePanel from "./components/JudgePanel";
 import PostPreview from "./components/PostPreview";
@@ -32,6 +33,8 @@ export default function App({ session }) {
   const ideaError = touched.idea && idea.trim().length < 10 ? "Add at least 10 characters to describe your idea." : "";
   const audienceError = touched.audience && audience.trim().length < 2 ? "Enter an audience with at least 2 characters." : "";
   const touch = name => setTouched(current => ({ ...current, [name]: true }));
+  const [progress, setProgress] = useState(initialProgress);
+  const revision = useRef(0);
   const request = useRef(null);
   const urls = useRef(new Set());
   const draftRef = useRef(null);
@@ -40,6 +43,7 @@ export default function App({ session }) {
     if ((comparison || manualEditing) && draftRef.current?.checkVisibility()) draftRef.current.focus();
   }, [comparison, manualEditing]);
   useEffect(() => () => {
+    revision.current += 1;
     request.current?.abort();
     urls.current.forEach(url => URL.revokeObjectURL(url));
   }, []);
@@ -50,18 +54,23 @@ export default function App({ session }) {
     if (reviewOnly && (!post.trim() || post.length > 12000)) { setError("Keep the draft between 1 and 12,000 characters for review."); return; }
     if (request.current) return;
     if (!reviewOnly) generation.current += 1;
+    const owner = ++revision.current;
+    setProgress(initialProgress());
     bumpEditor();
     const controller = new AbortController();
     request.current = controller;
+    const ownsRequest = () => revision.current === owner && request.current === controller;
     setOperation(reviewOnly ? "review" : "generate");
     setBusy(true); setError(""); setNotice("");
     const timeout = setTimeout(() => controller.abort("timeout"), 120000);
     try {
       const input = { learning_text: idea.trim(), style, audience: audience.trim() };
-      const result = await (reviewOnly ? reviewPost({ ...input, post: post.trim() }, controller.signal) : generatePost(input, controller.signal));
+      const result = await (reviewOnly ? reviewPost({ ...input, post: post.trim() }, controller.signal) : streamPost(input, controller.signal, next => {
+        if (ownsRequest()) setProgress(next);
+      }));
       result.sourceKey = sourceKey;
       result.brief = input;
-      if (request.current === controller) {
+      if (ownsRequest()) {
         setAccepted(false);
         if (reviewOnly) {
           // Keep the exact reviewed text aligned with the server's trimmed input.
@@ -75,13 +84,22 @@ export default function App({ session }) {
         }
       }
     } catch (err) {
-      if (request.current === controller) setError(controller.signal.aborted ? "The request timed out. Please try again." : err.message || "Unable to connect. Please try again.");
+      if (ownsRequest()) setError(controller.signal.aborted ? "The request timed out. Please try again." : err.message || "Unable to connect. Please try again.");
     } finally {
       clearTimeout(timeout);
-      if (request.current === controller) { request.current = null; setBusy(false); }
+      if (ownsRequest()) { request.current = null; setBusy(false); }
     }
   }
+  function stopWaiting() {
+    revision.current += 1;
+    const controller = request.current;
+    request.current = null;
+    controller?.abort();
+    setBusy(false);
+    setNotice("Stopped waiting. A writer already running may still finish.");
+  }
   function reset() {
+    revision.current += 1;
     generation.current += 1; bumpEditor(); setAccepted(false);
     request.current?.abort(); request.current = null;
     urls.current.forEach(url => URL.revokeObjectURL(url)); urls.current.clear();
@@ -130,14 +148,14 @@ export default function App({ session }) {
               <p className="help" id="image-help">Up to 4 images, 5 MB each. Preview only; images are not sent to AI or copied with your draft.</p>
               {images.length > 0 && <div className="thumbnails">{images.map(image => <div key={image.id}><img src={image.src} alt={image.name} /><Button size="icon" onClick={() => removeImage(image)} aria-label={"Remove " + image.name}><X size={16} aria-hidden="true" /></Button></div>)}</div>}
             </fieldset>
-            <Button type="submit" variant="primary" className="generate" disabled={busy || idea.trim().length < 10 || audience.trim().length < 2}>{busy ? (operation === "review" ? "Reviewing draft..." : "Generating and comparing your drafts...") : post ? "Compare new drafts" : "Generate & compare"}<ArrowUpRight size={20} aria-hidden="true" /></Button>
-            {busy && <p className="help" role="status">{operation === "review" ? "Reviewing your current draft..." : "Generating and comparing your drafts..."}</p>}
+            <Button type="submit" variant="primary" className="generate" disabled={busy || idea.trim().length < 10 || audience.trim().length < 2}>{busy && operation === "review" ? "Reviewing draft..." : post ? "Compare new drafts" : "Generate & compare"}<ArrowUpRight size={20} aria-hidden="true" /></Button>
+            {busy && (operation === "review" ? <p className="help" role="status">Reviewing your current draft...</p> : <WorkflowProgress progress={progress} onCancel={stopWaiting} />)}
             <details className="generation-method"><summary>How your idea is used</summary><p>Your idea goes to Gemini and Groq. Gemini also reviews both drafts. Up to 3 AI calls per generation. Nothing is published automatically.</p></details>
             {!showResults && <Button variant="ghost" size="sm" disabled={busy} onClick={() => setManualEditing(true)}>Write a draft manually</Button>}
           </form>
         </section>
         {showResults && <section className="result-column" aria-busy={busy}>
-          <div className="result-heading"><h2>The draft</h2><span className="status-dot">{busy ? (operation === "review" ? "Reviewing" : "Generating & judging") : post ? "Ready to edit" : "Awaiting your idea"}</span></div>
+          <div className="result-heading"><h2>The draft</h2><span className="status-dot">{busy ? (operation === "review" ? "Reviewing" : "Generation in progress") : post ? "Ready to edit" : "Awaiting your idea"}</span></div>
           <PostPreview post={post} images={images} busy={busy} />
           <div className="editor"><div className="editor-heading"><label htmlFor="draft">Refine your draft</label><span>{post.trim() ? post.trim().split(/\s+/).length : 0} words · {post.length} characters</span></div><Textarea ref={draftRef} id="draft" readOnly={busy} maxLength={12000} value={post} placeholder="Your generated draft will appear here. You can also write your own." onChange={e => { bumpEditor(); setPost(e.target.value); setNotice(""); }} /><div className="editor-footer"><span><Check size={14} />{comparison || currentReview ? <a href="#judge-review">View judge feedback</a> : "Review facts and add your voice"}</span><Button size="sm" disabled={!post.trim()} onClick={copy}><Copy size={15} />Copy text</Button></div></div>
           <p className="preview-note">An approximate feed preview. Nothing is published automatically.</p>

@@ -95,7 +95,7 @@ class ApiTests(unittest.TestCase):
             json.dumps({"reviews": [report("draft-a", 11), report("draft-b")]}),
             json.dumps({"reviews": [report("draft-a", True), report("draft-b")]}),
             json.dumps({"reviews": [report("draft-a")]}),
-            RuntimeError("secret judge error"),
+            TimeoutError("secret judge error"),
         ]
         for value in invalid:
             with self.subTest(value=value):

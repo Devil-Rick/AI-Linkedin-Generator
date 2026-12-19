@@ -1,7 +1,14 @@
 """Production generation workflow. Each invocation owns its request state."""
+from collections.abc import AsyncIterator
+from contextlib import aclosing
+from uuid import uuid4
+
 from langgraph.graph import END, START, StateGraph
 
-from backend.core.logging import event
+from backend.core.logging import event, request_id
+from backend.core.config import ConfigurationError
+from backend.services.comparison_service import GenerationError
+from backend.workflows.generation.events import Completed, Failed, GenerationEvent, Started, progress_adapter
 from backend.schemas.post_request import PostRequest
 from backend.schemas.score_response import ComparisonResponse
 from backend.services.langchain_foundation import local_execution
@@ -40,3 +47,41 @@ async def run_generation(request: PostRequest) -> ComparisonResponse:
     with local_execution():
         result = await generation_graph.ainvoke({"request": request}, config={"callbacks": []})
     return result["response"]
+
+
+async def stream_generation(request: PostRequest) -> AsyncIterator[GenerationEvent]:
+    """Consume one graph invocation, projecting only validated public events."""
+    correlation = request_id.get() or str(uuid4())
+    seq = 1
+    event("generation_started", operation="generation")
+    yield Started(request_id=correlation, seq=seq)
+    response = None
+    try:
+        with local_execution():
+            updates = generation_graph.astream(
+                {"request": request}, config={"callbacks": []},
+                stream_mode=["custom", "updates"], output_keys=["response"],
+            )
+            async with aclosing(updates):
+                async for mode, data in updates:
+                    if mode == "custom":
+                        progress = progress_adapter.validate_python(
+                            {**data, "request_id": correlation, "seq": seq + 1}
+                        )
+                        seq += 1
+                        yield progress
+                    else:
+                        for update in data.values():
+                            if update and "response" in update:
+                                response = update["response"]
+        terminal = Completed(request_id=correlation, seq=seq + 1, response=response)
+    except Exception as error:
+        if isinstance(error, ConfigurationError):
+            category = "configuration"
+        elif isinstance(error, GenerationError):
+            category = "generation"
+        else:
+            category = "internal"
+        event("generation_failed", operation="generation", category=category)
+        terminal = Failed(request_id=correlation, seq=seq + 1, category=category)
+    yield terminal

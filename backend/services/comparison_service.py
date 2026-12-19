@@ -9,6 +9,7 @@ from backend.schemas.post_request import PostRequest
 from backend.services.prompt_service import DraftPrompt, PromptService
 from backend.services.score_service import ScoreService
 
+from backend.core.exceptions import error_category
 from backend.core.logging import event, operation
 
 
@@ -27,6 +28,13 @@ def review_candidates(source, candidates, warnings=None) -> ComparisonResponse:
     try:
         with operation("judge_evaluation", "gemini", model):
             judged = ScoreService.review(source, candidates, model=model)
+    except Exception as error:
+        if error_category(error) == "unexpected_internal_failure":
+            raise
+        # The operation boundary already recorded the safe failure category.
+        selected = candidates[0]
+        warnings.append("Judge review is unavailable. This draft is unranked; review it yourself or retry the review.")
+    else:
         reviews = {review.candidate_id: review for review in judged.reviews}
         for candidate in candidates:
             candidate.review = reviews[candidate.id]
@@ -35,10 +43,6 @@ def review_candidates(source, candidates, warnings=None) -> ComparisonResponse:
         selected = max(candidates, key=lambda c: (c.overall_score, c.review.scores.grounding))
         recommended = selected.id
         status = "reviewed"
-    except Exception:
-        # The operation boundary already recorded the safe failure category.
-        selected = candidates[0]
-        warnings.append("Judge review is unavailable. This draft is unranked; review it yourself or retry the review.")
     return ComparisonResponse(
         post=selected.post, selected_candidate_id=selected.id,
         recommended_candidate_id=recommended, candidates=candidates,

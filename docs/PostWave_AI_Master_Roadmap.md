@@ -1,6 +1,8 @@
 # PostWave AI — Master Product & Learning Roadmap
 
-> December 18, 2026. Day 7 implementation and offline functional verification are complete. The approved user-triggered refinement design supersedes the earlier automatic revision proposal. See the [Day 7 closure record](development/day-07.md#batch-5-closure). Day 8 awaits approval.
+> Day 8 complete. Studio streams real generation milestones. Approval, interrupts and checkpoint resumption are demonstrated offline. [Day 8 closure](development/day-08.md#batch-5---closure). Day 9 persistence awaits approval.
+
+> December 18, 2026. Day 7 implementation and offline functional verification are complete. The approved user-triggered refinement design supersedes the earlier automatic revision proposal. See the [Day 7 closure record](development/day-07.md#batch-5-closure). Day 8 subsequently completed; see the closure below.
 
 > December 7, 2026 approved scope update: Day 5 focuses on deterministic evidence/context corrections before any hybrid-model experiment. LangGraph is postponed. Batch 1 is implemented locally for review; Batch 2 is not started. See [Day 5 record](development/day-05.md) and [review register](development/day-05-review-register.md). Historical progress and day schedules below retain their original checkpoint wording.
 
@@ -171,7 +173,7 @@ Learn conditional edges, judge scoring and graph decisions. Integrate existing j
 Completed: evidence-backed diagnostics, six targeted editing intentions, a separate single-attempt refinement graph, and an explicit Studio preview with accept or discard. Manual review remains available. Writing quality and originality remain unevaluated.
 
 ### Day 8 — Human-in-the-loop and streaming
-Learn interrupts, checkpointing, thread IDs, resumption and SSE. Pause for approval, edit/regenerate, resume with feedback, stream actual workflow events and display progress. Deliverable: interactive agentic workflow. Use local checkpointing initially; secure persistence before beta.
+Completed: offline approval, rejection and checkpoint replay with InMemorySaver; production POST SSE with typed milestones, independent writer status and cancellation-aware Studio updates. Production checkpoint storage remains deferred.
 
 ### Day 9 — Persistence
 Learn SQLAlchemy models, sessions, repositories, relationships and migrations. Create users, profiles, drafts and generations tables; SQLite locally; Alembic; draft CRUD and Content Library integration. Deliverable: persistent draft history.
@@ -218,7 +220,7 @@ Invite beta users, record 60–90 second demo, README screenshots, architecture 
 - [x] Day 5 — Deterministic NLP closeout
 - [x] Day 6 — LangGraph parallel generation, evaluation and routing
 - [x] Day 7 — Refinement
-- [ ] Day 8 — Human approval and SSE
+- [x] Day 8 — Human approval and SSE
 - [ ] Day 9 — Persistence
 - [ ] Day 10 — Brand DNA
 - [ ] Day 11 — RAG ingestion

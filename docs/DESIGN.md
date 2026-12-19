@@ -395,3 +395,7 @@ Overview ends with the Honeycomb, composer and suggestions. Studio initially cen
 ## Studio refinement
 
 Place Refine beside Review current draft for a generated candidate. Use the shared focus-contained editorial overlay for the six editorial intentions and the separate revision preview. Keep the editor available during the request and offer cancellation. Accept revision is the preview's primary action. Discard and Escape dismiss the preview. Preserve theme tokens, native focus rings, reduced-motion behavior and scrollable content on short screens.
+
+## Studio generation progress
+
+Place the live stage and Stop waiting action directly below the generation button. Announce stage changes politely. Show independent Gemini and Groq text statuses once writing begins; readiness and unavailability must be legible without color. Use existing theme tokens and disable status transitions for reduced motion. Remove the progress region when the request settles. Keep the editor contents visible throughout regeneration.

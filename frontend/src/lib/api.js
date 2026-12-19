@@ -82,3 +82,110 @@ export function refinePost(input, signal) {
     return data;
   });
 }
+
+export const initialProgress = () => ({
+  workflow: "pending", preparation: "pending", evaluation: "pending",
+  writers: { "draft-a": "pending", "draft-b": "pending" },
+});
+
+function requireEvent(valid) {
+  if (!valid) throw new Error("The generation update could not be read. Your current draft is safe.");
+}
+
+function advance(state, event) {
+  const { type, candidate_id: id, category } = event;
+  const writer = ["writer_started", "writer_failed", "writer_completed"].includes(type);
+  const fields = ["type", "request_id", "seq"];
+  if (writer) fields.push("candidate_id");
+  if (["workflow_failed", "writer_failed"].includes(type)) fields.push("category");
+  if (type === "workflow_completed") fields.push("response");
+  requireEvent(Object.keys(event).length === fields.length && fields.every(key => Object.hasOwn(event, key)));
+  if (state.workflow === "pending") {
+    requireEvent(type === "workflow_started");
+    return { ...state, workflow: "running" };
+  }
+  requireEvent(state.workflow === "running");
+  if (type === "workflow_failed") {
+    requireEvent(["configuration", "generation", "internal"].includes(category));
+    return { ...state, workflow: "failed" };
+  }
+  if (type === "preparation_started" || type === "preparation_completed") {
+    const starting = type === "preparation_started";
+    requireEvent(state.preparation === (starting ? "pending" : "running"));
+    return { ...state, preparation: starting ? "running" : "completed" };
+  }
+  requireEvent(state.preparation === "completed");
+  if (writer) {
+    requireEvent(id === "draft-a" || id === "draft-b");
+    const status = type.slice("writer_".length);
+    requireEvent(state.writers[id] === (status === "started" ? "pending" : "running"));
+    if (status === "failed") requireEvent(["configuration", "generation"].includes(category));
+    return { ...state, writers: { ...state.writers, [id]: status === "started" ? "running" : status } };
+  }
+  const successful = Object.keys(state.writers).filter(key => state.writers[key] === "completed");
+  requireEvent(successful.length && Object.values(state.writers).every(s => ["completed", "failed"].includes(s)));
+  if (type === "evaluation_started") {
+    requireEvent(state.evaluation === "pending");
+    return { ...state, evaluation: "running" };
+  }
+  if (["evaluation_completed", "evaluation_unavailable"].includes(type)) {
+    requireEvent(state.evaluation === "running");
+    return { ...state, evaluation: type.slice("evaluation_".length) };
+  }
+  requireEvent(type === "workflow_completed" && ["completed", "unavailable"].includes(state.evaluation));
+  const comparison = parseComparison(event.response);
+  requireEvent(comparison.candidates.length === successful.length &&
+    comparison.candidates.every(c => successful.includes(c.id)) &&
+    (comparison.judge_status === "reviewed") === (state.evaluation === "completed"));
+  return { ...state, workflow: "completed" };
+}
+
+// Allows both bounded drafts, the repeated selected draft, reviews and JSON escaping.
+const MAX_FRAME_CHARS = 1024 * 1024;
+
+export async function streamPost(input, signal, onProgress) {
+  const response = await fetch("/api/generate-post/stream", {
+    method: "POST", signal, headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(response.status === 422 ? "Check your writing brief and try again." : "Generation is unavailable.");
+  }
+  const requestId = response.headers.get("x-request-id");
+  if (!requestId || response.headers.get("content-type")?.split(";")[0].trim() !== "text/event-stream" || !response.body) {
+    await response.body?.cancel();
+    throw new Error("The server did not return a generation stream.");
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let pending = "", sequence = 0, result;
+  let state = initialProgress();
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      signal?.throwIfAborted();
+      pending = (pending + decoder.decode(value, { stream: !done })).replace(/\r\n/g, "\n");
+      let boundary;
+      while ((boundary = pending.indexOf("\n\n")) >= 0) {
+        requireEvent(boundary <= MAX_FRAME_CHARS);
+        const frame = pending.slice(0, boundary);
+        pending = pending.slice(boundary + 2);
+        requireEvent(frame.startsWith("data:") && !frame.includes("\n"));
+        let event;
+        try { event = JSON.parse(frame.slice(5)); } catch { requireEvent(false); }
+        requireEvent(event?.request_id === requestId && event.seq === ++sequence);
+        state = advance(state, event);
+        onProgress(state);
+        if (state.workflow === "completed") result = event.response;
+        if (state.workflow === "failed") throw new Error("Generation could not finish. Your current draft is safe.");
+      }
+      requireEvent(pending.length <= MAX_FRAME_CHARS);
+      if (done) break;
+    }
+    if (pending || !result) throw new Error("Generation ended before a complete result arrived.");
+    return result;
+  } finally {
+    try { await reader.cancel(); } finally { reader.releaseLock(); }
+  }
+}
