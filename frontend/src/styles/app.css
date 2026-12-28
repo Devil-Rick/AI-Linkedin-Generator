@@ -50,7 +50,7 @@ input[type=file]:disabled { opacity: .5; }
 input::file-selector-button:active { background: rgb(var(--color-sidebar)); }
 .help { @apply caption-5; color: rgb(var(--color-muted)); margin-top: var(--space-100); max-width: 75ch; }
 .centered { text-align: center; }
-.thumbnails { display: flex; gap: var(--space-100); margin-top: var(--space-100); }
+.thumbnails { display: flex; flex-wrap: wrap; gap: var(--space-100); margin-top: var(--space-100); }
 .thumbnails > div { position: relative; }
 .thumbnails img { width: 80px; height: 80px; object-fit: cover; border-radius: var(--radius-control); }
 .thumbnails button { position: absolute; top: 0; right: 0; background: rgb(var(--color-elevated)); }
@@ -70,7 +70,7 @@ input::file-selector-button:active { background: rgb(var(--color-sidebar)); }
 .preview-images { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-50); }
 .preview-images img { width: 100%; height: 192px; object-fit: cover; }
 .preview-images img:only-child { grid-column: 1/-1; height: auto; max-height: 320px; }
-.social-actions { margin: 0 var(--space-300); padding: var(--space-200) 0; display: flex; justify-content: space-between; gap: var(--space-75); color: rgb(var(--color-muted)); @apply caption-5; }
+.social-actions { margin: 0 var(--space-300); padding: var(--space-200) 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-75); color: rgb(var(--color-muted)); @apply caption-5; }
 .social-actions span { display: flex; align-items: center; gap: var(--space-75); }
 .editor { margin-top: var(--space-300); }
 .editor-heading, .editor-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-100); }

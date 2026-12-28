@@ -2,7 +2,10 @@
 .studio-content .studio-heading { display: flex; justify-content: space-between; align-items: start; gap: 24px; padding: 8px 0 32px; border-bottom: 1px solid rgb(var(--color-border)); margin-bottom: 32px; }
 .studio-heading h1, .planned-copy h1 { font-size: 30px; line-height: 36px; font-weight: 450; letter-spacing: -.035em; }
 .studio-heading p { margin-top: 8px; color: rgb(var(--color-muted)); }
-.studio-content .workspace { gap: 48px; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+.studio-content .workspace { gap: clamp(24px, 3vw, 48px); }
+.studio-content .workspace--results {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
 .studio-content:has(.workspace--brief) { max-width: 880px; margin: 0 auto; }
 .studio-content .workspace--brief { display: block; }
 .studio-content:has(.workspace--brief) .studio-heading { border: 0; padding-bottom: 0; margin-bottom: 28px; }
@@ -25,12 +28,15 @@
 .studio-content .editor textarea { min-height: 192px; line-height: 1.7; }
 .studio-content .generate { margin-top: 24px; }
 .studio-content .judge-panel { margin-top: 48px; padding-top: 32px; }
-.studio-content .candidate-grid { gap: 24px; }
+.studio-content .candidate-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 24px;
+}
 .studio-content .candidate-card { background: transparent; border: 0; padding: 28px; }
 .studio-content .candidate-card .candidate-heading { font-size: 18px; }
 .studio-content .candidate-heading > span { font-size: 14px; color: rgb(var(--color-muted)); }
 .studio-content .review-details { padding: 24px 0; border-top: 1px solid rgb(var(--color-border)); }
-.studio-content .score-grid { gap: 0; border-top: 1px solid rgb(var(--color-border)); border-bottom: 1px solid rgb(var(--color-border)); }
+.studio-content .score-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: 0; border-top: 1px solid rgb(var(--color-border)); border-bottom: 1px solid rgb(var(--color-border)); }
 .studio-content .score-grid > div { padding: 20px 16px 20px 0; }
 .studio-content .score-grid dd { font-size: 28px; font-weight: 450; }
 .studio-content .judge-warning { padding: 16px; }
