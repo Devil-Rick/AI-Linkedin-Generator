@@ -1,12 +1,55 @@
 name: postwave
 
+x-db-settings: &db-settings
+  POSTGRES_USER: "${POSTGRES_USER:-postwave}"
+  POSTGRES_DB: "${POSTGRES_DB:-postwave}"
+  POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the local .env}"
+
 services:
+  db:
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    environment: *db-settings
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks: [database]
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  migrate:
+    image: postwave-backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["python", "-m", "alembic", "-c", "backend/alembic.ini", "upgrade", "head"]
+    environment: *db-settings
+    networks: [database]
+    volumes:
+      - ./backend:/app/backend:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
   backend:
+    networks: [default, database]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
     build:
       context: .
       dockerfile: backend/Dockerfile
     init: true
     environment:
+      <<: *db-settings
+      POSTGRES_HOST: db
+      POSTWAVE_LOCAL_DRAFTS: "1"
       GEMINI_API_KEY: "${GEMINI_API_KEY-}"
       Gemini_API_Key: "${Gemini_API_Key-}"
       GROQ_API_KEY: "${GROQ_API_KEY-}"
@@ -46,3 +89,8 @@ services:
 
 volumes:
   frontend_node_modules:
+  postgres_data:
+
+networks:
+  database:
+    internal: true

@@ -399,3 +399,13 @@ Place Refine beside Review current draft for a generated candidate. Use the shar
 ## Studio generation progress
 
 Place the live stage and Stop waiting action directly below the generation button. Announce stage changes politely. Show independent Gemini and Groq text statuses once writing begins; readiness and unavailability must be legible without color. Use existing theme tokens and disable status transitions for reduced motion. Remove the progress region when the request settles. Keep the editor contents visible throughout regeneration.
+
+## Draft Library and explicit saving
+
+The Library uses a searchable editorial list. Lead with the title and writing preview; place modification time and the persisted review status below them. Keep Open in Studio, Rename and Delete visible. On narrow screens move the action group below the preview. Use the shared theme tokens, controls and native modal. Page changes require no entrance animation. Show pagination only when another page exists.
+
+Studio keeps Save draft and its status beside Start fresh. Saved acknowledges the exact submitted editor and form. An unfinished request says Saving; newer local edits remain Unsaved. On conflict preserve local text and offer Copy local text or a guarded Open latest saved version. Replacing unsaved work offers Save changes, Continue without saving and Cancel. Ordinary navigation preserves the session. Preview images stay in the tab.
+
+## Studio revision history
+
+Show History beside Save draft for saved sessions. Use the existing native editorial dialog and focus return. Show newest revisions first with local timestamps, change type and a current marker. Selecting a row opens a read-only preview. Confirm restore is the only write action. Call out unsaved edits before confirmation. Keep the text scrollable on narrow screens and surface failures within the dialog.

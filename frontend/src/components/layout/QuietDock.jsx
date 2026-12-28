@@ -30,7 +30,7 @@ export default memo(function QuietDock() {
       const Tag = index === 0 ? Link : NavLink;
       return <div className="dock-slot" key={label}>
         {(index === 1 || index === 8) && <span className="dock-separator" />}
-        <Tag to={path} {...(index ? { end: true } : {})} className={`dock-link ${index === 0 ? "dock-new" : ""}`} aria-label={label} data-engaged={engaged === index || undefined}
+        <Tag to={path} {...(index ? { end: true } : { state: { newDraft: true } })} className={`dock-link ${index === 0 ? "dock-new" : ""}`} aria-label={label} data-engaged={engaged === index || undefined}
           onPointerEnter={event => { if (event.pointerType === "mouse" && matchMedia("(hover:hover) and (pointer:fine)").matches) { delete document.documentElement.dataset.inputMode; reveal(index); } }}
           onFocus={event => { if (event.currentTarget.matches(":focus-visible")) reveal(index); }} onClick={() => setEngaged(null)}>
           <Icon size={20} strokeWidth={1.5} aria-hidden="true" /><span className="dock-label" aria-hidden="true">{label}</span>

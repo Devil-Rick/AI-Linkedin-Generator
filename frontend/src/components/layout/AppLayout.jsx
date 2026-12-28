@@ -57,9 +57,9 @@ export default function AppLayout() {
     <QuietDock />
     <div className="shell-body"><Header onSearch={() => { setMobileOpen(false); setSearchOpen(true); }} />
       <main id="main-content" ref={main} tabIndex={-1} className="shell-main">
-        <div hidden={pathname !== "/studio"}><App session={session} /></div>
+        <div hidden={pathname !== "/studio" && pathname !== "/library"}><App session={session} /></div>
         <div hidden={pathname !== "/"}><Overview session={session} /></div>
-        <Routes><Route path="/studio" element={null} /><Route path="/" element={null} /><Route path="/settings" element={<Appearance />} />{navigation.filter(item => !["/studio", "/", "/settings"].includes(item.path)).map(item => <Route key={item.path} path={item.path} element={<PlannedPage page={item} />} />)}<Route path="*" element={<PlannedPage />} /></Routes>
+        <Routes><Route path="/library" element={null}/><Route path="/studio" element={null} /><Route path="/" element={null} /><Route path="/settings" element={<Appearance />} />{navigation.filter(item => !["/library", "/studio", "/", "/settings"].includes(item.path)).map(item => <Route key={item.path} path={item.path} element={<PlannedPage page={item} />} />)}<Route path="*" element={<PlannedPage />} /></Routes>
       </main>
     </div>
     <MobileNavigation open={mobileOpen} onOpen={() => setMobileOpen(true)} onClose={() => setMobileOpen(false)} />

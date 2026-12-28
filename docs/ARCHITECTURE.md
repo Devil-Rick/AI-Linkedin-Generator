@@ -133,7 +133,7 @@ Posts remain bounded to 12,000 characters; structured judge JSON is bounded to 4
 BrowserRouter -> AppLayout shared shell -> mounted Overview and Studio, functional Appearance and five
 planned routes. useStudioSession owns shared in-memory values; Studio owns request
 lifecycle refs. Brief transfer validates/confirms and changes only idea, never calls
-providers. LocalStorage contains the theme and precision cursor preferences. No persistent draft store.
+providers. LocalStorage contains the theme and precision cursor preferences. Explicit saves use PostgreSQL as described below.
 Native dialogs own modal focus; a hidden opener falls back to main on closure.
 Command selection scrolls into view; keyboard input suppresses decorative motion.
 
@@ -204,3 +204,11 @@ Studio sends a validated JSON brief in a POST body through Vite's /api proxy to 
 Preparation and synchronous parallel writer nodes produce custom milestones during execution. The async consumer assigns request-local sequence numbers and filters state updates to the validated comparison. The join preserves candidate order independent of arrival order. Each writer gets one attempt; one or two surviving drafts use one native Judge attempt. Zero drafts skip evaluation. Classified Judge failures preserve unranked drafts; unexpected defects fail the run. Terminal success alone carries draft content.
 
 The browser decodes UTF-8 incrementally, validates each event against its request and preceding state, and commits the comparison after clean EOF if the operation still owns Studio. The frame limit is 1,048,576 UTF-16 code units. Reader cancellation, HTTP iterator closure and graph iterator closure release asynchronous resources. Synchronous provider calls already in flight can continue. There is no automatic replay. SSE reports workflow milestones, not generated tokens; earlier feedback improves perceived responsiveness without shortening provider execution. Checkpointing, interrupts and thread resumption are confined to the offline example.
+
+## Day 9 local persistence
+
+Studio and Library call /api/drafts through loopback Vite. FastAPI validates the local workspace boundary and typed payloads. Synchronous handlers inject a request-scoped Session. The service owns one transaction per operation. Repository statements use the shared bounded engine pool and Psycopg over db:5432. Compose waits for database health and migration success. Alembic owns schema evolution. Database work is independent of provider workflows and LangGraph.
+
+Drafts own original candidates, saved revisions and exact-text review snapshots. A retry key plus an initial payload digest protects creation. Conditional writes check the expected draft version. Revision numbers track writing changes independently of title and review updates. A restore locks the draft, verifies its version and the revision's parent, copies the writing snapshot and appends a revision in one transaction. Identical state is a no-op. Matching feedback requires equal text, source, style and audience. All child rows cascade on draft deletion. See the [schema and migration record](development/day-09.md).
+
+The local bootstrap role needs least-privilege replacement before shared deployment. Authenticate users, assign existing drafts explicitly and enforce owner scoping on every parent and child operation before remote access. Local-only access, browser-only images and deferred autosave and production checkpointing remain the operating boundaries.

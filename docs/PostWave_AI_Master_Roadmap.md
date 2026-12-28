@@ -1,6 +1,6 @@
 # PostWave AI — Master Product & Learning Roadmap
 
-> Day 8 complete. Studio streams real generation milestones. Approval, interrupts and checkpoint resumption are demonstrated offline. [Day 8 closure](development/day-08.md#batch-5---closure). Day 9 persistence awaits approval.
+> Day 8 complete. Studio streams real generation milestones. Approval, interrupts and checkpoint resumption are demonstrated offline. [Day 8 closure](development/day-08.md#batch-5---closure). Day 9 local PostgreSQL persistence is complete. See the [closure record](development/day-09.md). Day 10 awaits approval.
 
 > December 18, 2026. Day 7 implementation and offline functional verification are complete. The approved user-triggered refinement design supersedes the earlier automatic revision proposal. See the [Day 7 closure record](development/day-07.md#batch-5-closure). Day 8 subsequently completed; see the closure below.
 
@@ -101,7 +101,7 @@ Overview example recommendations: what I learned building an AI agent; three les
 
 ## 4. Architecture and stack
 
-Modular monolith, not microservices. Preserve existing provider services and contracts; migrate incrementally. React + TypeScript (retain existing language where migration is unnecessary), Tailwind + shadcn/ui, Lucide React, TanStack Query for server state; FastAPI, Pydantic, LangChain, LangGraph, SQLAlchemy, Alembic, SQLite locally and PostgreSQL before external beta, Chroma initially (Qdrant alternative), Gemini embeddings or equivalent, SSE, LangSmith with redaction, Pytest and existing frontend tests. Provider adapters for Gemini/Groq; no mandatory gateway. Shared persistence and providers are services within the architecture, not independent microservices.
+Modular monolith, not microservices. Preserve existing provider services and contracts; migrate incrementally. React + TypeScript (retain existing language where migration is unnecessary), Tailwind + shadcn/ui, Lucide React, TanStack Query for server state; FastAPI, Pydantic, LangChain, LangGraph, SQLAlchemy, Alembic, PostgreSQL locally and before external beta, Chroma initially (Qdrant alternative), Gemini embeddings or equivalent, SSE, LangSmith with redaction, Pytest and existing frontend tests. Provider adapters for Gemini/Groq; no mandatory gateway. Shared persistence and providers are services within the architecture, not independent microservices.
 
 ```mermaid
 flowchart TD
@@ -176,7 +176,7 @@ Completed: evidence-backed diagnostics, six targeted editing intentions, a separ
 Completed: offline approval, rejection and checkpoint replay with InMemorySaver; production POST SSE with typed milestones, independent writer status and cancellation-aware Studio updates. Production checkpoint storage remains deferred.
 
 ### Day 9 — Persistence
-Learn SQLAlchemy models, sessions, repositories, relationships and migrations. Create users, profiles, drafts and generations tables; SQLite locally; Alembic; draft CRUD and Content Library integration. Deliverable: persistent draft history.
+Completed with PostgreSQL replacing planned SQLite. SQLAlchemy, Alembic, draft CRUD, explicit Studio saving, Draft Library and append-only restoration are in place. Authenticated ownership is deferred. Day 10 covers Brand DNA.
 
 ### Day 10 — Brand DNA
 Learn context engineering and structured preferences. Build onboarding, capture role/industry/goals/audience/voice/content pillars, analyze optional writing samples, inject relevant brand context. Deliverable: personalized posts, editable profile.
@@ -221,7 +221,7 @@ Invite beta users, record 60–90 second demo, README screenshots, architecture 
 - [x] Day 6 — LangGraph parallel generation, evaluation and routing
 - [x] Day 7 — Refinement
 - [x] Day 8 — Human approval and SSE
-- [ ] Day 9 — Persistence
+- [x] Day 9 — Persistence
 - [ ] Day 10 — Brand DNA
 - [ ] Day 11 — RAG ingestion
 - [ ] Day 12 — RAG retrieval

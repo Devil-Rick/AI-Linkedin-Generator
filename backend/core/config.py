@@ -32,3 +32,19 @@ def api_key(provider: str) -> str:
     if not key or not key.strip():
         raise ConfigurationError(f"Missing {provider.title()} API key")
     return key
+
+
+def database_url():
+    from sqlalchemy import URL
+
+    password = os.getenv("POSTGRES_PASSWORD")
+    if not password:
+        raise ConfigurationError("Missing PostgreSQL password")
+    return URL.create(
+        "postgresql+psycopg",
+        username=os.getenv("POSTGRES_USER", "postwave"),
+        password=password,
+        host=os.getenv("POSTGRES_HOST", "db"),
+        port=5432,
+        database=os.getenv("POSTGRES_DB", "postwave"),
+    )

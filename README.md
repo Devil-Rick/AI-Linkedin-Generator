@@ -8,9 +8,15 @@ In Studio, choose **Refine** beside the current editor, select an intention, the
 
 Studio now reports preparation, each writer's progress, and evaluation as they happen. Stop waiting preserves the editor; a running provider call can still finish. The existing JSON generation endpoint remains available. See the [Day 8 closure](docs/development/day-08.md#batch-5---closure) and [learning walkthrough](docs/development/day-08-learning-summary.md).
 
+## Local draft storage
+
+Choose **Save draft** in Studio. **Draft Library** supports search, reopen, rename and confirmed deletion. **History** previews saved revisions. Confirming restore appends changed writing state and preserves later history. These operations require no AI keys. Image previews stay in the tab. Autosave is deferred.
+
+Compose starts PostgreSQL 16 Alpine on an internal network and runs Alembic before FastAPI. Inspect the installed revision with `docker compose exec -T backend python -m alembic -c backend/alembic.ini current`. The named postgres_data volume survives ordinary restarts. Keep the application on loopback. All local clients share one workspace. Authentication, ownership checks and a restricted database role are prerequisites for sharing. See the [Day 9 record](docs/development/day-09.md) and [learning guide](docs/development/day-09-learning-summary.md).
+
 ## Docker development (recommended)
 
-Requires Docker Desktop running Linux containers. From the repository root:
+Requires Docker Desktop running Linux containers. Before first startup, create a local `.env` from `.env.example` if needed. Set a unique nonempty POSTGRES_PASSWORD and retain it with the database volume. Run these commands from the repository root.
 
 ```powershell
 docker compose up --build -d
@@ -18,10 +24,7 @@ docker compose ps
 ```
 
 Open http://localhost:5173. No Windows Node/npm installation or Python virtual
-environment is required. Both services start without credentials; generation
-requires provider settings. When ready, copy `.env.example` to `.env` and edit
-it locally, then run `docker compose up -d` to recreate the backend with the new
-settings. Do not put provider keys in frontend environment files.
+environment is required. Provider settings are optional for saving and browsing. Configure them in the local backend environment for AI features.
 
 Only Vite is published, at `127.0.0.1:5173`; FastAPI is reachable through Vite's
 `/api` proxy and Docker networking. OpenAPI JSON is available at
@@ -47,7 +50,7 @@ configuration, dependency management, security, tooling and actual verification.
 
 ## Optional native setup
 
-Requires Node.js 22.12+ and Python 3.11+. From the repository root:
+Requires Node.js 22.12+ and Python 3.11+. Before first startup, create a local `.env` from `.env.example` if needed. Set a unique nonempty POSTGRES_PASSWORD and retain it with the database volume. Run these commands from the repository root.
 
 ```powershell
 npm --prefix frontend ci
@@ -92,7 +95,7 @@ Backend tests mock the provider and do not spend API credits. See [testing](docs
 
 Build with npm --prefix frontend run build. Serve frontend/dist through a web server and proxy /api/* to the backend with the /api prefix removed. Vite's development proxy is not a production deployment. Bind the backend privately, use HTTPS, and add authentication, rate limits and spend controls before exposing generation publicly.
 
-Drafts and images are held in memory and disappear on refresh or Start fresh. Images stay in the browser and are not sent to Gemini. Idea, audience and style are sent to Gemini and Groq when Generate & compare is selected. Gemini also receives both drafts for judging. Review current draft sends the current text and brief to Gemini. Generation uses up to three provider calls; re-review uses one. Verify generated claims before sharing.
+Save draft stores text and writing context in local PostgreSQL. Unsaved changes and image previews expire on refresh. Images stay in the browser and are not sent to Gemini. Idea, audience and style are sent to Gemini and Groq when Generate & compare is selected. Gemini also receives both drafts for judging. Review current draft sends the current text and brief to Gemini. Generation uses up to three provider calls; re-review uses one. Verify generated claims before sharing.
 
 ## Compare and improve
 Gemini and Groq run independent LangChain writer pipelines. A native Gemini Judge reviews the accepted drafts. Follow one Studio submission in the [Day 4 learning guide](docs/development/day-04-learning-summary.md#walk-through-a-studio-request).
@@ -110,10 +113,10 @@ Overview at / uses the Precision Honeycomb workspace, a safe quick brief, five w
 suggestions. AI Studio at /studio generates, compares,
 edits, reviews and copies drafts. The Quiet Dock becomes bottom navigation on narrow
 or short screens. Settings at /settings provides working Appearance controls:
-Midnight Steel (default) and Warm Obsidian. Only this theme preference is persisted.
+Midnight Steel (default) and Warm Obsidian. Theme and cursor preferences are browser-local.
 Brand DNA, Knowledge Base, Planner, Library and Analytics remain planned pages.
 
-Navigation and theme changes preserve work in the current tab; refresh does not.
+Navigation preserves the editor. Refreshing a saved Studio URL loads the last committed state.
 No account, database, publishing, or saved-draft functionality is implied.
 See [final design](docs/DESIGN.md), [Day 2 closure report](docs/development/day-02.md#phase-d-final-review-and-day-2-closure),
 and [consolidated learning summary](docs/development/day-02-learning-summary.md).

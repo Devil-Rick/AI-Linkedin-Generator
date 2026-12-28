@@ -1,0 +1,14 @@
+.draft-library {max-width:70rem; margin-inline:auto; padding:clamp(20px,4vw,60px); color:rgb(var(--color-text));}
+.draft-library h1 {font-size:clamp(2rem,4vw,3rem); letter-spacing:-.045em; margin:0 0 24px;}
+.library-search {display:flex; align-items:center; gap:12px; max-width:36rem; border:1px solid rgb(var(--color-control-border)); border-radius:8px; padding:10px 14px; margin-bottom:24px; color:rgb(var(--color-muted));}
+.library-search input {background:transparent; color:inherit; border:0; width:100%; font:inherit;}
+.library-row {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:24px; padding:22px 0; border-top:1px solid rgb(var(--color-border));}
+.library-row h2 {font-size:1.125rem; letter-spacing:-.02em; overflow-wrap:anywhere;}
+.library-row p {margin:6px 0 10px; line-height:1.5; overflow-wrap:anywhere; color:rgb(var(--color-muted));}
+.library-row small,.save-indicator {color:rgb(var(--color-subtle));font-size:.8rem;}
+.library-actions,.save-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+.draft-library nav {margin:16px 0;display:flex;align-items:center;gap:12px;}
+@media(max-width:760px){.library-row{grid-template-columns:1fr;gap:12px}.studio-heading{flex-wrap:wrap}.save-actions{justify-content:flex-start}}
+.draft-history { max-height: 80dvh; overflow-y: auto; overflow-wrap: anywhere; }
+.draft-history > .ui-button { height: auto; white-space: normal; text-align: left; justify-content: flex-start; }
+.draft-history blockquote { white-space: pre-wrap; max-height: 35dvh; overflow-y: auto; }
