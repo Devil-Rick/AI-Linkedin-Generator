@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from backend.core.exceptions import error_category
 from backend.core.logging import event, operation
 from backend.schemas.post_request import PostRequest
+from backend.schemas.brand_dna import AppliedStyle
 from backend.schemas.writing_intelligence import Entity, EvidenceIntegrityError
 from backend.services.langchain_foundation import local_execution
 from backend.services.llm_service import LLMService
@@ -24,6 +25,7 @@ class RefinementRequest:
     candidate_id: Literal["draft-a", "draft-b"]
     intention: str
     reviewed: ReviewedDraft | None = None
+    applied_style: AppliedStyle | None = None
 
 
 @dataclass(frozen=True)
@@ -55,7 +57,8 @@ def prepare(state: RefinementState) -> dict:
         event("refinement_analysis_fallback", operation="refinement", category="invalid_analysis_evidence")
         profile = None
     prompt = build_refinement_prompt(request.brief, request.editor, request.intention,
-                                     profile=profile, report=report, reviewed=request.reviewed)
+                                     profile=profile, report=report, reviewed=request.reviewed,
+                                     applied=request.applied_style)
     return {"prompt": prompt, **({"source_entities": profile.entities} if profile is not None else {})}
 
 

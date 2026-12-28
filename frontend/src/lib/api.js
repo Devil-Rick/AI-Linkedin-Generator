@@ -46,6 +46,12 @@ export function parseComparison(data) {
   return data;
 }
 
+function checkBrandAvailability(response) {
+  if (response.headers?.get?.("x-brand-dna") === "unavailable") {
+    throw Object.assign(new Error("Brand DNA is unavailable. Turn it off to continue."), { brandUnavailable: true });
+  }
+}
+
 async function request(path, input, signal, parse = parseComparison) {
   const response = await fetch(path, {
     method: "POST", headers: { "Content-Type": "application/json" },
@@ -53,6 +59,7 @@ async function request(path, input, signal, parse = parseComparison) {
   });
   const data = await response.json().catch(() => null);
   if (!response.ok) {
+    checkBrandAvailability(response);
     const detail = data?.detail;
     throw new Error(typeof detail === "string" ? detail :
       Array.isArray(detail) ? detail.map(item => item.msg).join(" ") :
@@ -150,6 +157,7 @@ export async function streamPost(input, signal, onProgress) {
   });
   if (!response.ok) {
     await response.body?.cancel();
+    checkBrandAvailability(response);
     throw new Error(response.status === 422 ? "Check your writing brief and try again." : "Generation is unavailable.");
   }
   const requestId = response.headers.get("x-request-id");

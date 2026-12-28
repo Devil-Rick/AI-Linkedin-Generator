@@ -10,6 +10,7 @@ from backend.core.config import ConfigurationError
 from backend.services.comparison_service import GenerationError
 from backend.workflows.generation.events import Completed, Failed, GenerationEvent, Started, progress_adapter
 from backend.schemas.post_request import PostRequest
+from backend.schemas.brand_dna import AppliedStyle
 from backend.schemas.score_response import ComparisonResponse
 from backend.services.langchain_foundation import local_execution
 from backend.workflows.generation.nodes import (
@@ -42,14 +43,14 @@ def _build_graph():
 generation_graph = _build_graph()
 
 
-async def run_generation(request: PostRequest) -> ComparisonResponse:
+async def run_generation(request: PostRequest, *, brand: AppliedStyle | None = None) -> ComparisonResponse:
     event("generation_started", operation="generation")
     with local_execution():
-        result = await generation_graph.ainvoke({"request": request}, config={"callbacks": []})
+        result = await generation_graph.ainvoke({"request": request, "brand": brand}, config={"callbacks": []})
     return result["response"]
 
 
-async def stream_generation(request: PostRequest) -> AsyncIterator[GenerationEvent]:
+async def stream_generation(request: PostRequest, *, brand: AppliedStyle | None = None) -> AsyncIterator[GenerationEvent]:
     """Consume one graph invocation, projecting only validated public events."""
     correlation = request_id.get() or str(uuid4())
     seq = 1
@@ -59,7 +60,7 @@ async def stream_generation(request: PostRequest) -> AsyncIterator[GenerationEve
     try:
         with local_execution():
             updates = generation_graph.astream(
-                {"request": request}, config={"callbacks": []},
+                {"request": request, "brand": brand}, config={"callbacks": []},
                 stream_mode=["custom", "updates"], output_keys=["response"],
             )
             async with aclosing(updates):

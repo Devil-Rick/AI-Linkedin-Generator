@@ -14,7 +14,7 @@ export default function MobileNavigation({ open, onOpen, onClose }) {
     <Modal open={open} onClose={onClose} label="Your workspace" id="mobile-navigation" className="mobile-dialog">
       <div className="mobile-panel"><div className="mobile-menu-heading"><h2>Your workspace</h2><Button variant="ghost" size="icon" aria-label="Close navigation" onClick={onClose} autoFocus><X size={20} /></Button></div>
         <nav aria-label="All pages"><Link to="/studio" onClick={onClose}><Plus size={20} aria-hidden="true" />New post</Link>
-          {navigation.map(({ path, label, icon: Icon }) => <NavLink key={path} to={path} end onClick={onClose}><Icon size={20} strokeWidth={1.5} aria-hidden="true" />{label}{!["/", "/studio", "/settings"].includes(path) && <small>Planned</small>}</NavLink>)}
+          {navigation.map(({ path, label, icon: Icon }) => <NavLink key={path} to={path} end onClick={onClose}><Icon size={20} strokeWidth={1.5} aria-hidden="true" />{label}{!["/brand-dna", "/", "/studio", "/settings"].includes(path) && <small>Planned</small>}</NavLink>)}
         </nav><p className="mobile-note">Your current work stays in this tab.</p>
       </div>
     </Modal>

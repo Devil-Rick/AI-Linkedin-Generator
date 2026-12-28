@@ -3,6 +3,7 @@ from sqlalchemy import create_engine, pool
 
 from backend.core.config import database_url
 from backend.models.draft import Base
+from backend.models import brand_dna  # Register the profile on shared metadata.
 
 
 def run_migrations():

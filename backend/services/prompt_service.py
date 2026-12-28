@@ -3,6 +3,8 @@ import json
 from dataclasses import dataclass
 
 from backend.schemas.writing_intelligence import WritingIntelligenceProfile
+from backend.schemas.brand_dna import AppliedStyle
+from backend.services.writing_context import GUIDANCE
 
 
 @dataclass(frozen=True)
@@ -85,9 +87,16 @@ ANGLES = {
 class PromptService:
     @staticmethod
     def build_prompts(learning_text: str, style: str, audience: str,
-                      profile: WritingIntelligenceProfile | None) -> tuple[DraftPrompt, DraftPrompt]:
+                      profile: WritingIntelligenceProfile | None, *,
+                      applied: AppliedStyle | None = None) -> tuple[DraftPrompt, DraftPrompt]:
         common = {"requirements": {"style": style, "audience": audience},
                   "source": learning_text}
+        system = SYSTEM
+        if applied:
+            system += GUIDANCE
+            if not applied.style_explicit:
+                del common["requirements"]["style"]
+            common["writing_preferences"] = applied.preferences.model_dump(mode="json", exclude_none=True)
         context = select_context(profile)
         if context:
             common["context"] = context
@@ -97,7 +106,7 @@ class PromptService:
             payload = dict(common)
             if direction and direction.strategy in ANGLES and context:
                 payload["optional_angle"] = ANGLES[direction.strategy]
-            return DraftPrompt(SYSTEM, json.dumps(payload, ensure_ascii=False))
+            return DraftPrompt(system, json.dumps(payload, ensure_ascii=False))
 
         primary = render(plan.primary if plan else None)
         alternative = render(plan.alternative) if plan and plan.alternative else primary

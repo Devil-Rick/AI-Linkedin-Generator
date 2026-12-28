@@ -1,4 +1,4 @@
-import { parseComparison } from "./api";
+import { parseComparison } from "./api.js";
 
 async function request(path, method, body, signal) {
   const response = await fetch("/api/drafts" + path, {

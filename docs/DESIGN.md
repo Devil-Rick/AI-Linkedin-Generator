@@ -241,8 +241,7 @@ in development/day-02.md under Batch 2.
 
 The root route now contains the approved Overview. A split welcome/composer leads
 into five guidance buttons, an asymmetric six-feature navigation grid and actual
-session activity. Studio is available; Brand DNA, Knowledge Base, Planner, Library
-and Analytics remain planned. No fake metrics, user account or saved-history claim.
+session activity. Brand DNA now opens its local writing workspace. See the interaction rules below.
 
 Preserve the Batch 1 neutral palette/Geist and Batch 2 feature colors. Studio is the
 largest feature, Brand has a small voice-mark illustration, Planner/Library are
@@ -409,3 +408,11 @@ Studio keeps Save draft and its status beside Start fresh. Saved acknowledges th
 ## Studio revision history
 
 Show History beside Save draft for saved sessions. Use the existing native editorial dialog and focus return. Show newest revisions first with local timestamps, change type and a current marker. Selecting a row opens a read-only preview. Confirm restore is the only write action. Call out unsaved edits before confirmation. Keep the text scrollable on narrow screens and surface failures within the dialog.
+
+## Brand DNA interaction rules
+
+Use the existing Brand DNA geometric illustration and one editorial workspace. Lead with profile name, activation, tone, length, detail and first-person usage. Group structure, expression controls and optional background under keyboard-operable disclosures. Keep the explicit save action and status together. Save acknowledges only the submitted form. A newer edit remains unsaved. Preserve edits across navigation. A version conflict requires a deliberate reload before discarding edits.
+
+Place optional examples beside preferences on wide screens. Stack them below on narrow screens with a direct jump link. Require permission and explicit analysis. Show per-sample measurements, eligibility and support counts separately from suggestions. Collapse editable samples after sufficient analysis, retain Edit samples and Clear samples, and invalidate observations on edit. Show Accept, Modify and Reject without invented scores. Keep accepted settings removable. A reset dialog explains loss of current settings and retention of historical snapshots.
+
+Use native controls, shared focus handling, restrained 150 ms switch and disclosure transitions, and no added motion under reduced motion. Use the existing Midnight Steel and Warm Obsidian tokens. Studio identifies availability for the next generation separately from the version actually applied to the displayed draft. Retry profile checks only availability. Never replay generation from a retry control.

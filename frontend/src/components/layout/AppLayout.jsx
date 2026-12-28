@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Route, Routes, useLocation } from "react-router";
 import App from "../../App";
+import BrandWorkspace from "../BrandWorkspace";
 import QuietDock from "./QuietDock";
 import Header from "./Header";
 import MobileNavigation from "./MobileNavigation";
@@ -16,6 +17,7 @@ import PrecisionCursor from "./PrecisionCursor";
 
 export default function AppLayout() {
   const session = useStudioSession();
+  const [brandRevision,setBrandRevision] = useState(0);
   const { pathname } = useLocation();
   const page = navigation.find(item => item.path === pathname);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -57,9 +59,10 @@ export default function AppLayout() {
     <QuietDock />
     <div className="shell-body"><Header onSearch={() => { setMobileOpen(false); setSearchOpen(true); }} />
       <main id="main-content" ref={main} tabIndex={-1} className="shell-main">
-        <div hidden={pathname !== "/studio" && pathname !== "/library"}><App session={session} /></div>
+        <div hidden={pathname !== "/studio" && pathname !== "/library"}><App session={session} brandRevision={brandRevision} /></div>
         <div hidden={pathname !== "/"}><Overview session={session} /></div>
-        <Routes><Route path="/library" element={null}/><Route path="/studio" element={null} /><Route path="/" element={null} /><Route path="/settings" element={<Appearance />} />{navigation.filter(item => !["/library", "/studio", "/", "/settings"].includes(item.path)).map(item => <Route key={item.path} path={item.path} element={<PlannedPage page={item} />} />)}<Route path="*" element={<PlannedPage />} /></Routes>
+        <BrandWorkspace active={pathname==="/brand-dna"} onSaved={()=>setBrandRevision(n=>n+1)}/>
+        <Routes><Route path="/brand-dna" element={null}/><Route path="/library" element={null}/><Route path="/studio" element={null} /><Route path="/" element={null} /><Route path="/settings" element={<Appearance />} />{navigation.filter(item => !["/brand-dna", "/library", "/studio", "/", "/settings"].includes(item.path)).map(item => <Route key={item.path} path={item.path} element={<PlannedPage page={item} />} />)}<Route path="*" element={<PlannedPage />} /></Routes>
       </main>
     </div>
     <MobileNavigation open={mobileOpen} onOpen={() => setMobileOpen(true)} onClose={() => setMobileOpen(false)} />

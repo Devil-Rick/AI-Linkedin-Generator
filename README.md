@@ -8,6 +8,16 @@ In Studio, choose **Refine** beside the current editor, select an intention, the
 
 Studio now reports preparation, each writer's progress, and evaluation as they happen. Stop waiting preserves the editor; a running provider call can still finish. The existing JSON generation endpoint remains available. See the [Day 8 closure](docs/development/day-08.md#batch-5---closure) and [learning walkthrough](docs/development/day-08-learning-summary.md).
 
+## Brand DNA
+
+Open **Brand DNA** at `/brand-dna`. Name your profile, choose any writing preferences, turn on personalization and select **Save profile**. All fields except the name can remain unset or off. The local workspace shares one profile. Compose applies Alembic revision `0002` after the existing draft schema.
+
+Optional analysis accepts up to five permission-confirmed examples, 5,000 characters each and 15,000 combined. Only samples you supply are analyzed. The local server returns measurements and suggestions without storing the samples or calling a provider. Accept, modify or reject each suggestion. Save explicitly to apply choices. Clearing samples removes temporary analysis. Unsaved work stays in the current tab during navigation.
+
+Studio can use the saved profile or skip it for a request. Automatic style uses Practical as the fallback. Choosing a style deliberately gives it priority. Writers receive applicable preferences, which can include your chosen expressions. Keep private information out of phrases. Profile background and sample quotations stay out of prompts. Generation retains two parallel writer attempts and at most one Judge call. Refinement uses at most one selected writer without automatic judging.
+
+Disable and save to keep the profile without using it. Reset removes the current profile after confirmation. Previously saved drafts can retain the preferences applied to them. Functional verification does not establish better writing or imitation of an author's voice. See the [Day 10 record](docs/development/day-10.md) and [learning summary](docs/development/day-10-learning-summary.md).
+
 ## Local draft storage
 
 Choose **Save draft** in Studio. **Draft Library** supports search, reopen, rename and confirmed deletion. **History** previews saved revisions. Confirming restore appends changed writing state and preserves later history. These operations require no AI keys. Image previews stay in the tab. Autosave is deferred.
@@ -114,10 +124,10 @@ suggestions. AI Studio at /studio generates, compares,
 edits, reviews and copies drafts. The Quiet Dock becomes bottom navigation on narrow
 or short screens. Settings at /settings provides working Appearance controls:
 Midnight Steel (default) and Warm Obsidian. Theme and cursor preferences are browser-local.
-Brand DNA, Knowledge Base, Planner, Library and Analytics remain planned pages.
+Brand DNA and Draft Library are available locally. Knowledge Base, Planner and Analytics remain planned.
 
 Navigation preserves the editor. Refreshing a saved Studio URL loads the last committed state.
-No account, database, publishing, or saved-draft functionality is implied.
+Local PostgreSQL storage is shared. Account ownership and publishing remain deferred.
 See [final design](docs/DESIGN.md), [Day 2 closure report](docs/development/day-02.md#phase-d-final-review-and-day-2-closure),
 and [consolidated learning summary](docs/development/day-02-learning-summary.md).
 The final local screenshot gallery is http://127.0.0.1:5180/day-02-final/ while the

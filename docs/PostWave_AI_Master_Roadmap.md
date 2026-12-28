@@ -1,6 +1,6 @@
 # PostWave AI — Master Product & Learning Roadmap
 
-> Day 8 complete. Studio streams real generation milestones. Approval, interrupts and checkpoint resumption are demonstrated offline. [Day 8 closure](development/day-08.md#batch-5---closure). Day 9 local PostgreSQL persistence is complete. See the [closure record](development/day-09.md). Day 10 awaits approval.
+> Day 10 implementation and offline integration verification are complete. [Brand DNA closure report](development/day-10.md) and [learning summary](development/day-10-learning-summary.md). Day 11 has not started. Prior milestones include [streaming](development/day-08.md#batch-5---closure) and [local PostgreSQL persistence](development/day-09.md).
 
 > December 18, 2026. Day 7 implementation and offline functional verification are complete. The approved user-triggered refinement design supersedes the earlier automatic revision proposal. See the [Day 7 closure record](development/day-07.md#batch-5-closure). Day 8 subsequently completed; see the closure below.
 
@@ -179,7 +179,7 @@ Completed: offline approval, rejection and checkpoint replay with InMemorySaver;
 Completed with PostgreSQL replacing planned SQLite. SQLAlchemy, Alembic, draft CRUD, explicit Studio saving, Draft Library and append-only restoration are in place. Authenticated ownership is deferred. Day 10 covers Brand DNA.
 
 ### Day 10 — Brand DNA
-Learn context engineering and structured preferences. Build onboarding, capture role/industry/goals/audience/voice/content pillars, analyze optional writing samples, inject relevant brand context. Deliverable: personalized posts, editable profile.
+Implemented an editable local writing profile, optional professional background, permission-based sample analysis and deliberate approval. Only compatible writing choices reach generation and historical refinement. PostgreSQL migration 0002 adds the profile. The synthetic lifecycle demonstrates functional integration. Writing quality and natural voice similarity remain unmeasured.
 
 ### Day 11 — Knowledge and authorized writing-sample ingestion
 Learn loaders, chunking, embeddings, metadata, vector databases and similarity search. Upload PDF/TXT, parse/clean/chunk, embed, store with document/user metadata, delete/reindex. Deliverable: personal knowledge base. Validate uploads; use synthetic data until access controls are ready.
@@ -222,7 +222,7 @@ Invite beta users, record 60–90 second demo, README screenshots, architecture 
 - [x] Day 7 — Refinement
 - [x] Day 8 — Human approval and SSE
 - [x] Day 9 — Persistence
-- [ ] Day 10 — Brand DNA
+- [x] Day 10 — Brand DNA
 - [ ] Day 11 — RAG ingestion
 - [ ] Day 12 — RAG retrieval
 - [ ] Day 13 — Research agent

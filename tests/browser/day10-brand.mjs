@@ -1,0 +1,152 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE);
+const browser = await chromium.launch({channel:"chromium",args:["--no-sandbox"]});
+const base = "http://127.0.0.1:5173";
+const page = await browser.newPage({viewport:{width:1440,height:980}});
+page.setDefaultTimeout(6500);
+const api = page.request;
+const url = base+"/api/brand-dna";
+const get = async () => (await api.get(url)).json();
+const calls = async () => (await api.get(base+"/api/fixture/counts")).json();
+const button = name => page.getByRole("button",{name,exact:true});
+const status = text => page.locator(".dna-bar").getByText(text).waitFor();
+const name = page.locator("#dna-name");
+const tone = page.locator("#dna-tone");
+const save = async version => {
+  await button("Save profile").click();
+  await status("Saved · v"+version);
+};
+const stories = [
+  "I thought the demo was ready. Then I tried it on a borrowed laptop and watched the screen go blank.\n\nI’d tested every button on my own machine, but I hadn't tried a fresh account. Now I start rehearsals with an empty workspace.\n\nWhat do you check before a demo?",
+  "My first code review took an entire afternoon. I kept rewriting each comment because I didn't want to sound harsh.\n\nA teammate showed me how to ask about the decision behind a change. I'm still practicing that habit, and our conversations feel easier.\n\nHow do you approach a difficult review?"
+];
+const errors=[];
+page.on("pageerror",e=>errors.push(e.message));
+const screenshot = async (label, fullPage=false)=>{
+  await page.evaluate(()=>document.fonts.ready);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:"/shots/"+label+".png",fullPage});
+};
+const generate = async ()=>{
+  await page.locator("#idea").fill("I tried moving the network request outside the PostgreSQL transaction. The lock waits dropped in staging, but we haven't measured production yet.");
+  const response = page.waitForResponse(r=>r.url().endsWith("/generate-post/stream"));
+  await button("Generate & compare").click();
+  const events = (await (await response).text()).trim().split("\n\n").map(line=>JSON.parse(line.slice(6)));
+  assert.equal(events.at(-1).type,"workflow_completed");
+  const result = events.at(-1).response;
+  assert.equal(result.judge_status,"reviewed");
+  assert.equal(result.recommended_candidate_id,"draft-a");
+  return result;
+};
+try {
+  const start=await calls();
+  assert.equal(await get(), null, "requires a clean disposable lab");
+  await page.goto(base+"/brand-dna");
+  await name.fill("Engineering notes");
+  await tone.selectOption("direct");
+  await page.getByRole("switch").click();
+  await page.locator("#dna-post_length").selectOption("short");
+  let unblock,started;
+  const hold=new Promise(r=>unblock=r), entered=new Promise(r=>started=r);
+  await page.route(url,async route=>{
+    const response=await route.fetch();started();await hold;await route.fulfill({response});
+  },{times:1});
+  await button("Save profile").click();
+  await entered;
+  assert(await button("Save profile").isDisabled());
+  await page.locator("#dna-detail").selectOption("technical");
+  unblock();
+  await status("Unsaved changes");
+  assert.equal((await get()).explicit.detail,undefined);
+  await save(2);
+  await page.reload();await status("Saved · v2");
+  assert.equal(await tone.inputValue(),"direct");
+  await name.fill("Local edits");
+  const prior=await get();
+  assert.equal((await api.put(url,{data:{id:prior.id,expected_version:2,enabled:false}})).status(),200);
+  await button("Save profile").click();await status("Version conflict");
+  assert.equal(await name.inputValue(),"Local edits");
+  await button("Reload saved profile").click();await button("Cancel").click();
+  assert.equal(await name.inputValue(),"Local edits");
+  await button("Reload saved profile").click();await button("Discard edits and reload").click();
+  await status("Saved · v3");
+  assert(!await page.getByRole("switch").isChecked());
+  await page.getByRole("switch").click();await save(4);
+  const sample = page.locator("#sample-1");
+  await sample.fill("Only a few words.");
+  await page.getByLabel("I have permission",{exact:false}).check();
+  await button("Analyze samples").click();
+  await page.getByText(/Suggestions need two/).waitFor();
+  await sample.fill(stories[0]);
+  await button("Add sample").click();
+  await page.locator("#sample-2").fill(stories[1]);
+  await page.route(url+"/analyze", route=>route.fulfill({status:503}),{times:1});
+  await button("Analyze samples").click(); await page.getByText(/Analysis failed/).waitFor();
+  assert.equal(await sample.inputValue(),stories[0]);
+  await button("Analyze samples").click();
+  await page.locator(".dna-suggestion").first().waitFor();
+  await page.locator(".dna-suggestion").first().getByText("Reject").click();
+  assert.equal(await page.locator(".dna-suggestion").count(),1);
+  await button("Edit samples").click();
+  await sample.fill(stories[0]+" ");
+  assert.equal(await page.locator(".dna-suggestion").count(),0);
+  await button("Analyze samples").click();
+  await page.getByText("First-person usage · Occasional").waitFor();
+  assert.deepEqual((await get()).approved,[]);
+  for(const theme of ["midnight-steel","warm-obsidian"]){
+    await page.evaluate(theme=>{localStorage.setItem("postwave.theme",theme);document.documentElement.dataset.theme=theme;},theme);
+    for(const mobile of [false,true]){
+      await page.setViewportSize(mobile?{width:390,height:844}:{width:1440,height:980});
+      await page.evaluate(()=>scrollTo(0,0));
+      await page.waitForTimeout(230);
+      await screenshot(theme+"-"+(mobile?"mobile":"desktop"));
+      await screenshot(theme+"-"+(mobile?"mobile":"desktop")+"-full",true);
+    }
+  }
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.locator(".dna-suggestion").first().getByText("Modify").click();
+  await page.getByLabel("Change First-person usage").selectOption("frequent");
+  await button("Use choice").click();
+  await button("Accept").click();
+  await save(5);
+  assert.equal((await get()).explicit.first_person,"frequent");
+  assert.equal((await get()).approved[0].field,"ending");
+  assert(!JSON.stringify(await get()).includes("borrowed laptop"));
+  await button("Remove approved Ending style").click();await save(6);
+  assert.deepEqual((await get()).approved,[]);
+  await button("Clear samples").click();
+  await page.setViewportSize({width:1440,height:980});
+  await page.goto(base+"/studio");
+  await page.getByText(/Available for next generation/).waitFor();
+  const result=await generate();
+  assert.equal(result.applied_style.version,6);
+  await page.getByText("Applied to this draft · v6").waitFor();
+  await button("Save draft").click();await page.waitForURL(/draft=/);
+  const draftUrl=base+"/api/drafts/"+new URL(page.url()).searchParams.get("draft");
+  await page.goto(base+"/library");
+  await page.locator(".library-row").first().getByText("Open in Studio").click();
+  await page.getByText("Applied to this draft · v6").waitFor();
+  await button("Refine").click();await button("Make it more concise").click();
+  await button("Accept revision").click();await button("Save draft").click();
+  await page.locator(".save-indicator").filter({hasText:/^Saved$/}).waitFor();
+  await button("History").click();await page.getByText(/^Revision 1 /).click();
+  await button("Confirm restore").click();await page.getByText("Saved revision restored.").waitFor();
+  assert.deepEqual((await (await api.get(draftUrl)).json()).comparison.applied_style,result.applied_style);
+  await page.goto(base+"/studio");
+  await page.getByLabel("Use Brand DNA when available").uncheck();
+  assert.equal((await generate()).applied_style,undefined);
+  await page.goto(base+"/brand-dna");await status("Saved · v6");
+  await button("Reset profile").click();await page.keyboard.press("Escape");
+  assert(await get());
+  await button("Reset profile").click();await button("Confirm reset").click();
+  await status("New profile");
+  assert.equal(await get(),null);
+  assert.deepEqual((await (await api.get(draftUrl)).json()).comparison.applied_style,result.applied_style);
+  assert.deepEqual(await calls(),{gemini:start.gemini+3,groq:start.groq+2,judge:start.judge+2});
+  assert.deepEqual(errors,[]);
+  console.log("Day 10 lifecycle passed. Two SSE runs, two Judge calls, one selected-writer refinement. Both themes at 1440 and 390.");
+} catch(error) {
+  console.error((await page.locator("body").innerText()).slice(-850),errors);
+  throw error;
+} finally {await browser.close();}

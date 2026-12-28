@@ -1,4 +1,5 @@
 from typing import Annotated, Literal
+from backend.schemas.brand_dna import AppliedStyle
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 REVIEW_TEXT_MAX = 1500
@@ -47,6 +48,7 @@ class Candidate(StrictModel):
     overall_score: float | None = None
 
 class ComparisonResponse(StrictModel):
+    applied_style: AppliedStyle | None = Field(None, exclude_if=lambda value: value is None)
     post: str
     selected_candidate_id: str
     recommended_candidate_id: str | None

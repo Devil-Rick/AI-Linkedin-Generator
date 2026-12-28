@@ -88,7 +88,7 @@ def create(session, payload):
             editor_text=payload.editor_text, **form_values(payload.form),
             selected_slot=payload.selected_slot or (comparison.selected_candidate_id if comparison else None),
             generation_brief=payload.generation_brief.model_dump() if comparison else None,
-            comparison_meta=comparison.model_dump(exclude={"post", "candidates"}) if comparison else None,
+            comparison_meta=comparison.model_dump(mode="json", exclude={"post", "candidates"}) if comparison else None,
         ))
         if draft_id is None:
             draft = repo.by_key(session, payload.create_key)

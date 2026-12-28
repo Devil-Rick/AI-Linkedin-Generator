@@ -39,7 +39,7 @@ export default function RefineDraft({ snapshot, reviewed, onAccept, notify }) {
     const timeout = setTimeout(() => ticket.controller.abort(), 60000);
     try {
       const result = await refinePost({ brief: ticket.brief, editor: ticket.editor,
-        candidate_id: ticket.candidate_id, intention, reviewed }, ticket.controller.signal);
+        candidate_id: ticket.candidate_id, intention, reviewed, applied_style: ticket.applied_style }, ticket.controller.signal);
       if (!matches(ticket)) return;
       if (result.status === "preview_available") {
         setRevision({ ticket, result });
@@ -48,10 +48,11 @@ export default function RefineDraft({ snapshot, reviewed, onAccept, notify }) {
         close();
         notify(result.status === "no_change" ? "No change suggested." : "Revision unavailable. Your draft is unchanged.");
       }
-    } catch {
+    } catch (error) {
       if (matches(ticket)) {
         close();
-        notify("Revision unavailable. Your draft is unchanged.");
+        notify(error.brandUnavailable ? "Brand DNA is unavailable. Turn it off to refine. Your draft is unchanged."
+          : "Revision unavailable. Your draft is unchanged.");
       }
     } finally {
       clearTimeout(timeout);

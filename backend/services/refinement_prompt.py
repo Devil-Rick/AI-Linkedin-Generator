@@ -3,6 +3,8 @@ import json
 from dataclasses import dataclass
 
 from backend.schemas.post_request import PostRequest
+from backend.schemas.brand_dna import AppliedStyle
+from backend.services.writing_context import GUIDANCE, select_style
 from backend.schemas.score_response import CandidateReview
 from backend.schemas.writing_intelligence import WritingIntelligenceProfile
 from backend.services.prompt_service import DraftPrompt, select_context
@@ -62,11 +64,19 @@ def _observations(report: DraftReport, source: str, editor: str, intention: str)
 def build_refinement_prompt(brief: PostRequest, editor: str, intention: str, *,
                             profile: WritingIntelligenceProfile | None = None,
                             report: DraftReport | None = None,
-                            reviewed: ReviewedDraft | None = None) -> DraftPrompt:
+                            reviewed: ReviewedDraft | None = None,
+                            applied: AppliedStyle | None = None) -> DraftPrompt:
     if intention not in DIRECTIONS or not editor.strip() or len(editor) > 12000:
         raise ValueError("Invalid refinement intention or editor text")
     source = brief.learning_text
     payload = {"source": source, "editor": editor, "style": brief.style, "audience": brief.audience}
+    system = SYSTEM
+    style = select_style(applied, profile, intention)
+    if style:
+        system += GUIDANCE
+        if not style.style_explicit:
+            del payload["style"]
+        payload["writing_preferences"] = style.preferences.model_dump(mode="json", exclude_none=True)
     if profile is not None and profile.source == source:
         context = select_context(profile)
         # Drop optional context as a unit so preceding_evidence links stay valid.
@@ -79,5 +89,5 @@ def build_refinement_prompt(brief: PostRequest, editor: str, intention: str, *,
     if reviewed is not None and reviewed.editor_text == editor:
         comments = reviewed.review.concerns[:1] + reviewed.review.improvements[:1]
         payload["judge_comments"] = comments
-    return DraftPrompt(SYSTEM + "\nObjective: " + DIRECTIONS[intention],
+    return DraftPrompt(system + "\nObjective: " + DIRECTIONS[intention],
                        json.dumps(payload, ensure_ascii=False))

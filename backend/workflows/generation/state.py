@@ -2,6 +2,7 @@
 from typing import Annotated, Literal, NotRequired, TypedDict
 
 from backend.schemas.post_request import PostRequest
+from backend.schemas.brand_dna import AppliedStyle
 from backend.schemas.score_response import Candidate, ComparisonResponse
 from backend.services.prompt_service import DraftPrompt
 
@@ -27,11 +28,14 @@ def merge_outcomes(current: Outcomes, update: Outcomes) -> Outcomes:
 
 
 class PreparedPrompts(TypedDict):
+    applied_style: NotRequired[AppliedStyle]
     gemini_prompt: DraftPrompt
     groq_prompt: DraftPrompt
 
 
 class GenerationState(TypedDict):
+    brand: NotRequired[AppliedStyle | None]
+    applied_style: NotRequired[AppliedStyle]
     request: PostRequest
     gemini_prompt: NotRequired[DraftPrompt]
     groq_prompt: NotRequired[DraftPrompt]

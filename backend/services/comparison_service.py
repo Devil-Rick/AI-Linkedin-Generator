@@ -6,6 +6,8 @@ from backend.services.nlp_service import analyze_text
 from backend.schemas.score_response import ComparisonResponse
 from backend.services.llm_service import ConfigurationError, LLMService
 from backend.schemas.post_request import PostRequest
+from backend.schemas.brand_dna import AppliedStyle
+from backend.services.writing_context import select_style
 from backend.services.prompt_service import DraftPrompt, PromptService
 from backend.services.score_service import ScoreService
 
@@ -50,6 +52,12 @@ def review_candidates(source, candidates, warnings=None) -> ComparisonResponse:
     )
 
 def prepare_prompts(source: PostRequest) -> tuple[DraftPrompt, DraftPrompt]:
+    primary, alternative, _ = prepare_writing(source, None)
+    return primary, alternative
+
+
+def prepare_writing(source: PostRequest, brand: AppliedStyle | None
+                    ) -> tuple[DraftPrompt, DraftPrompt, AppliedStyle | None]:
     started = perf_counter()
     try:
         profile = analyze_text(source.learning_text)
@@ -63,9 +71,11 @@ def prepare_prompts(source: PostRequest) -> tuple[DraftPrompt, DraftPrompt]:
     outcome = profile.status if profile is not None else "fallback"
     event("nlp_" + outcome, operation="source_analysis", duration_ms=(perf_counter()-started)*1000)
     started = perf_counter()
-    primary, alternative = PromptService.build_prompts(source.learning_text, source.style, source.audience, profile)
+    style = select_style(brand, profile)
+    primary, alternative = PromptService.build_prompts(source.learning_text, source.style, source.audience, profile,
+                                                       **({"applied": style} if style else {}))
     event("prompts_built", operation="prompt_construction", duration_ms=(perf_counter()-started)*1000)
-    return primary, alternative
+    return primary, alternative, style
 
 
 def failure_warning(provider: str, missing_configuration: bool) -> str:

@@ -8,6 +8,7 @@ import DraftLibrary from "./components/DraftLibrary";
 import { briefKey, capture, readDraft, restoreReview } from "./lib/drafts";
 import useDraftStorage from "./lib/useDraftStorage";
 import WorkflowProgress from "./components/studio/WorkflowProgress";
+import BrandStatus from "./components/studio/BrandStatus";
 import RefineDraft from "./components/RefineDraft";
 import JudgePanel from "./components/JudgePanel";
 import PostPreview from "./components/PostPreview";
@@ -19,10 +20,12 @@ const examples = [
   ["A project milestone", "Describe a recent project milestone, the challenge your team solved, and what comes next."],
   ["A fresh perspective", "Describe a common belief in your industry that you disagree with, and explain your perspective."],
 ];
-export default function App({ session }) {
+export default function App({ session, brandRevision }) {
   const { idea, setIdea, style, setStyle, audience, setAudience, post, setPost,
     comparison, setComparison, currentReview, setCurrentReview, images, setImages, busy, setBusy } = session;
   const [selectedId, setSelectedId] = useState(null);
+  const [personalize, setPersonalize] = useState(true);
+  const [styleExplicit, setStyleExplicit] = useState(false);
   const { pathname, state: routeState } = useLocation();
   const navigate = useNavigate();
   const generation = useRef(0);
@@ -75,6 +78,9 @@ export default function App({ session }) {
       reset(preserveImages);
       setRestoredReview(restoreReview(data.current_review));
       setIdea(data.form.learning_text); setAudience(data.form.audience); setStyle(data.form.style);
+      // A later edit to the saved form can differ from the original generation.
+      setStyleExplicit(data.form.style !== data.generation_brief?.style ||
+        (data.comparison?.applied_style?.style_explicit ?? true));
       setPost(data.editor_text); setComparison(original); setCurrentReview(manual); setSelectedId(data.selected_slot);
       storage.adopt(data, JSON.stringify(capture(data.form,data.editor_text,original,data.selected_slot,manual)));
   }
@@ -145,7 +151,8 @@ export default function App({ session }) {
     const timeout = setTimeout(() => controller.abort("timeout"), 120000);
     try {
       const input = { learning_text: idea.trim(), style, audience: audience.trim() };
-      const result = await (reviewOnly ? reviewPost({ ...input, post: post.trim() }, controller.signal) : streamPost(input, controller.signal, next => {
+      const generationInput = { ...input, personalize, style_explicit: styleExplicit };
+      const result = await (reviewOnly ? reviewPost({ ...input, post: post.trim() }, controller.signal) : streamPost(generationInput, controller.signal, next => {
         if (ownsRequest()) setProgress(next);
       }));
       result.sourceKey = briefKey(input);
@@ -186,6 +193,7 @@ export default function App({ session }) {
     if (!preserveImages) { urls.current.forEach(url => URL.revokeObjectURL(url)); urls.current.clear(); setImages([]); }
     setComparison(null); setCurrentReview(null); setSelectedId(null);
     setIdea(""); setPost(""); setStyle("Practical");
+    setStyleExplicit(false);
     setAudience("Founders and small teams"); setError(""); setNotice(""); setBusy(false);
     setTouched({}); setRestoredReview(null);
     setManualEditing(false);
@@ -248,7 +256,21 @@ export default function App({ session }) {
               </Field>
               <div className="field-meta" id="idea-help"><span>At least 10 characters</span><span>{idea.length.toLocaleString()} / 5,000</span></div>
               <div className="inspiration"><p>Need a starting point?</p><div className="example-list">{examples.map(([label,text]) => <Button size="sm" key={label} onClick={() => setIdea(text)}>{label}<ArrowUpRight size={16} aria-hidden="true" /></Button>)}</div></div>
-              <div className="fields"><Field id="style" label="Writing style"><Select id="style" value={style} onChange={e => setStyle(e.target.value)}>{["Practical","Storytelling","Thought leadership","Conversational"].map(value => <option key={value}>{value}</option>)}</Select></Field><Field id="audience" label="Who is it for?" error={audienceError}><Input id="audience" value={audience} maxLength={120} onChange={e => setAudience(e.target.value)} onBlur={() => touch("audience")} error={audienceError} /></Field></div>
+              <div className="fields">
+                <Field id="style" label="Writing style">
+                  <Select id="style" value={styleExplicit ? style : "auto"} onChange={e => {
+                    const automatic = e.target.value === "auto";
+                    setStyleExplicit(!automatic);
+                    setStyle(automatic ? "Practical" : e.target.value);
+                  }}>
+                    <option value="auto">Automatic (Practical fallback)</option>
+                    {["Practical","Storytelling","Thought leadership","Conversational"].map(value => <option key={value}>{value}</option>)}
+                  </Select>
+                </Field>
+                <Field id="audience" label="Who is it for?" error={audienceError}><Input id="audience" value={audience} maxLength={120} onChange={e => setAudience(e.target.value)} onBlur={() => touch("audience")} error={audienceError} /></Field>
+              </div>
+              {pathname==="/studio" && <BrandStatus checked={personalize} onChange={setPersonalize}
+                refresh={brandRevision} generated={!!comparison} applied={comparison?.applied_style}/>}
               <div className="attachment-heading"><span className="attachment-title"><ImagePlus size={16} aria-hidden="true" /> Add preview images</span><span>Optional</span></div>
               <div className="file-control"><Button size="sm" aria-describedby="image-help" onClick={() => fileRef.current?.click()}>Choose Files</Button><span>{images.length ? `${images.length} of 4 images selected` : "No images selected"}</span></div>
               <input ref={fileRef} id="images" type="file" hidden aria-label="Choose preview images" accept="image/jpeg,image/png,image/webp" multiple onChange={upload} />
@@ -268,8 +290,9 @@ export default function App({ session }) {
           <p className="preview-note">An approximate feed preview. Nothing is published automatically.</p>
           <div className="revision-actions">
           {pathname === "/studio" && comparison?.brief && selectedId && !busy && <RefineDraft
-            key={generation.current + "/" + selectedId + "/" + version}
-            snapshot={{ generation: generation.current, version, brief: comparison.brief, candidate_id: selectedId, editor: post }}
+            key={generation.current + "/" + selectedId + "/" + version + "/" + personalize}
+            snapshot={{ generation: generation.current, version, brief: comparison.brief, candidate_id: selectedId, editor: post,
+              applied_style: personalize ? comparison.applied_style : undefined }}
             reviewed={(() => {
               const item = visibleReview ? visibleReview.candidates[0] : selected;
               return !accepted && (visibleReview || comparison).sourceKey === sourceKey && sourceKey === comparison.sourceKey && item?.post === post && item.review

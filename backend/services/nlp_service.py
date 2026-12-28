@@ -23,7 +23,12 @@ def surface(source):
     return _surface(source)[:3]
 
 
-def _surface(source):
+def style_surface(source: str):
+    """Return normalized keys and technical mentions without numeric entities."""
+    return _surface(source, include_numbers=False)
+
+
+def _surface(source, *, include_numbers=True):
     """Extract once; normalized keys live only for the current analysis."""
     def span(start, end):
         return Span(start=start, end=end, text=source[start:end])
@@ -54,7 +59,7 @@ def _surface(source):
                     evidence = span(token.start, next_token.end)
             entities.append(Entity(kind="technology", evidence=evidence))
 
-        if re.fullmatch(r"\d+(?:\.\d+)*", term):
+        if include_numbers and re.fullmatch(r"\d+(?:\.\d+)*", term):
             entities.append(Entity(kind="number", evidence=token))
         if token.text in ".!?。！？…" and (not next_token or next_token.text not in ".!?。！？…"):
             sentences.append(span(tokens[sentence_start].start, token.end))

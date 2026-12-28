@@ -5,7 +5,7 @@ from langgraph.types import StreamWriter
 
 from backend.core.exceptions import error_category
 from backend.schemas.score_response import Candidate, ComparisonResponse
-from backend.services.comparison_service import failure_warning, finish_generation, generate_candidate, prepare_prompts, raise_no_drafts
+from backend.services.comparison_service import failure_warning, finish_generation, generate_candidate, prepare_writing, raise_no_drafts
 from backend.services.llm_service import LLMService
 from backend.services.prompt_service import DraftPrompt
 from backend.workflows.generation.state import CandidateId, GenerationState, Outcomes, PreparedPrompts
@@ -13,9 +13,12 @@ from backend.workflows.generation.state import CandidateId, GenerationState, Out
 
 def prepare(state: GenerationState, writer: StreamWriter = lambda _: None) -> PreparedPrompts:
     writer({"type": "preparation_started"})
-    primary, alternative = prepare_prompts(state["request"])
+    primary, alternative, style = prepare_writing(state["request"], state.get("brand"))
     writer({"type": "preparation_completed"})
-    return {"gemini_prompt": primary, "groq_prompt": alternative}
+    result: PreparedPrompts = {"gemini_prompt": primary, "groq_prompt": alternative}
+    if style:
+        result["applied_style"] = style
+    return result
 
 
 class WriterUpdate(TypedDict):
@@ -71,6 +74,8 @@ def final_response(state: GenerationState, writer: StreamWriter) -> ResponseUpda
             warnings.append(failure_warning(provider, result == "configuration"))
     writer({"type": "evaluation_started"})
     response = finish_generation(state["request"], candidates, warnings)
+    if state.get("applied_style"):
+        response = response.model_copy(update={"applied_style": state["applied_style"]})
     outcome = "evaluation_completed" if response.judge_status == "reviewed" else "evaluation_unavailable"
     writer({"type": outcome})
     return {"response": response}

@@ -6,3 +6,8 @@ class PostRequest(BaseModel):
     learning_text: str = Field(min_length=10, max_length=5000)
     style: Literal["Practical", "Storytelling", "Thought leadership", "Conversational"] = "Practical"
     audience: str = Field(min_length=2, max_length=120)
+
+
+class GenerationInput(PostRequest):
+    personalize: bool = Field(False, strict=True)
+    style_explicit: bool = Field(True, strict=True)
