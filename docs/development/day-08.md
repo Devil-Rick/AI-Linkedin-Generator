@@ -42,10 +42,7 @@ Studio now submits one POST to /api/generate-post/stream. api.js owns byte decod
 
 The focused Docker run passed nine frontend cases. tests/browser/day08-stream.mjs drove Chromium through Vite into the actual FastAPI endpoint. tests/browser/day08_fixture.py replaced provider execution at the service boundary and held a chosen writer until explicit release. Verified both finish orders, partial recovery, unavailable Judge, terminal failure, stop/reset, an old rejection during a newer run, generation, refinement acceptance and manual review. The browser, Vite and fixture backend shared an isolated network namespace with only loopback connectivity.
 
-| Theme | Desktop 1440 x 960 | Mobile 390 x 844 |
-|---|---|---|
-| Midnight Steel | [Desktop](day-08-screenshots/midnight-steel-desktop.png) | [Mobile](day-08-screenshots/midnight-steel-mobile.png) |
-| Warm Obsidian | [Desktop](day-08-screenshots/warm-obsidian-desktop.png) | [Mobile](day-08-screenshots/warm-obsidian-mobile.png) |
+Run `tests/browser/day08-stream.mjs` with the isolated fixture above to regenerate local Midnight Steel and Warm Obsidian captures at 1440 × 960 and 390 × 844 in `docs/development/day-08-screenshots/`.
 
 The Day 8 learning summary explains the reader and ownership checks. DESIGN.md adds only the progress interaction rule. The existing three locally edited stylesheets were preserved. Proposed commit: feat: show live generation progress in Studio. Batch 5 awaits approval.
 
