@@ -27,7 +27,7 @@ export default memo(function Honeycomb({ hasWork }) {
         {/* Native link semantics; this transparent polygon is the hit target.
             Decorative SVG layers never intercept the pointer. */}
         <span className="hex-hit" aria-hidden="true" />
-        <span className="hex-content"><GeometricIllustration kind={kind} /><strong>{title}</strong><small>{central ? "AI Studio →" : kind === "settings" ? "Appearance & preferences" : kind === "brand-dna" ? "Writing preferences" : "Planned"}</small></span>
+        <span className="hex-content"><GeometricIllustration kind={kind} /><strong>{title}</strong><small>{central ? "AI Studio →" : kind === "settings" ? "Appearance & preferences" : kind === "brand-dna" ? "Writing preferences" : kind === "knowledge" ? "Documents & notes" : "Planned"}</small></span>
       </Link>;
     })}
   </section>;

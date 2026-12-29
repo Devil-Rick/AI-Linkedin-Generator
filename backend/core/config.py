@@ -10,6 +10,13 @@ class ConfigurationError(RuntimeError):
     pass
 
 
+def embedding_threads() -> int:
+    value = os.getenv("POSTWAVE_EMBEDDING_THREADS", "2")
+    if value not in {"1", "2"}:
+        raise ConfigurationError("Use one or two embedding threads.")
+    return int(value)
+
+
 def model_for(provider: str) -> str:
     if provider == "gemini":
         return os.getenv("GEMINI_MODEL", "").strip() or "gemini-2.5-flash"

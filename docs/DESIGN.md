@@ -409,6 +409,12 @@ Studio keeps Save draft and its status beside Start fresh. Saved acknowledges th
 
 Show History beside Save draft for saved sessions. Use the existing native editorial dialog and focus return. Show newest revisions first with local timestamps, change type and a current marker. Selecting a row opens a read-only preview. Confirm restore is the only write action. Call out unsaved edits before confirmation. Keep the text scrollable on narrow screens and surface failures within the dialog.
 
+## Knowledge Base interactions
+
+Keep the existing shell, dock and Knowledge honeycomb illustration. Use a single editorial document list and one energized search surface. On mobile reserve space for the floating navigation, stack the scope selector below the question and keep each document’s metadata with its title.
+
+Only Upload file opens the picker. Paste notes opens a separate form. Confirm permission before indexing. Use native dialogs with focus restoration, literal source passages and an explicit confirmation for deletion. Keep the row visible until the server acknowledges deletion. Do not display invented progress or confidence. Restrict motion to brief, interruptible feedback with reduced-motion support.
+
 ## Brand DNA interaction rules
 
 Use the existing Brand DNA geometric illustration and one editorial workspace. Lead with profile name, activation, tone, length, detail and first-person usage. Group structure, expression controls and optional background under keyboard-operable disclosures. Keep the explicit save action and status together. Save acknowledges only the submitted form. A newer edit remains unsaved. Preserve edits across navigation. A version conflict requires a deliberate reload before discarding edits.

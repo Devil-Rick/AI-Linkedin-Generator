@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Route, Routes, useLocation } from "react-router";
 import App from "../../App";
 import BrandWorkspace from "../BrandWorkspace";
+import Knowledge from "../Knowledge";
 import QuietDock from "./QuietDock";
 import Header from "./Header";
 import MobileNavigation from "./MobileNavigation";
@@ -62,7 +63,13 @@ export default function AppLayout() {
         <div hidden={pathname !== "/studio" && pathname !== "/library"}><App session={session} brandRevision={brandRevision} /></div>
         <div hidden={pathname !== "/"}><Overview session={session} /></div>
         <BrandWorkspace active={pathname==="/brand-dna"} onSaved={()=>setBrandRevision(n=>n+1)}/>
-        <Routes><Route path="/brand-dna" element={null}/><Route path="/library" element={null}/><Route path="/studio" element={null} /><Route path="/" element={null} /><Route path="/settings" element={<Appearance />} />{navigation.filter(item => !["/brand-dna", "/library", "/studio", "/", "/settings"].includes(item.path)).map(item => <Route key={item.path} path={item.path} element={<PlannedPage page={item} />} />)}<Route path="*" element={<PlannedPage />} /></Routes>
+        <Routes>
+          <Route path="/knowledge" element={<Knowledge />} />
+          <Route path="/settings" element={<Appearance />} />
+          {["/brand-dna", "/library", "/studio", "/"].map(path => <Route key={path} path={path} element={null} />)}
+          {navigation.filter(item => !["/knowledge", "/brand-dna", "/library", "/studio", "/", "/settings"].includes(item.path)).map(item => <Route key={item.path} path={item.path} element={<PlannedPage page={item} />} />)}
+          <Route path="*" element={<PlannedPage />} />
+        </Routes>
       </main>
     </div>
     <MobileNavigation open={mobileOpen} onOpen={() => setMobileOpen(true)} onClose={() => setMobileOpen(false)} />

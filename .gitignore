@@ -16,3 +16,7 @@ env/
 /docs/development/day-08-screenshots/*.png
 /docs/development/day-09-screenshots/*.png
 /docs/development/day-10-screenshots/*.png
+*.onnx
+*.onnx.data
+/models/minilm/
+/docs/development/day-11-screenshots/

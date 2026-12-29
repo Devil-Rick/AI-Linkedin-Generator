@@ -20,5 +20,8 @@
 **/*.tmp
 **/*.temp
 frontend
+**/*.onnx
+**/*.onnx.data
+models/minilm
 docs
 tests

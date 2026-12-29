@@ -1,5 +1,13 @@
 # Architecture and API
 
+## Day 11 · Local knowledge
+
+The /knowledge route is independently mounted in AppLayout. Its collection request loads metadata only. The browser uses the Vite /api proxy and the local workspace guard. POST /knowledge/documents requires explicit permission, raw bytes and a percent-encoded source filename or note title. Optional X-Document-Title labels an uploaded file independently of its sanitized filename. File access and extraction are bounded. PDF parsing runs in a restricted worker.
+
+Source → normalized document and boundaries → exact structure-v2 WordPiece chunks → offline MiniLM CPU batches → validated unit vectors → one PostgreSQL transaction. Each document owns ordered knowledge_chunks via a cascading foreign key. A unique raw digest prevents duplicate commits. Session scopes end before inference. The process initializes one tokenizer and one ONNX session lazily.
+
+GET /knowledge/documents lists metadata. GET and DELETE /knowledge/documents/{id} operate on one document. POST /knowledge/search embeds the question and ranks compatible vector(384) rows by exact cosine distance, document UUID and ordinal. React requests a 0.30 minimum with optional document filtering. Source text remains literal. Search state is ephemeral. Generation, refinement and Judge workflows do not access the collection. See [Day 11](development/day-11.md) for versions, recovery, API details and limits.
+
 ## Production generation as of Day 6
 
 React Studio posts a validated brief through the Vite proxy. The async FastAPI route awaits run_generation. Each backend process compiles one LangGraph workflow at module import. Each call supplies fresh typed state and inherits the middleware request ID. Source analysis runs once. Independent synchronous LCEL writer nodes use graph-scheduled workers and return ID-keyed outcomes. An explicit join waits for both. Conditional edges route two or one successes to native Gemini review, and zero successes to the existing sanitized failure. The response builder assigns deterministic scores, stable selection and warnings. Manual review calls the same native review service with the edited text.

@@ -1,9 +1,13 @@
 from alembic import context
 from sqlalchemy import create_engine, pool
+from sqlalchemy.dialects.postgresql.base import ischema_names
 
 from backend.core.config import database_url
 from backend.models.draft import Base
 from backend.models import brand_dna  # Register the profile on shared metadata.
+from backend.models import knowledge
+
+ischema_names["vector"] = knowledge.Vector384
 
 
 def run_migrations():

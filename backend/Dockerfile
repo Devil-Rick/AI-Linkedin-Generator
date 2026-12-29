@@ -6,6 +6,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 COPY backend/requirements.txt backend/constraints-docker.txt backend/
 RUN python -m pip install --no-cache-dir -r backend/requirements.txt -c backend/constraints-docker.txt
+COPY backend/requirements-embeddings.lock backend/
+RUN python -m pip install --no-cache-dir --no-deps --only-binary=:all: --require-hashes -r backend/requirements-embeddings.lock && python -m pip check
+ENV OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
 RUN useradd --create-home --uid 10001 appuser
 COPY --chown=appuser:appuser backend/ backend/
 USER appuser

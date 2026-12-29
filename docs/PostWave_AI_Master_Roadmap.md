@@ -1,6 +1,6 @@
 # PostWave AI — Master Product & Learning Roadmap
 
-> Day 10 implementation and offline integration verification are complete. [Brand DNA closure report](development/day-10.md) and [learning summary](development/day-10-learning-summary.md). Day 11 has not started. Prior milestones include [streaming](development/day-08.md#batch-5---closure) and [local PostgreSQL persistence](development/day-09.md).
+> Day 11 Knowledge Base implementation and focused integration verification are complete. Implementation and visuals approved. Day 11 closed. [Day 11 report](development/day-11.md) and [learning guide](development/day-11-learning-summary.md). Earlier milestones include [Brand DNA](development/day-10.md), [streaming](development/day-08.md#batch-5---closure) and [local PostgreSQL persistence](development/day-09.md). Day 12 has not started.
 
 > December 18, 2026. Day 7 implementation and offline functional verification are complete. The approved user-triggered refinement design supersedes the earlier automatic revision proposal. See the [Day 7 closure record](development/day-07.md#batch-5-closure). Day 8 subsequently completed; see the closure below.
 
@@ -182,7 +182,7 @@ Completed with PostgreSQL replacing planned SQLite. SQLAlchemy, Alembic, draft C
 Implemented an editable local writing profile, optional professional background, permission-based sample analysis and deliberate approval. Only compatible writing choices reach generation and historical refinement. PostgreSQL migration 0002 adds the profile. The synthetic lifecycle demonstrates functional integration. Writing quality and natural voice similarity remain unmeasured.
 
 ### Day 11 — Knowledge and authorized writing-sample ingestion
-Learn loaders, chunking, embeddings, metadata, vector databases and similarity search. Upload PDF/TXT, parse/clean/chunk, embed, store with document/user metadata, delete/reindex. Deliverable: personal knowledge base. Validate uploads; use synthetic data until access controls are ready.
+Implemented local TXT, Markdown, text-based PDF and pasted note ingestion with exact MiniLM tokenization, offline ONNX embeddings, PostgreSQL pgvector storage, source-linked semantic search, duplicate handling and confirmed deletion. Use synthetic data until access controls are ready. One shared local workspace. User ownership, automatic re-indexing and Studio retrieval remain deferred.
 
 ### Day 12 — Personalized retrieval and historical similarity
 Compare historical writing where authorized. Learn retrievers, top-k, metadata filtering, context construction and retrieval evaluation. Add retrieval node, fetch relevant experience, inject evidence, show references, test cross-user isolation, compare with/without RAG. Deliverable: grounded personalized content.

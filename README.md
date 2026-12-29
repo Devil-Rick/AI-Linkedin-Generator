@@ -8,6 +8,21 @@ In Studio, choose **Refine** beside the current editor, select an intention, the
 
 Studio now reports preparation, each writer's progress, and evaluation as they happen. Stop waiting preserves the editor; a running provider call can still finish. The existing JSON generation endpoint remains available. See the [Day 8 closure](docs/development/day-08.md#batch-5---closure) and [learning walkthrough](docs/development/day-08-learning-summary.md).
 
+## Knowledge Base
+
+Open [Knowledge Base](http://127.0.0.1:5173/knowledge) to upload a UTF-8 TXT or Markdown file, a text-based PDF, or paste a note. Use authorized material only. Until access controls are available, use synthetic examples. A file may contain up to 5 MiB, 50 PDF pages and 100,000 extracted characters. Scans require prior OCR. Select a row to inspect its metadata or confirm deletion.
+
+Ask a question across the collection or choose one document. Results quote the source and retain headings or PDF page numbers. The interface requests up to five passages with cosine similarity at least 0.30. This provisional cutoff can miss useful passages or admit unrelated ones. Check the quoted evidence. Studio does not use these passages automatically.
+
+PostgreSQL 16.15 with pgvector 0.8.2 stores the collection at Alembic 0003. Before upgrading an existing database, back up the cluster and verify restoration as described in the [Day 11 report](docs/development/day-11.md). For a new local setup, provision the pinned Apache-2.0 MiniLM assets once in Docker before using indexing or search. From the repository root with the usual local environment configured:
+
+```powershell
+docker compose build backend
+docker run --rm --read-only --user 0 -v "${PWD}/scripts/acquire_minilm.py:/app/acquire_minilm.py:ro" -v postwave_minilm_1110a243:/models/minilm postwave-backend python -m acquire_minilm
+```
+
+The provisioning script verifies eight files. Runtime mounts the volume read-only and uses local CPU inference. No hosted fallback, provider key or generation request is needed. See the [learning guide](docs/development/day-11-learning-summary.md).
+
 ## Brand DNA
 
 Open **Brand DNA** at `/brand-dna`. Name your profile, choose any writing preferences, turn on personalization and select **Save profile**. All fields except the name can remain unset or off. The local workspace shares one profile. Compose applies Alembic revision `0002` after the existing draft schema.
@@ -124,7 +139,7 @@ suggestions. AI Studio at /studio generates, compares,
 edits, reviews and copies drafts. The Quiet Dock becomes bottom navigation on narrow
 or short screens. Settings at /settings provides working Appearance controls:
 Midnight Steel (default) and Warm Obsidian. Theme and cursor preferences are browser-local.
-Brand DNA and Draft Library are available locally. Knowledge Base, Planner and Analytics remain planned.
+Brand DNA, Draft Library and Knowledge Base are available locally. Planner and Analytics remain planned.
 
 Navigation preserves the editor. Refreshing a saved Studio URL loads the last committed state.
 Local PostgreSQL storage is shared. Account ownership and publishing remain deferred.

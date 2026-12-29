@@ -7,7 +7,10 @@ x-db-settings: &db-settings
 
 services:
   db:
-    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    image: postwave-pgvector:16.15-0.8.2
+    pull_policy: never
+    build:
+      context: ./docker/pgvector
     environment: *db-settings
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -63,6 +66,7 @@ services:
       LANGCHAIN_HANDLER: "false"
     volumes:
       - ./backend:/app/backend:ro
+      - minilm_1110a243:/models/minilm:ro
       - ./tests:/app/tests:ro
     security_opt:
       - no-new-privileges:true
@@ -88,6 +92,8 @@ services:
       - no-new-privileges:true
 
 volumes:
+  minilm_1110a243:
+    name: postwave_minilm_1110a243
   frontend_node_modules:
   postgres_data:
 
