@@ -10,6 +10,12 @@ Studio now reports preparation, each writer's progress, and evaluation as they h
 
 ## Knowledge Base
 
+**Day 12 closed. DEVELOPMENT PAUSED — DAYS 1–12 LEARNING AND ARCHITECTURE REVIEW.** Start with the [14-module guide](docs/learning/days-01-12-review-guide.md), [application map](docs/ARCHITECTURE.md#day-12-application-map) and [Day 12 record](docs/development/day-12.md).
+
+In [Studio](http://127.0.0.1:5173/studio), **Use Knowledge Base** is off by default. Choose all documents or select at least one. MiniLM search runs locally. Enabling this option authorizes sending selected passages to Gemini and Groq for writing and Gemini for judging. The supporting passages disclosure shows which references were supplied. The author remains responsible for checking facts and attribution.
+
+Saved drafts keep source references without a duplicate knowledge text archive. Reopening checks the original sources locally. Refinement and manual review require separate permission to resend them. Deleted or changed evidence cannot be silently replaced. Deleting a document cannot erase generated prose or prior provider requests. Copy unsaved text before restarting the single backend process. Reopen saved drafts to refresh expired receipts. Use only a trusted local workspace. Authentication, per-user isolation, managed signing keys and public deployment remain deferred.
+
 Open [Knowledge Base](http://127.0.0.1:5173/knowledge) to upload a UTF-8 TXT or Markdown file, a text-based PDF, or paste a note. Use authorized material only. Until access controls are available, use synthetic examples. A file may contain up to 5 MiB, 50 PDF pages and 100,000 extracted characters. Scans require prior OCR. Select a row to inspect its metadata or confirm deletion.
 
 Ask a question across the collection or choose one document. Results quote the source and retain headings or PDF page numbers. The interface requests up to five passages with cosine similarity at least 0.30. This provisional cutoff can miss useful passages or admit unrelated ones. Check the quoted evidence. Studio does not use these passages automatically.

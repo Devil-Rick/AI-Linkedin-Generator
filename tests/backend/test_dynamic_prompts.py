@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from backend.main import app
+from backend.core.exceptions import InvalidStructuredOutput
 from backend.services.nlp_service import analyze_text
 from backend.services.llm_service import LLMService
 from backend.schemas.writing_intelligence import EvidenceIntegrityError
@@ -15,7 +16,7 @@ class DynamicPromptTests(unittest.TestCase):
         def gemini(prompt, **kwargs):
             if kwargs.get("schema"):
                 calls["judge"] = prompt
-                raise ValueError("offline judge")
+                raise InvalidStructuredOutput("offline judge")
             calls["a"] = prompt
             return "First controlled draft."
         def groq(prompt, **kwargs):

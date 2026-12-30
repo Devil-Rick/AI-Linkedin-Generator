@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, TypeAdapter
 
-from backend.schemas.score_response import ComparisonResponse, StrictModel
+from backend.schemas.score_response import GenerationResponse, StrictModel
 from backend.workflows.generation.state import CandidateId
 
 
@@ -13,8 +13,14 @@ class Envelope(StrictModel):
 
 
 class Stage(Envelope):
-    type: Literal["preparation_started", "preparation_completed",
+    type: Literal["retrieval_started", "preparation_started", "preparation_completed",
                   "evaluation_started", "evaluation_completed", "evaluation_unavailable"]
+
+
+class RetrievalCompleted(Envelope):
+    type: Literal["retrieval_completed"]
+    outcome: Literal["empty", "no_relevant_context", "applied", "unavailable"]
+    passage_count: int = Field(strict=True, ge=0, le=3)
 
 
 class Writer(Envelope):
@@ -34,7 +40,7 @@ class Started(Envelope):
 
 class Completed(Envelope):
     type: Literal["workflow_completed"] = "workflow_completed"
-    response: ComparisonResponse
+    response: GenerationResponse
 
 
 class Failed(Envelope):
@@ -42,7 +48,7 @@ class Failed(Envelope):
     category: Literal["configuration", "generation", "internal"]
 
 
-Progress = Annotated[Stage | Writer | WriterFailed, Field(discriminator="type")]
+Progress = Annotated[Stage | RetrievalCompleted | Writer | WriterFailed, Field(discriminator="type")]
 progress_adapter = TypeAdapter(Progress)
-GenerationEvent = Annotated[Stage | Writer | WriterFailed | Started | Completed | Failed,
+GenerationEvent = Annotated[Stage | RetrievalCompleted | Writer | WriterFailed | Started | Completed | Failed,
                             Field(discriminator="type")]

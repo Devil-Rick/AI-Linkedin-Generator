@@ -1,7 +1,8 @@
 from typing import NoReturn
 from time import perf_counter
 from pydantic import ValidationError
-from backend.schemas.writing_intelligence import EvidenceIntegrityError
+from backend.schemas.writing_intelligence import EvidenceIntegrityError, WritingIntelligenceProfile
+from backend.services.knowledge_context import KnowledgeSnapshot
 from backend.services.nlp_service import analyze_text
 from backend.schemas.score_response import ComparisonResponse
 from backend.services.llm_service import ConfigurationError, LLMService
@@ -22,14 +23,14 @@ def generate_candidate(fn, prompt, model, provider):
 class GenerationError(RuntimeError):
     pass
 
-def review_candidates(source, candidates, warnings=None) -> ComparisonResponse:
+def review_candidates(source, candidates, warnings=None, *, evidence="") -> ComparisonResponse:
     warnings = list(warnings or [])
     model = LLMService.judge_model()
     recommended = None
     status = "unavailable"
     try:
         with operation("judge_evaluation", "gemini", model):
-            judged = ScoreService.review(source, candidates, model=model)
+            judged = ScoreService.review(source, candidates, model=model, **({"evidence": evidence} if evidence else {}))
     except Exception as error:
         if error_category(error) == "unexpected_internal_failure":
             raise
@@ -58,6 +59,13 @@ def prepare_prompts(source: PostRequest) -> tuple[DraftPrompt, DraftPrompt]:
 
 def prepare_writing(source: PostRequest, brand: AppliedStyle | None
                     ) -> tuple[DraftPrompt, DraftPrompt, AppliedStyle | None]:
+    profile, style = analyze_writing(source, brand)
+    primary, alternative = render_writing(source, profile, style)
+    return primary, alternative, style
+
+
+def analyze_writing(source: PostRequest, brand: AppliedStyle | None
+                    ) -> tuple[WritingIntelligenceProfile | None, AppliedStyle | None]:
     started = perf_counter()
     try:
         profile = analyze_text(source.learning_text)
@@ -70,12 +78,18 @@ def prepare_writing(source: PostRequest, brand: AppliedStyle | None
         raise
     outcome = profile.status if profile is not None else "fallback"
     event("nlp_" + outcome, operation="source_analysis", duration_ms=(perf_counter()-started)*1000)
+    return profile, select_style(brand, profile)
+
+
+def render_writing(source: PostRequest, profile: WritingIntelligenceProfile | None,
+                   style: AppliedStyle | None, knowledge: KnowledgeSnapshot | None = None
+                   ) -> tuple[DraftPrompt, DraftPrompt]:
     started = perf_counter()
-    style = select_style(brand, profile)
     primary, alternative = PromptService.build_prompts(source.learning_text, source.style, source.audience, profile,
-                                                       **({"applied": style} if style else {}))
+                                                       **({"applied": style} if style else {}),
+                                                       **({"knowledge": knowledge} if knowledge else {}))
     event("prompts_built", operation="prompt_construction", duration_ms=(perf_counter()-started)*1000)
-    return primary, alternative, style
+    return primary, alternative
 
 
 def failure_warning(provider: str, missing_configuration: bool) -> str:
@@ -89,8 +103,8 @@ def raise_no_drafts(all_unconfigured: bool) -> NoReturn:
     raise GenerationError("No drafts available")
 
 
-def finish_generation(source, candidates, warnings) -> ComparisonResponse:
+def finish_generation(source, candidates, warnings, *, evidence="") -> ComparisonResponse:
     if len(candidates) == 1:
         event("partial_generation_recovered", operation="generation")
         warnings.append("Only one draft is available. Its review does not establish a winner across models.")
-    return review_candidates(source, candidates, warnings)
+    return review_candidates(source, candidates, warnings, evidence=evidence)

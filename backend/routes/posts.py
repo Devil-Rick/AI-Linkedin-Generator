@@ -9,7 +9,9 @@ from backend.schemas.post_request import GenerationInput, PostRequest
 from backend.services import brand_profiles
 from backend.services.writing_context import generation_style
 from backend.schemas.review_request import ReviewRequest
-from backend.schemas.score_response import Candidate, ComparisonResponse
+from backend.schemas.score_response import Candidate, ComparisonResponse, GenerationResponse
+from backend.services.knowledge_context import KnowledgeScope
+from backend.services.historical_knowledge import resolve
 from backend.services.comparison_service import GenerationError, review_candidates
 from backend.services.llm_service import ConfigurationError
 
@@ -42,10 +44,20 @@ async def _generation_input(data: GenerationInput, request: Request):
     brief = PostRequest.model_validate(data.model_dump(include=set(PostRequest.model_fields)))
     profile = await _profile(request) if data.personalize else None
     style = generation_style(profile, data) if profile and profile.enabled else None
-    return brief, ({"brand": style} if style else {})
+    options = {"brand": style} if style else {}
+    if data.use_knowledge:
+        try:
+            local_workspace(request)
+            sessions = request.app.state.sessions
+        except HTTPException as exc:
+            if exc.status_code not in (404, 503):
+                raise
+            sessions = None
+        options["scope"] = KnowledgeScope(sessions, data.document_ids)
+    return brief, options
 
 
-@router.post("/generate-post", response_model=ComparisonResponse)
+@router.post("/generate-post", response_model=GenerationResponse)
 async def generate_post(data: GenerationInput, request: Request):
     brief, options = await _generation_input(data, request)
     try:
@@ -82,14 +94,22 @@ async def generate_post_stream(data: GenerationInput, request: Request):
 
 
 @router.post("/review-post", response_model=ComparisonResponse)
-def review_post(data: ReviewRequest):
+def review_post(data: ReviewRequest, request: Request):
+    evidence = ""
+    if data.knowledge:
+        local_workspace(request)
+        evidence, _ = resolve(request.app.state.sessions, data.knowledge, data)
     return review_candidates(data, [
         Candidate(id="edited-draft", provider="user", model="Edited draft", post=data.post)
-    ])
+    ], evidence=evidence)
 
 
 @router.post("/refine", response_model=RefineResponse)
 async def refine(data: RefineInput, request: Request):
+    evidence = ""
+    if data.knowledge:
+        local_workspace(request)
+        evidence, _ = await run_in_threadpool(resolve, request.app.state.sessions, data.knowledge, data.brief)
     style = data.applied_style if data.personalize else None
     if style:
         current = await _profile(request)
@@ -101,6 +121,6 @@ async def refine(data: RefineInput, request: Request):
             and feedback.review.candidate_id in {data.candidate_id, "edited-draft"}):
         reviewed = ReviewedDraft(feedback.editor_text, feedback.review)
     result = await run_refinement(RefinementRequest(data.brief, data.editor, data.candidate_id,
-                                                    data.intention, reviewed, style))
+                                                    data.intention, reviewed, style, evidence))
     return RefineResponse(candidate_id=data.candidate_id, status=result.status,
                           preview=result.preview, warnings=result.warnings)

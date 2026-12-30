@@ -104,6 +104,7 @@ function advance(state, event) {
   const writer = ["writer_started", "writer_failed", "writer_completed"].includes(type);
   const fields = ["type", "request_id", "seq"];
   if (writer) fields.push("candidate_id");
+  if (type === "retrieval_completed") fields.push("outcome", "passage_count");
   if (["workflow_failed", "writer_failed"].includes(type)) fields.push("category");
   if (type === "workflow_completed") fields.push("response");
   requireEvent(Object.keys(event).length === fields.length && fields.every(key => Object.hasOwn(event, key)));
@@ -116,7 +117,19 @@ function advance(state, event) {
     requireEvent(["configuration", "generation", "internal"].includes(category));
     return { ...state, workflow: "failed" };
   }
+  if (type === "retrieval_started" || type === "retrieval_completed") {
+    const starting = type === "retrieval_started";
+    requireEvent(state.preparation === "running" &&
+      state.retrieval === (starting ? undefined : "running"));
+    if (!starting) {
+      const { outcome, passage_count: count } = event;
+      requireEvent(["empty", "no_relevant_context", "applied", "unavailable"].includes(outcome) &&
+        Number.isInteger(count) && count >= 0 && count <= 3 && (count > 0) === (outcome === "applied"));
+    }
+    return { ...state, retrieval: starting ? "running" : "completed" };
+  }
   if (type === "preparation_started" || type === "preparation_completed") {
+    requireEvent(state.retrieval !== "running");
     const starting = type === "preparation_started";
     requireEvent(state.preparation === (starting ? "pending" : "running"));
     return { ...state, preparation: starting ? "running" : "completed" };

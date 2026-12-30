@@ -8,6 +8,8 @@ export default function WorkflowProgress({ progress, onCancel }) {
   const writing = Object.values(writers).some(value => value !== "pending");
   let heading = "Starting generation";
   if (preparation === "running") heading = "Understanding your experience";
+  if (progress.retrieval === "running") heading = "Searching for relevant knowledge";
+  if (preparation === "running" && progress.retrieval === "completed") heading = "Preparing writer prompts";
   if (preparation === "completed") heading = "Writing instructions ready";
   if (writing) heading = "Generating drafts";
   if (evaluation === "running") heading = "Evaluating available drafts";

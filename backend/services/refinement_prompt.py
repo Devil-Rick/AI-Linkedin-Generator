@@ -7,7 +7,7 @@ from backend.schemas.brand_dna import AppliedStyle
 from backend.services.writing_context import GUIDANCE, select_style
 from backend.schemas.score_response import CandidateReview
 from backend.schemas.writing_intelligence import WritingIntelligenceProfile
-from backend.services.prompt_service import DraftPrompt, select_context
+from backend.services.prompt_service import DraftPrompt, REFERENCE_RULES, select_context
 from backend.services.writing_quality import DraftReport
 
 
@@ -65,7 +65,7 @@ def build_refinement_prompt(brief: PostRequest, editor: str, intention: str, *,
                             profile: WritingIntelligenceProfile | None = None,
                             report: DraftReport | None = None,
                             reviewed: ReviewedDraft | None = None,
-                            applied: AppliedStyle | None = None) -> DraftPrompt:
+                            applied: AppliedStyle | None = None, evidence: str = "") -> DraftPrompt:
     if intention not in DIRECTIONS or not editor.strip() or len(editor) > 12000:
         raise ValueError("Invalid refinement intention or editor text")
     source = brief.learning_text
@@ -89,5 +89,8 @@ def build_refinement_prompt(brief: PostRequest, editor: str, intention: str, *,
     if reviewed is not None and reviewed.editor_text == editor:
         comments = reviewed.review.concerns[:1] + reviewed.review.improvements[:1]
         payload["judge_comments"] = comments
+    if evidence:
+        system += REFERENCE_RULES
+        payload["supporting_knowledge"] = json.loads(evidence)["supporting_knowledge"]
     return DraftPrompt(system + "\nObjective: " + DIRECTIONS[intention],
-                       json.dumps(payload, ensure_ascii=False))
+                       json.dumps(payload, ensure_ascii=False, separators=(",", ":") if evidence else None))

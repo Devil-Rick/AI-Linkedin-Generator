@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, Copy, ImagePlus, RotateCcw, X } from "lucide-react";
 import { initialProgress, streamPost, reviewPost, validateInput } from "./lib/api";
+import { collection } from "./lib/knowledge";
 import { useLocation, useNavigate } from "react-router";
 import Modal from "./components/layout/Modal";
 import DraftHistory from './components/DraftHistory';
@@ -9,6 +10,7 @@ import { briefKey, capture, readDraft, restoreReview } from "./lib/drafts";
 import useDraftStorage from "./lib/useDraftStorage";
 import WorkflowProgress from "./components/studio/WorkflowProgress";
 import BrandStatus from "./components/studio/BrandStatus";
+import { DraftSources, KnowledgeControl, invalidScope, knowledgeOff } from "./components/studio/StudioKnowledge";
 import RefineDraft from "./components/RefineDraft";
 import JudgePanel from "./components/JudgePanel";
 import PostPreview from "./components/PostPreview";
@@ -25,6 +27,9 @@ export default function App({ session, brandRevision }) {
     comparison, setComparison, currentReview, setCurrentReview, images, setImages, busy, setBusy } = session;
   const [selectedId, setSelectedId] = useState(null);
   const [personalize, setPersonalize] = useState(true);
+  const [scope, setScope] = useState(knowledgeOff);
+  const [reuse, setReuse] = useState(false);
+  const historical = comparison?.knowledge?.outcome === "applied" ? comparison.knowledge : undefined;
   const [styleExplicit, setStyleExplicit] = useState(false);
   const { pathname, state: routeState } = useLocation();
   const navigate = useNavigate();
@@ -35,6 +40,8 @@ export default function App({ session, brandRevision }) {
   const bumpEditor = () => setVersion(value => value + 1);
   const [operation, setOperation] = useState("generate");
   const sourceKey = JSON.stringify([idea, style, audience]);
+  const reviewKnowledge = comparison?.sourceKey === briefKey({ learning_text: idea.trim(), style, audience: audience.trim() })
+    ? historical : undefined;
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [touched, setTouched] = useState({});
@@ -136,6 +143,8 @@ export default function App({ session, brandRevision }) {
   async function submit(event, reviewOnly = false) {
     event?.preventDefault();
     const validation = validateInput(idea, audience);
+    if (!reviewOnly && invalidScope(scope)) { setError("Choose a document before generating."); return; }
+    if (reviewOnly && reviewKnowledge && !reuse) return;
     if (validation) { setError(validation); return; }
     if (reviewOnly && (!post.trim() || post.length > 12000)) { setError("Keep the draft between 1 and 12,000 characters for review."); return; }
     if (request.current) return;
@@ -151,8 +160,17 @@ export default function App({ session, brandRevision }) {
     const timeout = setTimeout(() => controller.abort("timeout"), 120000);
     try {
       const input = { learning_text: idea.trim(), style, audience: audience.trim() };
-      const generationInput = { ...input, personalize, style_explicit: styleExplicit };
-      const result = await (reviewOnly ? reviewPost({ ...input, post: post.trim() }, controller.signal) : streamPost(generationInput, controller.signal, next => {
+      const generationInput = { ...input, personalize, style_explicit: styleExplicit,
+        ...(scope.enabled && { use_knowledge: true, document_ids: scope.ids }) };
+      if (!reviewOnly && scope.enabled && scope.ids !== null) {
+        const documents = await collection(controller.signal);
+        if (!ownsRequest()) return;
+        if (scope.ids.some(id => !documents.some(doc => doc.id === id))) {
+          setScope({ enabled: true, ids: [], ready: false, reload: (scope.reload || 0) + 1 });
+          throw new Error("A selected document is missing. Choose your sources again.");
+        }
+      }
+      const result = await (reviewOnly ? reviewPost({ ...input, post: post.trim(), knowledge: reviewKnowledge }, controller.signal) : streamPost(generationInput, controller.signal, next => {
         if (ownsRequest()) setProgress(next);
       }));
       result.sourceKey = briefKey(input);
@@ -165,6 +183,7 @@ export default function App({ session, brandRevision }) {
           setNotice(result.judge_status === "reviewed" ? "Review ready. Check the suggested improvements." : "Draft kept. Judge review is unavailable.");
         } else {
           setRestoredReview(null); storage.adopt(null); if (locationNow.current === "/studio") navigate("/studio",{replace:true});
+          setReuse(false);
           setPost(result.post); setComparison(result); setCurrentReview(null);
           setSelectedId(result.selected_candidate_id);
           setNotice(result.judge_status === "reviewed" ? "Drafts ready. Read the judge feedback before sharing." : "Drafts ready without a judge recommendation.");
@@ -187,6 +206,7 @@ export default function App({ session, brandRevision }) {
     setNotice("Stopped waiting. A writer already running may still finish.");
   }
   function reset(preserveImages = false) {
+    setScope(knowledgeOff); setReuse(false);
     revision.current += 1;
     generation.current += 1; bumpEditor(); setAccepted(false);
     request.current?.abort(); request.current = null;
@@ -271,13 +291,14 @@ export default function App({ session, brandRevision }) {
               </div>
               {pathname==="/studio" && <BrandStatus checked={personalize} onChange={setPersonalize}
                 refresh={brandRevision} generated={!!comparison} applied={comparison?.applied_style}/>}
+              {pathname === "/studio" && <KnowledgeControl scope={scope} change={setScope}/>}
               <div className="attachment-heading"><span className="attachment-title"><ImagePlus size={16} aria-hidden="true" /> Add preview images</span><span>Optional</span></div>
               <div className="file-control"><Button size="sm" aria-describedby="image-help" onClick={() => fileRef.current?.click()}>Choose Files</Button><span>{images.length ? `${images.length} of 4 images selected` : "No images selected"}</span></div>
               <input ref={fileRef} id="images" type="file" hidden aria-label="Choose preview images" accept="image/jpeg,image/png,image/webp" multiple onChange={upload} />
               <p className="help" id="image-help">Up to 4 images, 5 MB each. Previews stay in this tab and are excluded from saved drafts.</p>
               {images.length > 0 && <div className="thumbnails">{images.map(image => <div key={image.id}><img src={image.src} alt={image.name} /><Button size="icon" onClick={() => removeImage(image)} aria-label={"Remove " + image.name}><X size={16} aria-hidden="true" /></Button></div>)}</div>}
             </fieldset>
-            <Button type="submit" variant="primary" className="generate" disabled={busy || idea.trim().length < 10 || audience.trim().length < 2}>{busy && operation === "review" ? "Reviewing draft..." : post ? "Compare new drafts" : "Generate & compare"}<ArrowUpRight size={20} aria-hidden="true" /></Button>
+            <Button type="submit" variant="primary" className="generate" disabled={busy || invalidScope(scope) || idea.trim().length < 10 || audience.trim().length < 2}>{busy && operation === "review" ? "Reviewing draft..." : post ? "Compare new drafts" : "Generate & compare"}<ArrowUpRight size={20} aria-hidden="true" /></Button>
             {busy && (operation === "review" ? <p className="help" role="status">Reviewing your current draft...</p> : <WorkflowProgress progress={progress} onCancel={stopWaiting} />)}
             <details className="generation-method"><summary>How your idea is used</summary><p>Your idea goes to Gemini and Groq. Gemini also reviews both drafts. Up to 3 AI calls per generation. Nothing is published automatically.</p></details>
             {!showResults && <Button variant="ghost" size="sm" disabled={busy} onClick={() => setManualEditing(true)}>Write a draft manually</Button>}
@@ -286,13 +307,16 @@ export default function App({ session, brandRevision }) {
         {showResults && <section className="result-column" aria-busy={busy}>
           <div className="result-heading"><h2>The draft</h2><span className="status-dot">{busy ? (operation === "review" ? "Reviewing" : "Generation in progress") : post ? "Ready to edit" : "Awaiting your idea"}</span></div>
           <PostPreview post={post} images={images} busy={busy} />
+          {comparison && pathname === "/studio" && <DraftSources key={generation.current}
+            knowledge={comparison.knowledge} consent={reuse} onConsent={setReuse} busy={busy}
+            changed={!reviewKnowledge}/>}
           <div className="editor"><div className="editor-heading"><label htmlFor="draft">Refine your draft</label><span>{post.trim() ? post.trim().split(/\s+/).length : 0} words · {post.length} characters</span></div><Textarea ref={draftRef} id="draft" readOnly={busy} maxLength={12000} value={post} placeholder="Your generated draft will appear here. You can also write your own." onChange={e => { bumpEditor(); setPost(e.target.value); setNotice(""); }} /><div className="editor-footer"><span><Check size={14} />{comparison || currentReview ? <a href="#judge-review">View judge feedback</a> : "Review facts and add your voice"}</span><Button size="sm" disabled={!post.trim()} onClick={copy}><Copy size={15} />Copy text</Button></div></div>
           <p className="preview-note">An approximate feed preview. Nothing is published automatically.</p>
           <div className="revision-actions">
           {pathname === "/studio" && comparison?.brief && selectedId && !busy && <RefineDraft
-            key={generation.current + "/" + selectedId + "/" + version + "/" + personalize}
+            key={generation.current + "/" + selectedId + "/" + version + "/" + personalize + "/" + reuse}
             snapshot={{ generation: generation.current, version, brief: comparison.brief, candidate_id: selectedId, editor: post,
-              applied_style: personalize ? comparison.applied_style : undefined }}
+              knowledge: historical, reuse, applied_style: personalize ? comparison.applied_style : undefined }}
             reviewed={(() => {
               const item = visibleReview ? visibleReview.candidates[0] : selected;
               return !accepted && (visibleReview || comparison).sourceKey === sourceKey && sourceKey === comparison.sourceKey && item?.post === post && item.review
@@ -300,7 +324,7 @@ export default function App({ session, brandRevision }) {
             })()}
             notify={setNotice} onAccept={text => { bumpEditor(); setPost(text); setAccepted(true);
               setNotice("Revision accepted. Review the updated draft when ready."); requestAnimationFrame(() => draftRef.current?.focus()); }} />}
-          {post.trim() && <Button size="sm" disabled={busy || post.length > 12000 || Boolean(validateInput(idea, audience))} onClick={() => submit(null, true)}>Review current draft</Button>}</div>
+          {post.trim() && <Button size="sm" disabled={busy || (reviewKnowledge && !reuse) || post.length > 12000 || Boolean(validateInput(idea, audience))} onClick={() => submit(null, true)}>Review current draft</Button>}</div>
         </section>}
       </div>
       <JudgePanel accepted={accepted} comparison={comparison} currentReview={visibleReview} selectedId={selectedId} post={post} sourceKey={sourceKey} busy={busy}

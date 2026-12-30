@@ -26,6 +26,7 @@ class RefinementRequest:
     intention: str
     reviewed: ReviewedDraft | None = None
     applied_style: AppliedStyle | None = None
+    evidence: str = ""
 
 
 @dataclass(frozen=True)
@@ -58,7 +59,7 @@ def prepare(state: RefinementState) -> dict:
         profile = None
     prompt = build_refinement_prompt(request.brief, request.editor, request.intention,
                                      profile=profile, report=report, reviewed=request.reviewed,
-                                     applied=request.applied_style)
+                                     applied=request.applied_style, evidence=request.evidence)
     return {"prompt": prompt, **({"source_entities": profile.entities} if profile is not None else {})}
 
 

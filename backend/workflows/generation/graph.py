@@ -5,13 +5,14 @@ from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 
+from backend.services.knowledge_context import KnowledgeScope
 from backend.core.logging import event, request_id
 from backend.core.config import ConfigurationError
 from backend.services.comparison_service import GenerationError
 from backend.workflows.generation.events import Completed, Failed, GenerationEvent, Started, progress_adapter
 from backend.schemas.post_request import PostRequest
 from backend.schemas.brand_dna import AppliedStyle
-from backend.schemas.score_response import ComparisonResponse
+from backend.schemas.score_response import GenerationResponse
 from backend.services.langchain_foundation import local_execution
 from backend.workflows.generation.nodes import (
     fail_generation, final_response, prepare, route_after_writers, write_gemini, write_groq,
@@ -43,14 +44,16 @@ def _build_graph():
 generation_graph = _build_graph()
 
 
-async def run_generation(request: PostRequest, *, brand: AppliedStyle | None = None) -> ComparisonResponse:
+async def run_generation(request: PostRequest, *, brand: AppliedStyle | None = None,
+                         scope: KnowledgeScope | None = None) -> GenerationResponse:
     event("generation_started", operation="generation")
     with local_execution():
-        result = await generation_graph.ainvoke({"request": request, "brand": brand}, config={"callbacks": []})
+        result = await generation_graph.ainvoke({"request": request, "brand": brand, "scope": scope}, config={"callbacks": []})
     return result["response"]
 
 
-async def stream_generation(request: PostRequest, *, brand: AppliedStyle | None = None) -> AsyncIterator[GenerationEvent]:
+async def stream_generation(request: PostRequest, *, brand: AppliedStyle | None = None,
+                            scope: KnowledgeScope | None = None) -> AsyncIterator[GenerationEvent]:
     """Consume one graph invocation, projecting only validated public events."""
     correlation = request_id.get() or str(uuid4())
     seq = 1
@@ -60,7 +63,7 @@ async def stream_generation(request: PostRequest, *, brand: AppliedStyle | None 
     try:
         with local_execution():
             updates = generation_graph.astream(
-                {"request": request, "brand": brand}, config={"callbacks": []},
+                {"request": request, "brand": brand, "scope": scope}, config={"callbacks": []},
                 stream_mode=["custom", "updates"], output_keys=["response"],
             )
             async with aclosing(updates):

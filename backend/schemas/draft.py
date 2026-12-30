@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from backend.schemas.post_request import PostRequest
+from backend.schemas.knowledge import KnowledgeApplication
 from backend.schemas.score_response import Candidate, CandidateReview, ComparisonResponse
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
@@ -35,6 +36,7 @@ class SavedCandidate(Candidate):
 
 
 class Comparison(ComparisonResponse):
+    knowledge: KnowledgeApplication | None = Field(None, exclude_if=lambda value: value is None)
     post: Editor
     candidates: list[SavedCandidate] = Field(min_length=1, max_length=2)
     judge_model: Label

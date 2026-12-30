@@ -39,7 +39,8 @@ export default function RefineDraft({ snapshot, reviewed, onAccept, notify }) {
     const timeout = setTimeout(() => ticket.controller.abort(), 60000);
     try {
       const result = await refinePost({ brief: ticket.brief, editor: ticket.editor,
-        candidate_id: ticket.candidate_id, intention, reviewed, applied_style: ticket.applied_style }, ticket.controller.signal);
+        candidate_id: ticket.candidate_id, intention, reviewed, applied_style: ticket.applied_style,
+        knowledge: ticket.knowledge }, ticket.controller.signal);
       if (!matches(ticket)) return;
       if (result.status === "preview_available") {
         setRevision({ ticket, result });
@@ -52,7 +53,7 @@ export default function RefineDraft({ snapshot, reviewed, onAccept, notify }) {
       if (matches(ticket)) {
         close();
         notify(error.brandUnavailable ? "Brand DNA is unavailable. Turn it off to refine. Your draft is unchanged."
-          : "Revision unavailable. Your draft is unchanged.");
+          : ticket.knowledge ? error.message : "Revision unavailable. Your draft is unchanged.");
       }
     } finally {
       clearTimeout(timeout);
@@ -60,7 +61,7 @@ export default function RefineDraft({ snapshot, reviewed, onAccept, notify }) {
   }
 
   return <>
-    <Button ref={trigger} size="sm" aria-haspopup="dialog" disabled={!snapshot.editor.trim()}
+    <Button ref={trigger} size="sm" aria-haspopup="dialog" disabled={!snapshot.editor.trim() || (snapshot.knowledge && !snapshot.reuse)}
       onClick={() => phase === "waiting" ? (close(), notify("Stopped waiting. The writer may still finish its request.")) : setPhase("choose")}>
       {phase === "waiting" ? "Cancel refinement" : "Refine"}
     </Button>

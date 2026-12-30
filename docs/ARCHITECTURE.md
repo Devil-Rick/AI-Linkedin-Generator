@@ -1,12 +1,86 @@
 # Architecture and API
 
+## Day 12 application map
+
+**DEVELOPMENT PAUSED — DAYS 1–12 LEARNING AND ARCHITECTURE REVIEW**
+
+Day 12 is closed. This map describes the current implementation. Sections labeled with previous days preserve the decisions made at those milestones.
+
+```mermaid
+flowchart TD
+  author[Author] --> ui[React Studio and Library]
+  ui --> proxy[Vite /api on loopback]
+  proxy --> api[FastAPI validation and request ID]
+  api --> ingest[Authorized TXT, Markdown, PDF or note]
+  ingest --> chunks[Normalize and chunk with offsets]
+  chunks --> embed[Local MiniLM tokenizer and ONNX CPU]
+  embed --> db[(PostgreSQL 16 and pgvector)]
+  api --> brand[Brand DNA preferences and approved samples analysis]
+  brand <--> db
+  api --> generation[JSON or SSE generation]
+  generation --> prep[LangGraph prepare]
+  brand -->|Optional style snapshot| prep
+  prep --> nlp[Source spans, NLP and applicable voice]
+  nlp --> scope{Use knowledge?}
+  scope -->|Yes| query[Bounded source query]
+  query --> search[Same MiniLM runtime and exact cosine lookup]
+  db --> search
+  search --> selection[Thresholds, overlap and budgets]
+  selection --> snapshot[Immutable evidence and metadata]
+  snapshot --> prompts[Shared dynamic prompt builder]
+  scope -->|No| prompts
+  prompts --> gem[LangChain Gemini writer]
+  prompts --> groq[LangChain Groq writer]
+  gem --> join[Merge by candidate ID and join]
+  groq --> join
+  join -->|One or two| judge[Native Gemini Judge]
+  join -->|None| failure[Generation failure]
+  snapshot -.-> judge
+  judge --> rank[Validated ranking or unranked recovery]
+  rank --> editor[Studio editor and comparison]
+  failure --> keep[Keep existing editor]
+  prep -.-> events[Typed SSE progress and terminal response]
+  join -.-> events
+  rank -.-> events
+  events --> ui
+  editor --> save[Explicit save, revisions and restore]
+  save <--> db
+  save --> editor
+  editor --> history[Inspect or authorize original references]
+  db --> history
+  history --> verify[Receipt, exact ID and hash checks]
+  verify -->|Unavailable| keep
+  verify -->|Available| preview[Local passage preview]
+  editor --> action{Author action}
+  action -->|Refine| refine[Separate refinement graph and one writer]
+  action -->|Manual review| manual[Same native Judge on current editor]
+  verify -.-> refine
+  verify -.-> manual
+  refine --> decision[Accept or discard]
+  decision --> editor
+  manual --> editor
+```
+
+### Follow one generation
+
+1. In [Studio](../frontend/src/App.jsx) the author chooses Transaction notes and describes moving a PostgreSQL API call without measuring the effect. The [stream client](../frontend/src/lib/api.js) posts the original brief, voice choices, explicit opt-in and document IDs. Null permits all documents. An empty list selects none. The local guard checks workspace access.
+2. [FastAPI](../backend/routes/posts.py) loads the optional saved profile and closes the session. [Graph preparation](../backend/workflows/generation/nodes.py) runs once in a worker. It analyzes source spans and filters Brand preferences using the profile. A direct voice can influence wording but cannot establish a performance gain.
+3. The [selector](../backend/services/knowledge_context.py) preserves whole statements within both query limits. One compatible search returns at most six candidates. It prefers similarity ≥0.40. Only when the strongest is weaker can that one result qualify at ≥0.30. Reject duplicates and whole passages that do not fit. Up to three passages, 576 WordPieces and 3,000 characters include the serialized evidence wrapper. Missing or irrelevant knowledge preserves ordinary prompts. Recognized failures report unavailable.
+4. [PromptService](../backend/services/prompt_service.py) supplies both writers with the same evidence, keeping it separate from the author's uncertainty. The writers run concurrently. [Comparison](../backend/services/comparison_service.py) joins outcomes, sends anonymized survivors and the same applicable references to the [Judge](../backend/services/score_service.py) and ranks valid reviews. A Judge failure leaves drafts editable. No usable drafts skips evaluation. The frontend checks event order and request ID.
+5. [Saving](../backend/services/drafts.py) stores the comparison, candidates, reviews and revisions. Only reference metadata goes into the knowledge portion of JSONB. [Historical lookup](../backend/services/historical_knowledge.py) uses original IDs, offsets, hashes and the ordered evidence digest. It never runs a new nearest-neighbor search. POST /knowledge/references previews those rows locally. Deletion removes indexed rows but cannot erase existing prose or undo transmission.
+6. After separate permission, [refinement](../backend/workflows/refinement.py) uses the current editor, original brief and eligible historical style. The author can discard or accept the result. Explicit manual review evaluates current text. A changed brief is reviewed without the old references. Restoring a revision appends history without replacing the generation snapshot.
+
+### Operating boundaries
+
+External writers and Judge receive the selected evidence only after opt-in. Progress carries no passages. The terminal response includes attribution metadata. A per-process HMAC protects the selection on its round trip. Restart invalidates outstanding receipts. Reopen saved drafts to obtain new ones and copy unsaved text before leaving the tab. Multiple independent workers cannot safely share those receipts. Workspace access is local and shared, without account isolation. The checkpoint example is separate from production. See the [review register](development/day-12.md#review-register) and [study plan](learning/days-01-12-review-guide.md).
+
 ## Day 11 · Local knowledge
 
 The /knowledge route is independently mounted in AppLayout. Its collection request loads metadata only. The browser uses the Vite /api proxy and the local workspace guard. POST /knowledge/documents requires explicit permission, raw bytes and a percent-encoded source filename or note title. Optional X-Document-Title labels an uploaded file independently of its sanitized filename. File access and extraction are bounded. PDF parsing runs in a restricted worker.
 
 Source → normalized document and boundaries → exact structure-v2 WordPiece chunks → offline MiniLM CPU batches → validated unit vectors → one PostgreSQL transaction. Each document owns ordered knowledge_chunks via a cascading foreign key. A unique raw digest prevents duplicate commits. Session scopes end before inference. The process initializes one tokenizer and one ONNX session lazily.
 
-GET /knowledge/documents lists metadata. GET and DELETE /knowledge/documents/{id} operate on one document. POST /knowledge/search embeds the question and ranks compatible vector(384) rows by exact cosine distance, document UUID and ordinal. React requests a 0.30 minimum with optional document filtering. Source text remains literal. Search state is ephemeral. Generation, refinement and Judge workflows do not access the collection. See [Day 11](development/day-11.md) for versions, recovery, API details and limits.
+GET /knowledge/documents lists metadata. GET and DELETE /knowledge/documents/{id} operate on one document. POST /knowledge/search embeds the question and ranks compatible vector(384) rows by exact cosine distance, document UUID and ordinal. React requests a 0.30 minimum with optional document filtering. Standalone search is ephemeral. Studio uses the separate opt-in path above. See [Day 11](development/day-11.md) for versions, recovery, API details and limits.
 
 ## Production generation as of Day 6
 

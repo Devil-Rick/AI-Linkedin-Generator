@@ -1,6 +1,8 @@
 # PostWave AI — Master Product & Learning Roadmap
 
-> Day 11 Knowledge Base implementation and focused integration verification are complete. Implementation and visuals approved. Day 11 closed. [Day 11 report](development/day-11.md) and [learning guide](development/day-11-learning-summary.md). Earlier milestones include [Brand DNA](development/day-10.md), [streaming](development/day-08.md#batch-5---closure) and [local PostgreSQL persistence](development/day-09.md). Day 12 has not started.
+> **DEVELOPMENT PAUSED — DAYS 1–12 LEARNING AND ARCHITECTURE REVIEW**
+>
+> Day 11 closed. Day 12 closed at the author’s request after technical approval. Follow the [study plan](learning/days-01-12-review-guide.md), [architecture](ARCHITECTURE.md#day-12-application-map) and [review register](development/day-12.md#review-register). Day 13 remains unstarted until the review is complete and explicitly approved.
 
 > December 18, 2026. Day 7 implementation and offline functional verification are complete. The approved user-triggered refinement design supersedes the earlier automatic revision proposal. See the [Day 7 closure record](development/day-07.md#batch-5-closure). Day 8 subsequently completed; see the closure below.
 
@@ -182,10 +184,10 @@ Completed with PostgreSQL replacing planned SQLite. SQLAlchemy, Alembic, draft C
 Implemented an editable local writing profile, optional professional background, permission-based sample analysis and deliberate approval. Only compatible writing choices reach generation and historical refinement. PostgreSQL migration 0002 adds the profile. The synthetic lifecycle demonstrates functional integration. Writing quality and natural voice similarity remain unmeasured.
 
 ### Day 11 — Knowledge and authorized writing-sample ingestion
-Implemented local TXT, Markdown, text-based PDF and pasted note ingestion with exact MiniLM tokenization, offline ONNX embeddings, PostgreSQL pgvector storage, source-linked semantic search, duplicate handling and confirmed deletion. Use synthetic data until access controls are ready. One shared local workspace. User ownership, automatic re-indexing and Studio retrieval remain deferred.
+Implemented local TXT, Markdown, text-based PDF and pasted note ingestion with exact MiniLM tokenization, offline ONNX embeddings, PostgreSQL pgvector storage, source-linked semantic search, duplicate handling and confirmed deletion. Use synthetic data until access controls are ready. One shared local workspace. Day 12 connects Studio. User ownership and automatic re-indexing remain deferred.
 
-### Day 12 — Personalized retrieval and historical similarity
-Compare historical writing where authorized. Learn retrievers, top-k, metadata filtering, context construction and retrieval evaluation. Add retrieval node, fetch relevant experience, inject evidence, show references, test cross-user isolation, compare with/without RAG. Deliverable: grounded personalized content.
+### Day 12 — Context-aware RAG generation
+The existing preparation node selects bounded local knowledge once. Both writers and the native Judge share evidence. Studio supports consent, inspection, reference-only persistence, restoration and historical reuse on request. The [implementation record](development/day-12.md) documents the approved scope. Historical writing similarity, cross-user isolation, external research and public deployment remain deferred.
 
 ### Day 13 — Research agent
 Learn LangChain tools, function calling, schemas, tool execution and routing. Integrate search provider such as Tavily, decide whether research is needed, retrieve/summarize sources, enforce tool and execution budgets, treat external content as untrusted. Deliverable: bounded research before writing.
@@ -224,7 +226,7 @@ Invite beta users, record 60–90 second demo, README screenshots, architecture 
 - [x] Day 9 — Persistence
 - [x] Day 10 — Brand DNA
 - [ ] Day 11 — RAG ingestion
-- [ ] Day 12 — RAG retrieval
+- [x] Day 12 — Context-aware RAG generation closed
 - [ ] Day 13 — Research agent
 - [ ] Day 14 — Fact-checking and GitHub
 - [ ] Day 15 — Planner

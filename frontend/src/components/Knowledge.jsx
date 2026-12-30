@@ -44,7 +44,7 @@ function DocumentDialog({ item, close, saved, deleted }) {
     <div className="kb-body">
       <header><h2>{label}</h2><Button size="icon" variant="ghost" aria-label="Close" disabled={busy} onClick={close}><X size={18}/></Button></header>
       {doc && <><strong>{doc.title}</strong>
-        {confirm ? <p>This removes the document and all its indexed passages from local search. This cannot be undone.</p> :
+        {confirm ? <p>This permanently removes the document and its passages. Saved drafts and revisions remain, but their original sources may become unavailable. Deletion does not erase generated text or information already sent to providers.</p> :
           <><dl>{[["Format", formats[doc.source]], ["File", doc.filename], ["Added", date.format(new Date(doc.created_at))],
             ["Indexed", count(doc.chunk_count)], ["Size", doc.byte_count.toLocaleString() + " bytes"]].map(([name,value]) =>
               value && <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>

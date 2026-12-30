@@ -48,6 +48,10 @@ export function addDocument(file, title, note) {
 
 export const removeDocument = id => request("documents/" + id, { method: "DELETE" });
 
+export const originalPassages = (knowledge, signal) => request("references", {
+  method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify(knowledge),
+});
+
 export const findPassages = (query, id, signal) => request("search", {
   method: "POST", signal, headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ query, document_ids: id ? [id] : null, min_similarity: 0.30 })

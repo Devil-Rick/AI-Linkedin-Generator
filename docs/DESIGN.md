@@ -1,5 +1,11 @@
 # PostWave AI design system
 
+## Day 12 · Studio knowledge and historical sources
+
+The Day 2 design freeze remains in effect. Use the existing theme tokens, Brand DNA checkbox treatment and native Select. Keep generation consent beside writing preferences. Show document scope only after opt-in. Empty explicit selections block generation. Never display vector settings or imply that a similarity score verifies a claim.
+
+Use real retrieval events in the existing progress region. Keep the supporting passage disclosure between preview and editor. Local inspection is separate from permission to resend original references. Explain missing sources, preserve the current editor and warn that deletion cannot erase previously generated text. Preserve the Quiet Dock, Honeycomb, keyboard focus, precision cursor and reduced-motion behavior. [Desktop and mobile captures](development/day-12.md#final-visual-review) remain local review artifacts.
+
 ## Current authority — final Day 2, Phase D review
 
 The approved Precision Honeycomb + Editorial Studio + Quiet Dock prototype is the

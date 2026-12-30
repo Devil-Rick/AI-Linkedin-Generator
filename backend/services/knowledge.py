@@ -1,4 +1,5 @@
 """Synchronous local workspace operations. Pass a session factory, never a live session."""
+from dataclasses import dataclass
 from math import isfinite
 from threading import Lock
 from uuid import UUID, uuid4
@@ -111,9 +112,24 @@ SEARCH = sa.text("""
 """)
 
 
+@dataclass(frozen=True)
+class SearchResult:
+    hits: list[dict]
+    empty: bool = False
+    excluded_versions: bool = False
+
+
 def search(sessions: sessionmaker, query: str, *, top_k: int = 5,
            document_ids: list[UUID] | None = None, min_similarity: float | None = None):
     """An unset threshold returns nearest neighbors without claiming relevance."""
+    return search_candidates(sessions, query, top_k=top_k, document_ids=document_ids,
+                             min_similarity=min_similarity, strict=True).hits
+
+
+def search_candidates(sessions: sessionmaker, query: str, *, top_k: int,
+                      document_ids: list[UUID] | None, strict: bool,
+                      min_similarity: float | None = None) -> SearchResult:
+    """Standalone search rejects any mismatch. Selection can exclude stale versions."""
     if (not isinstance(query, str) or not query.strip() or len(query) > 1000
             or type(top_k) is not int or not 1 <= top_k <= 10):
         raise ValueError("Use a nonempty query and top_k between 1 and 10.")
@@ -133,10 +149,14 @@ def search(sessions: sessionmaker, query: str, *, top_k: int = 5,
         contracts = contracts.where(columns.id.in_(document_ids))
     with sessions() as session:
         versions = session.execute(contracts).all()
-        if not versions:
-            return []
+    if not versions:
+        return SearchResult([], empty=True)
+    if strict:
         for version in versions:
             _compatible(version)
+    compatible = (MODEL, REVISION, CONTRACT)
+    if compatible not in versions:
+        raise KnowledgeConflict("No compatible knowledge embeddings.")
 
     vector = _vectors(embeddings.embed_query(query)[None, :], 1)[0]
     with sessions() as session:
@@ -144,5 +164,6 @@ def search(sessions: sessionmaker, query: str, *, top_k: int = 5,
             query=vector, model=MODEL, revision=REVISION, contract=CONTRACT,
             ids=document_ids, limit=top_k,
         )).mappings().all()
-    return [dict(row) for row in rows if isfinite(row.similarity)
+    hits = [dict(row) for row in rows if isfinite(row.similarity)
             and (min_similarity is None or row.similarity >= min_similarity)]
+    return SearchResult(hits, excluded_versions=len(versions) > 1)

@@ -38,6 +38,15 @@ test("rejects incomplete, malformed, foreign, out-of-order and post-terminal fra
     [[...events.slice(0, -1), { ...events.at(-1), response: {} }]],
   ]) await assert.rejects(read(t, items, options));
 });
+test("accepts bounded retrieval updates only inside preparation", async t => {
+  const start = { type: "retrieval_started" };
+  const end = { type: "retrieval_completed", outcome: "applied", passage_count: 1 };
+  const frames = (...steps) => [...events.slice(0, 2), ...steps, ...events.slice(2)]
+    .map((item, i) => ({ ...item, request_id: "r", seq: i + 1 }));
+  assert.deepEqual(await read(t, frames(start, end)), result);
+  for (const bad of [frames(end), frames(start), frames(start, { ...end, passage_count: 0 }),
+    frames(start, { ...end, text: "private" })]) await assert.rejects(read(t, bad));
+});
 
 test("cancels an oversized unfinished frame before waiting for another chunk", async t => {
   let cancelled = false;

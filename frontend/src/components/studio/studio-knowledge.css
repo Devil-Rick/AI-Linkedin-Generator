@@ -1,0 +1,21 @@
+.studio-knowledge, .draft-sources {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  color: rgb(var(--color-muted));
+  font-size: .875rem;
+}
+.studio-knowledge p, .draft-sources p { margin: 0; }
+.studio-knowledge select { margin-top: .65rem; width: 100%; }
+.source-options { max-height: 12rem; overflow: auto; margin-block: .5rem; }
+.draft-sources { padding-block: .5rem; border-bottom: 1px solid rgb(var(--color-control-border)); }
+.draft-sources summary { padding-block: .65rem; color: rgb(var(--color-accent-text)); font-weight: 500; }
+.draft-sources strong { color: rgb(var(--color-text)); }
+.draft-sources blockquote {
+  margin: .5rem 0 1rem;
+  border-inline-start: 2px solid rgb(var(--color-accent));
+  padding-inline-start: .875rem;
+  white-space: pre-wrap;
+  max-height: 13rem;
+  overflow: auto;
+}
+.draft-sources .dna-check { padding-block: .4rem; }

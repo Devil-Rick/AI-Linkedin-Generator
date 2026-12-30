@@ -8,6 +8,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import DataError, IntegrityError, SQLAlchemyError
 
 from backend.models.draft import DraftCandidate, DraftReview
+from backend.schemas.knowledge import KnowledgeApplication
+from backend.services.historical_knowledge import issue, stored
 from backend.repositories import drafts as repo
 from backend.schemas.draft import Detail, Page, Review, Revision, RevisionPage, Summary
 
@@ -62,6 +64,8 @@ def detail(session, draft):
         comparison = dict(**draft.comparison_meta, candidates=candidates,
                           post=next(c["post"] for c in candidates
                                     if c["id"] == draft.comparison_meta["selected_candidate_id"]))
+        if comparison.get("knowledge"):
+            comparison["knowledge"] = issue(KnowledgeApplication.model_validate(comparison["knowledge"]))
     current = repo.current_review(session, draft.id)
     state = current.status if current else "unreviewed"
     if not current and session.scalar(select(repo.has_reviews(draft.id))):
@@ -82,13 +86,16 @@ def create(session, payload):
     canonical = json.dumps(payload.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
     digest = sha256(canonical.encode()).hexdigest()
     comparison = payload.comparison
+    metadata = comparison.model_dump(mode="json", exclude={"post", "candidates", "knowledge"}) if comparison else None
+    if comparison and comparison.knowledge:
+        metadata["knowledge"] = stored(comparison.knowledge, payload.generation_brief)
     with transaction(session):
         draft_id = repo.insert_once(session, dict(
             create_key=payload.create_key, initial_payload_digest=digest, title=payload.title,
             editor_text=payload.editor_text, **form_values(payload.form),
             selected_slot=payload.selected_slot or (comparison.selected_candidate_id if comparison else None),
             generation_brief=payload.generation_brief.model_dump() if comparison else None,
-            comparison_meta=comparison.model_dump(mode="json", exclude={"post", "candidates"}) if comparison else None,
+            comparison_meta=metadata,
         ))
         if draft_id is None:
             draft = repo.by_key(session, payload.create_key)

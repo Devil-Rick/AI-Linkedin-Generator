@@ -13,6 +13,8 @@ from backend.models.knowledge import documents
 from backend.routes.drafts import local_workspace
 from backend.schemas.knowledge import MAX_BYTES, MAX_CHARACTERS
 from backend.services import knowledge
+from backend.schemas.knowledge import KnowledgeApplication
+from backend.services.historical_knowledge import resolve
 from backend.services.document_loader import DocumentError, load_file, load_note, validate_title
 from backend.services.embeddings import EmbeddingError, InputError
 
@@ -42,6 +44,12 @@ class PrivateRoute(APIRoute):
 
 router = APIRouter(prefix="/knowledge", tags=["knowledge"], route_class=PrivateRoute,
                    dependencies=[Depends(local_workspace)])
+
+
+@router.post("/references")
+def reference_previews(data: KnowledgeApplication, request: Request):
+    _, rows = resolve(request.app.state.sessions, data)
+    return rows
 
 
 class SearchRequest(BaseModel):

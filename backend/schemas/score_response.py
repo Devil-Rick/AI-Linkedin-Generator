@@ -1,5 +1,6 @@
 from typing import Annotated, Literal
 from backend.schemas.brand_dna import AppliedStyle
+from backend.schemas.knowledge import KnowledgeApplication
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 REVIEW_TEXT_MAX = 1500
@@ -83,3 +84,11 @@ class ComparisonResponse(StrictModel):
             if candidate.overall_score != candidate.review.scores.overall():
                 raise ValueError("Overall score must match deterministic calculation")
         return self
+
+
+class GenerationResponse(ComparisonResponse):
+    # Older clients validate comparisons with extra="forbid".
+    knowledge: KnowledgeApplication = Field(
+        default=KnowledgeApplication(requested=False, outcome="disabled"),
+        exclude_if=lambda value: not value.requested,
+    )

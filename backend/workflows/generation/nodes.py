@@ -4,8 +4,13 @@ from typing import Literal, TypedDict
 from langgraph.types import StreamWriter
 
 from backend.core.exceptions import error_category
-from backend.schemas.score_response import Candidate, ComparisonResponse
-from backend.services.comparison_service import failure_warning, finish_generation, generate_candidate, prepare_writing, raise_no_drafts
+from backend.schemas.score_response import Candidate, GenerationResponse
+from backend.schemas.knowledge import KnowledgeApplication
+from backend.services.knowledge_context import retrieve_snapshot
+from backend.services.historical_knowledge import seal_snapshot
+from backend.services.comparison_service import (
+    analyze_writing, failure_warning, finish_generation, generate_candidate, render_writing, raise_no_drafts,
+)
 from backend.services.llm_service import LLMService
 from backend.services.prompt_service import DraftPrompt
 from backend.workflows.generation.state import CandidateId, GenerationState, Outcomes, PreparedPrompts
@@ -13,9 +18,20 @@ from backend.workflows.generation.state import CandidateId, GenerationState, Out
 
 def prepare(state: GenerationState, writer: StreamWriter = lambda _: None) -> PreparedPrompts:
     writer({"type": "preparation_started"})
-    primary, alternative, style = prepare_writing(state["request"], state.get("brand"))
+    source = state["request"]
+    profile, style = analyze_writing(source, state.get("brand"))
+    scope = state.get("scope")
+    snapshot = None
+    if scope is not None:
+        writer({"type": "retrieval_started"})
+        snapshot = retrieve_snapshot(scope, source.learning_text, profile)
+        writer({"type": "retrieval_completed", "outcome": snapshot.application.outcome,
+                "passage_count": len(snapshot.application.references)})
+    primary, alternative = render_writing(source, profile, style, snapshot)
     writer({"type": "preparation_completed"})
     result: PreparedPrompts = {"gemini_prompt": primary, "groq_prompt": alternative}
+    if snapshot:
+        result["knowledge"] = snapshot
     if style:
         result["applied_style"] = style
     return result
@@ -52,7 +68,7 @@ def write_groq(state: GenerationState, writer: StreamWriter) -> WriterUpdate:
 
 
 class ResponseUpdate(TypedDict):
-    response: ComparisonResponse
+    response: GenerationResponse
 
 
 def route_after_writers(state: GenerationState) -> Literal["compare", "single", "failed"]:
@@ -73,9 +89,16 @@ def final_response(state: GenerationState, writer: StreamWriter) -> ResponseUpda
             provider = "gemini" if cid == "draft-a" else "groq"
             warnings.append(failure_warning(provider, result == "configuration"))
     writer({"type": "evaluation_started"})
-    response = finish_generation(state["request"], candidates, warnings)
-    if state.get("applied_style"):
-        response = response.model_copy(update={"applied_style": state["applied_style"]})
+    snapshot = state.get("knowledge")
+    application = snapshot.application if snapshot else KnowledgeApplication(requested=False, outcome="disabled")
+    if snapshot:
+        application = seal_snapshot(application, state["request"], snapshot.evidence)
+    if application.outcome == "unavailable":
+        warnings.append("Knowledge Base unavailable. Drafts were generated without supporting passages.")
+    comparison = finish_generation(state["request"], candidates, warnings,
+                                   evidence=snapshot.evidence if snapshot else "")
+    response = GenerationResponse(**comparison.model_dump(exclude={"applied_style"}),
+                                  applied_style=state.get("applied_style"), knowledge=application)
     outcome = "evaluation_completed" if response.judge_status == "reviewed" else "evaluation_unavailable"
     writer({"type": outcome})
     return {"response": response}

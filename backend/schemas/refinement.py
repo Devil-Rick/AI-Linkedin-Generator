@@ -2,6 +2,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from backend.schemas.post_request import PostRequest
+from backend.schemas.knowledge import KnowledgeApplication
 from backend.schemas.brand_dna import AppliedStyle
 from backend.schemas.score_response import CandidateReview
 from backend.services.refinement_prompt import DIRECTIONS
@@ -17,6 +18,7 @@ class FeedbackSnapshot(BaseModel):
 
 
 class RefineInput(BaseModel):
+    knowledge: KnowledgeApplication | None = None
     applied_style: AppliedStyle | None = None
     personalize: bool = Field(True, strict=True)
     model_config = ConfigDict(extra="forbid")
